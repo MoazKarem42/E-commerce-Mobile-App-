@@ -1,0 +1,47 @@
+import { Platform, type ViewStyle } from 'react-native';
+
+export type ElevationLevel = 'none' | 'sm' | 'md' | 'lg' | 'floating';
+
+export const elevation: Record<ElevationLevel, ViewStyle> = {
+  none: {},
+  sm: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 2 },
+      shadowOpacity: 0.18,
+      shadowRadius: 4,
+    },
+    android: { elevation: 2 },
+    default: {},
+  }),
+  md: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 4 },
+      shadowOpacity: 0.25,
+      shadowRadius: 8,
+    },
+    android: { elevation: 5 },
+    default: {},
+  }),
+  lg: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 8 },
+      shadowOpacity: 0.34,
+      shadowRadius: 16,
+    },
+    android: { elevation: 10 },
+    default: {},
+  }),
+  floating: Platform.select<ViewStyle>({
+    ios: {
+      shadowColor: '#000000',
+      shadowOffset: { width: 0, height: 12 },
+      shadowOpacity: 0.42,
+      shadowRadius: 24,
+    },
+    android: { elevation: 14 },
+    default: {},
+  }),
+};
