@@ -9,6 +9,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import type { TextColorToken } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { resolveTextStyle } from '@/theme';
@@ -19,6 +20,7 @@ export type InputAdornment = React.ReactNode | LucideIcon;
 
 export interface AppInputProps extends TextInputProps {
   label?: string;
+  labelColor?: TextColorToken;
   labelAction?: React.ReactNode;
   helperText?: string;
   error?: string;
@@ -58,6 +60,7 @@ function renderAdornment(
 export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps>(function AppInput(
   {
     label,
+    labelColor,
     labelAction,
     helperText,
     error,
@@ -115,6 +118,7 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
   return (
     <AppField
       label={label}
+      labelColor={labelColor}
       required={required}
       labelAction={labelAction}
       error={resolvedError}

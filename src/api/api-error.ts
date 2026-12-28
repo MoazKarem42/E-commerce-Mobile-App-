@@ -28,6 +28,8 @@ export function isAppApiError(error: unknown): error is AppApiError {
 }
 
 interface RawBackendErrorBody {
+  status?: unknown;
+  statusText?: unknown;
   message?: unknown;
   error?: unknown;
   code?: unknown;
@@ -46,6 +48,22 @@ function asRecord(value: unknown): RawBackendErrorBody | null {
 }
 
 function extractMessage(body: RawBackendErrorBody | null, fallback: string): string {
+  if (Array.isArray(body?.message)) {
+    for (const item of body.message) {
+      if (typeof item === 'object' && item !== null) {
+        const entry = item as Record<string, unknown>;
+        const candidate =
+          typeof entry.msg === 'string'
+            ? entry.msg
+            : typeof entry.message === 'string'
+              ? entry.message
+              : null;
+        if (candidate && candidate.trim().length > 0) {
+          return candidate.trim();
+        }
+      }
+    }
+  }
   if (typeof body?.message === 'string' && body.message.trim().length > 0) {
     return body.message.trim();
   }
@@ -83,33 +101,49 @@ function isAccountDeactivatedResponse(
   );
 }
 
+function parseFieldErrorArray(rawList: unknown[]): ValidationFieldError[] | undefined {
+  const mapped = rawList
+    .map((item): ValidationFieldError | null => {
+      if (typeof item === 'object' && item !== null) {
+        const entry = item as Record<string, unknown>;
+        const field =
+          typeof entry.path === 'string'
+            ? entry.path
+            : typeof entry.field === 'string'
+              ? entry.field
+              : null;
+        const message =
+          typeof entry.msg === 'string'
+            ? entry.msg
+            : typeof entry.message === 'string'
+              ? entry.message
+              : null;
+        if (field && message) {
+          return { field, message };
+        }
+      }
+      return null;
+    })
+    .filter((item): item is ValidationFieldError => item !== null);
+
+  return mapped.length > 0 ? mapped : undefined;
+}
+
 function extractFieldErrors(body: RawBackendErrorBody | null): ValidationFieldError[] | undefined {
+  if (Array.isArray(body?.message)) {
+    const parsedMessageErrors = parseFieldErrorArray(body.message);
+    if (parsedMessageErrors) {
+      return parsedMessageErrors;
+    }
+  }
+
   const rawErrors = body?.errors;
   if (!rawErrors) {
     return undefined;
   }
 
   if (Array.isArray(rawErrors)) {
-    const mapped = rawErrors
-      .map((item): ValidationFieldError | null => {
-        if (typeof item === 'object' && item !== null) {
-          const entry = item as Record<string, unknown>;
-          const field =
-            typeof entry.field === 'string'
-              ? entry.field
-              : typeof entry.path === 'string'
-                ? entry.path
-                : null;
-          const message = typeof entry.message === 'string' ? entry.message : null;
-          if (field && message) {
-            return { field, message };
-          }
-        }
-        return null;
-      })
-      .filter((item): item is ValidationFieldError => item !== null);
-
-    return mapped.length > 0 ? mapped : undefined;
+    return parseFieldErrorArray(rawErrors);
   }
 
   if (typeof rawErrors === 'object') {
@@ -127,11 +161,6 @@ function extractFieldErrors(body: RawBackendErrorBody | null): ValidationFieldEr
   return undefined;
 }
 
-/**
- * Normalizes any thrown error (AxiosError, AppApiError, JS Error) into a predictable AppApiError.
- * Crucially, 403 Forbidden is ONLY classified as ACCOUNT_DEACTIVATED when the payload explicitly
- * signals account deactivation — never blindly treated as an expired token.
- */
 export function normalizeApiError(error: unknown): AppApiError {
   if (isAppApiError(error)) {
     return error;
@@ -220,6 +249,17 @@ export function normalizeApiError(error: unknown): AppApiError {
       });
     }
 
+    if (status === HTTP_STATUS.CONFLICT) {
+      return new AppApiError({
+        code: 'CONFLICT',
+        message: extractMessage(body, 'This resource already exists.'),
+        statusCode: status,
+        backendCode,
+        isRetryable: false,
+        raw: error,
+      });
+    }
+
     if (status === HTTP_STATUS.BAD_REQUEST || status === HTTP_STATUS.UNPROCESSABLE_ENTITY) {
       return new AppApiError({
         code: 'VALIDATION_ERROR',
@@ -298,6 +338,8 @@ export function getApiErrorTranslationKey(error: unknown): string {
       return 'errors.forbidden';
     case 'NOT_FOUND':
       return 'errors.notFound';
+    case 'CONFLICT':
+      return 'errors.conflict';
     case 'VALIDATION_ERROR':
       return 'errors.validation';
     case 'RATE_LIMITED':

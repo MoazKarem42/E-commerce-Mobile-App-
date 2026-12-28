@@ -2,13 +2,20 @@ import { create } from 'axios';
 
 import { env } from '@/utils/env';
 
-/**
- * Centralized Axios client used across all feature API services.
- * Interceptors (JWT injection, Accept-Language, error normalization, auth lifecycle)
- * are attached once via `setupApiInterceptors` during app bootstrap.
- */
+declare module 'axios' {
+  export interface AxiosRequestConfig {
+    skipAuthHeader?: boolean;
+    skipAuthHandlers?: boolean;
+  }
+
+  export interface InternalAxiosRequestConfig {
+    skipAuthHeader?: boolean;
+    skipAuthHandlers?: boolean;
+  }
+}
+
 export const axiosInstance = create({
-  baseURL: env.apiBaseUrl || undefined,
+  baseURL: env.apiBaseUrl.replace(/\/+$/, '') || undefined,
   timeout: env.apiTimeoutMs,
   headers: {
     Accept: 'application/json',

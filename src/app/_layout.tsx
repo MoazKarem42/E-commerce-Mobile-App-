@@ -6,6 +6,7 @@ import React, { useEffect } from 'react';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { createStackScreenOptions } from '@/navigation/stack-options';
+import { ROUTES } from '@/navigation/routes';
 import { useAuthSession } from '@/navigation/useAuthSession';
 import { AppProviders } from '@/providers/AppProviders';
 import { useAppSelector } from '@/store/hooks';
@@ -40,7 +41,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="categories" options={{ headerShown: false }} />
         <Stack.Screen name="brands" options={{ headerShown: false }} />
 
-        <Stack.Protected guard={isAuthenticated} redirectTo="(auth)">
+        <Stack.Protected guard={isAuthenticated} redirectTo={ROUTES.AUTH_LOGIN}>
           <Stack.Screen name="checkout" options={{ headerShown: false }} />
           <Stack.Screen name="orders" options={{ headerShown: false }} />
         </Stack.Protected>

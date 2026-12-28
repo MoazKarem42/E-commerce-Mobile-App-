@@ -6,18 +6,17 @@ export interface AuthSessionState {
   status: AuthSessionStatus;
   hasToken: boolean;
   deactivationMessage: string | null;
+  pendingRedirect: string | null;
 }
 
 const initialState: AuthSessionState = {
   status: 'hydrating',
   hasToken: false,
   deactivationMessage: null,
+  pendingRedirect: null,
 };
 
-/**
- * Tracks client-side session status only.
- * The raw JWT is NEVER stored in Redux state — it lives exclusively in Expo SecureStore.
- */
+// Raw JWT lives exclusively in Expo SecureStore and is never stored in Redux state.
 const authSessionSlice = createSlice({
   name: 'authSession',
   initialState,
@@ -42,10 +41,29 @@ const authSessionSlice = createSlice({
       state.status = 'deactivated';
       state.deactivationMessage = action.payload ?? null;
     },
+    clearDeactivationMessage(state) {
+      state.deactivationMessage = null;
+      if (state.status === 'deactivated') {
+        state.status = 'guest';
+      }
+    },
+    setPendingRedirect(state, action: PayloadAction<string | null>) {
+      state.pendingRedirect = action.payload;
+    },
+    clearPendingRedirect(state) {
+      state.pendingRedirect = null;
+    },
   },
 });
 
-export const { setSessionHydrated, setAuthenticatedSession, clearSession, setAccountDeactivated } =
-  authSessionSlice.actions;
+export const {
+  setSessionHydrated,
+  setAuthenticatedSession,
+  clearSession,
+  setAccountDeactivated,
+  clearDeactivationMessage,
+  setPendingRedirect,
+  clearPendingRedirect,
+} = authSessionSlice.actions;
 
 export const authSessionReducer = authSessionSlice.reducer;

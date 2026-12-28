@@ -1,8 +1,8 @@
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -15,6 +15,8 @@ import { ASYNC_STORAGE_KEYS } from '@/constants/storage-keys';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import i18n, { hydratePersistedLanguage } from '@/localization/i18n';
+import { ROUTES } from '@/navigation/routes';
+import { queryClient } from '@/services/query/query-client';
 import { asyncStorageService } from '@/services/storage/async-storage.service';
 import { authTokenService } from '@/services/storage/auth-token.service';
 import { useAppDispatch } from '@/store/hooks';
@@ -32,10 +34,20 @@ import { QueryProvider } from './QueryProvider';
 import { StoreProvider } from './StoreProvider';
 import { ThemeProvider } from './ThemeProvider';
 
+function isLoginPath(pathname: string): boolean {
+  return pathname === '/login' || pathname === ROUTES.AUTH_LOGIN;
+}
+
 function AppBootstrap({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const { theme } = useAppTheme();
   const { direction } = useDirection();
+  const pathname = usePathname();
+  const pathnameRef = useRef(pathname);
+
+  useEffect(() => {
+    pathnameRef.current = pathname;
+  }, [pathname]);
 
   useEffect(() => {
     void SystemUI.setBackgroundColorAsync(theme.colors.background).catch(() => undefined);
@@ -68,6 +80,7 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
 
     const teardownInterceptors = setupApiInterceptors({
       onUnauthorized: () => {
+        queryClient.clear();
         dispatch(clearSession());
         dispatch(
           showToast({
@@ -75,10 +88,13 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
             message: i18n.t('errors.unauthorized'),
           }),
         );
-        router.replace('/(auth)/login');
+        if (!isLoginPath(pathnameRef.current)) {
+          router.replace(ROUTES.AUTH_LOGIN);
+        }
       },
-      onAccountDeactivated: (error) => {
-        dispatch(setAccountDeactivated(error.message));
+      onAccountDeactivated: () => {
+        queryClient.clear();
+        dispatch(setAccountDeactivated(undefined));
         dispatch(
           showToast({
             tone: 'error',
@@ -87,7 +103,9 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
             durationMs: 5000,
           }),
         );
-        router.replace('/(auth)/login');
+        if (!isLoginPath(pathnameRef.current)) {
+          router.replace(ROUTES.AUTH_LOGIN);
+        }
       },
     });
 

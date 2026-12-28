@@ -1,7 +1,7 @@
 import React from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
+import { AppText, type TextColorToken } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 
@@ -9,6 +9,7 @@ import { ValidationMessage } from './ValidationMessage';
 
 export interface AppFieldProps {
   label?: string;
+  labelColor?: TextColorToken;
   required?: boolean;
   labelAction?: React.ReactNode;
   error?: string;
@@ -19,6 +20,7 @@ export interface AppFieldProps {
 
 export function AppField({
   label,
+  labelColor = 'textSecondary',
   required = false,
   labelAction,
   error,
@@ -37,7 +39,7 @@ export function AppField({
         <View style={[styles.labelRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
           {label ? (
             <View style={[styles.labelGroup, { flexDirection: rowDirection }]}>
-              <AppText variant="label" color="textSecondary">
+              <AppText variant="label" color={labelColor}>
                 {label}
               </AppText>
               {required ? (

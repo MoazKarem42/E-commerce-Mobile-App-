@@ -5,6 +5,7 @@ export type ApiErrorCode =
   | 'ACCOUNT_DEACTIVATED'
   | 'FORBIDDEN'
   | 'NOT_FOUND'
+  | 'CONFLICT'
   | 'VALIDATION_ERROR'
   | 'RATE_LIMITED'
   | 'SERVER_ERROR'
@@ -16,10 +17,6 @@ export interface ValidationFieldError {
   message: string;
 }
 
-/**
- * Normalized error shape returned by all API calls through our Axios response interceptor.
- * Feature hooks and UI components should rely ONLY on this shape instead of inspecting raw AxiosError.
- */
 export interface ApiError {
   code: ApiErrorCode;
   message: string;
@@ -30,10 +27,43 @@ export interface ApiError {
   raw?: unknown;
 }
 
-/**
- * Optional generic envelope type for backends that wrap responses in { data, message }.
- * Do not assume every endpoint uses an envelope — type each service against the real contract.
- */
+export interface ApiSuccessResponse<TData> {
+  status: 'success';
+  data: TData;
+  message?: string;
+}
+
+export interface ApiPaginatedResponse<TData> {
+  status: 'success';
+  data: TData[];
+  pagination: {
+    count: number;
+    page: number;
+    limit: number;
+    totalPages: number;
+  };
+}
+
+export interface ApiMessageData {
+  message: string;
+}
+
+export interface ExpressValidatorErrorItem {
+  type?: string;
+  value?: unknown;
+  msg: string;
+  path?: string;
+  field?: string;
+  location?: string;
+}
+
+export interface ApiErrorResponse {
+  status: number | 'error';
+  message: string | ExpressValidatorErrorItem[];
+  statusText?: 'fail' | 'error';
+  data?: null;
+}
+
 export interface ApiEnvelope<TData> {
   data: TData;
   message?: string;
