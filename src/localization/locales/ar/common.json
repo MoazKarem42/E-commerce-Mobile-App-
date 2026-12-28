@@ -1,7 +1,7 @@
 {
   "app": {
-    "name": "المتجر الإلكتروني",
-    "tagline": "بنية متجر إلكتروني داكنة احترافية"
+    "name": "فولت إيدج",
+    "tagline": "متجر الإلكترونيات الاستهلاكية"
   },
   "tabs": {
     "home": "الرئيسية",
@@ -9,14 +9,30 @@
     "cart": "السلة",
     "profile": "حسابي"
   },
+  "stacks": {
+    "brands": "العلامات التجارية",
+    "categories": "الأقسام",
+    "checkout": "إتمام الطلب",
+    "orders": "طلباتي",
+    "products": "المنتجات",
+    "designSystem": "نظام التصميم"
+  },
   "common": {
     "loading": "جاري التحميل...",
     "retry": "إعادة المحاولة",
     "cancel": "إلغاء",
+    "confirm": "تأكيد",
     "continue": "متابعة",
+    "clear": "مسح",
+    "close": "إغلاق",
+    "copy": "نسخ الكود",
+    "copied": "تم النسخ",
+    "search": "بحث",
+    "seeAll": "عرض الكل",
     "back": "رجوع",
     "online": "متصل",
     "offline": "غير متصل",
+    "offlineBanner": "أنت غير متصل بالإنترنت. قد تتعطل بعض الإجراءات.",
     "guest": "زائر",
     "authenticated": "مسجل الدخول",
     "ltr": "من اليسار لليمين",
@@ -27,7 +43,23 @@
     "notFoundMessage": "المسار الذي حاولت فتحه غير متاح.",
     "goHome": "العودة للرئيسية",
     "emptyTitle": "لا يوجد محتوى بعد",
-    "emptySubtitle": "سيتم ربط شاشات الميزات عند توصيل واجهات الخادم الفعلية."
+    "emptySubtitle": "سيتم ربط شاشات الميزات عند توصيل واجهات الخادم الفعلية.",
+    "rtlReloadNotice": "أعد تشغيل التطبيق لتحديث عناصر النظام الأصلية بالاتجاه الجديد.",
+    "rtlReloadTitle": "تم تحديث الاتجاه",
+    "increaseQuantity": "زيادة الكمية",
+    "decreaseQuantity": "تقليل الكمية",
+    "quantity": "الكمية",
+    "outOfStock": "نفد من المخزون",
+    "lowStock": "كمية محدودة",
+    "inStock": "متوفر",
+    "addToCart": "أضف إلى السلة",
+    "addToWishlist": "أضف إلى المفضلة",
+    "removeFromWishlist": "إزالة من المفضلة",
+    "reviews": "تقييم",
+    "discount": "خصم",
+    "apply": "تطبيق",
+    "applied": "تم التطبيق",
+    "remove": "حذف"
   },
   "errors": {
     "unexpectedTitle": "حدث خطأ غير متوقع",
@@ -62,6 +94,32 @@
     "protectedRouteTitle": "مسار محمي للمستخدمين",
     "protectedRouteBody": "هذه المجموعة محمية عبر Expo Router Stack.Protected وتعيد توجيه الزوار لتسجيل الدخول."
   },
+  "playground": {
+    "badge": "نظام تصميم فولت إيدج",
+    "title": "معرض نظام التصميم",
+    "subtitle": "معاينة تفاعلية للألوان والخطوط واتجاه RTL/LTR والعناصر الأساسية ومكونات المتجر.",
+    "toggleTheme": "تبديل المظهر",
+    "toggleLanguage": "تبديل اللغة",
+    "dark": "داكن",
+    "light": "فاتح",
+    "sections": {
+      "colors": "الألوان والأسطح",
+      "typography": "الخطوط",
+      "spacing": "المسافات والحواف",
+      "buttons": "الأزرار والأيقونات",
+      "inputs": "الحقول والبحث",
+      "selection": "الاختيار والفلاتر",
+      "badges": "الشارات والمؤشرات",
+      "cards": "البطاقات وعناوين الأقسام",
+      "commerce": "مكونات المتجر",
+      "feedback": "الإشعارات والهيكل المؤقت والنوافذ"
+    },
+    "openSheet": "فتح اللوحة السفلية",
+    "openDialog": "فتح نافذة التأكيد",
+    "showToast": "إظهار إشعار",
+    "sampleToastTitle": "تمت الإضافة للسلة",
+    "sampleToastMessage": "هاتف Nothing Phone (2a) جاهز لإتمام الطلب."
+  },
   "demo": {
     "badge": "التحقق من البنية الأساسية",
     "title": "بيئة اختبار البنية",
@@ -80,6 +138,7 @@
     "openProtectedOrders": "فتح الطلبات المحمية",
     "openNestedProducts": "فتح مكدس المنتجات",
     "openNotFound": "اختبار صفحة غير موجودة",
+    "openDesignSystem": "فتح معرض نظام التصميم",
     "protectedNote": "الطلبات وإتمام الشراء محميان عبر Stack.Protected ويعيدان توجيه الزوار إلى شاشة الدخول.",
     "sectionRedux": "Redux Toolkit (حالة العميل)",
     "sessionStatus": "حالة الجلسة",

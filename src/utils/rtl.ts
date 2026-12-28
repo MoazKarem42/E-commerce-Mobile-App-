@@ -10,14 +10,14 @@ export function getDirectionForLanguage(language: AppLanguage): TextDirection {
   return isRtlLanguage(language) ? 'rtl' : 'ltr';
 }
 
-/**
- * Synchronizes React Native's native I18nManager flag with the chosen app language.
- * Returns `true` when native I18nManager changed and a full reload is recommended
- * for native system widgets (e.g. native alerts/pickers) to reflect the new direction.
- *
- * Meanwhile, our LocalizationProvider + Expo Router's LocaleProvider + direction-aware styles
- * update the visible UI immediately without forcing an abrupt crash/reload during Expo Go dev.
- */
+export function isNativeRtlSynced(language: AppLanguage): boolean {
+  if (Platform.OS === 'web') {
+    return true;
+  }
+  return I18nManager.isRTL === isRtlLanguage(language);
+}
+
+// Mirrors native I18nManager when supported; layout direction is driven by container `direction`.
 export function syncNativeRtlPreference(language: AppLanguage): boolean {
   const shouldBeRtl = isRtlLanguage(language);
 

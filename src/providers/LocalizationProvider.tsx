@@ -5,12 +5,17 @@ import i18n, { changeAppLanguage } from '@/localization/i18n';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { setLanguage as setLanguageAction } from '@/store/slices/app-preferences.slice';
 import type { AppLanguage, TextDirection } from '@/types/common';
-import { getDirectionForLanguage, isRtlLanguage } from '@/utils/rtl';
+import {
+  getDirectionForLanguage,
+  isNativeRtlSynced as checkNativeRtlSynced,
+  isRtlLanguage,
+} from '@/utils/rtl';
 
 interface LocalizationContextValue {
   language: AppLanguage;
   direction: TextDirection;
   isRTL: boolean;
+  isNativeRtlSynced: boolean;
   requiresNativeReload: boolean;
   changeLanguage: (language: AppLanguage) => Promise<void>;
 }
@@ -20,29 +25,29 @@ const LocalizationContext = createContext<LocalizationContextValue | null>(null)
 export function LocalizationProvider({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const language = useAppSelector((state) => state.appPreferences.language);
-  const [requiresNativeReload, setRequiresNativeReload] = useState(false);
+  const [nativeReloadNeeded, setNativeReloadNeeded] = useState(false);
 
   const changeLanguage = useCallback(
     async (nextLanguage: AppLanguage) => {
       const result = await changeAppLanguage(nextLanguage);
       dispatch(setLanguageAction(nextLanguage));
-      if (result.requiresNativeReload) {
-        setRequiresNativeReload(true);
-      }
+      setNativeReloadNeeded(result.requiresNativeReload);
     },
     [dispatch],
   );
 
   const value = useMemo<LocalizationContextValue>(() => {
     const rtl = isRtlLanguage(language);
+    const synced = checkNativeRtlSynced(language);
     return {
       language,
       direction: getDirectionForLanguage(language),
       isRTL: rtl,
-      requiresNativeReload,
+      isNativeRtlSynced: synced,
+      requiresNativeReload: nativeReloadNeeded || !synced,
       changeLanguage,
     };
-  }, [changeLanguage, language, requiresNativeReload]);
+  }, [changeLanguage, language, nativeReloadNeeded]);
 
   return (
     <I18nextProvider i18n={i18n}>

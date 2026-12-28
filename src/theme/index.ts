@@ -1,10 +1,14 @@
-import { darkColors, lightColors, type ThemeColors } from './colors';
-import { componentDimensions, iconSizes } from './dimensions';
-import { elevation } from './elevation';
-import { radius } from './radius';
-import { spacing } from './spacing';
-import { fontFamilies, typography } from './typography';
 import type { ThemeMode } from '@/types/common';
+
+import { darkTheme } from './themes/dark';
+import { lightTheme } from './themes/light';
+import type { ThemeColors } from './tokens/colors';
+import type { darkElevation } from './tokens/elevation';
+import type { motion } from './tokens/motion';
+import type { radius } from './tokens/radius';
+import type { componentDimensions, iconSizes, sizing } from './tokens/sizing';
+import type { spacing } from './tokens/spacing';
+import type { fontFamilies, typography } from './tokens/typography';
 
 export interface AppTheme {
   mode: ThemeMode;
@@ -14,50 +18,35 @@ export interface AppTheme {
   fontFamilies: typeof fontFamilies;
   spacing: typeof spacing;
   radius: typeof radius;
-  elevation: typeof elevation;
+  elevation: typeof darkElevation;
+  sizing: typeof sizing;
   iconSizes: typeof iconSizes;
   dimensions: typeof componentDimensions;
+  motion: typeof motion;
 }
 
-export const darkTheme: AppTheme = {
-  mode: 'dark',
-  isDark: true,
-  colors: darkColors,
-  typography,
-  fontFamilies,
-  spacing,
-  radius,
-  elevation,
-  iconSizes,
-  dimensions: componentDimensions,
-};
-
-export const lightTheme: AppTheme = {
-  mode: 'light',
-  isDark: false,
-  colors: lightColors,
-  typography,
-  fontFamilies,
-  spacing,
-  radius,
-  elevation,
-  iconSizes,
-  dimensions: componentDimensions,
-};
+export { darkTheme, lightTheme };
 
 export function getTheme(mode: ThemeMode): AppTheme {
   return mode === 'light' ? lightTheme : darkTheme;
 }
 
-export { ACCENT_PALETTE, darkColors, lightColors, type ThemeColors } from './colors';
-export { componentDimensions, iconSizes } from './dimensions';
-export { elevation, type ElevationLevel } from './elevation';
-export { radius, type RadiusToken } from './radius';
-export { spacing, type SpacingToken } from './spacing';
+export { FONT_ASSETS, FONT_NAMES, type FontName } from './fonts';
+export { ACCENT_PALETTE, darkColors, lightColors, type ThemeColors } from './tokens/colors';
+export { darkElevation, elevation, lightElevation, type ElevationLevel } from './tokens/elevation';
+export { motion, type MotionTokens } from './tokens/motion';
+export { radius, type RadiusToken } from './tokens/radius';
+export { componentDimensions, iconSizes, sizing } from './tokens/sizing';
+export { spacing, type SpacingToken } from './tokens/spacing';
 export {
   fontFamilies,
+  resolveFontFamily,
+  resolveTextStyle,
   typography,
+  typographySpecs,
   type FontFamilySet,
+  type ResolveTextStyleOptions,
   type TypographyScale,
   type TypographyVariant,
-} from './typography';
+  type TypographyWeight,
+} from './tokens/typography';

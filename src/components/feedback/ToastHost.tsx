@@ -1,5 +1,6 @@
-import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react-native';
+import { AlertCircle, AlertTriangle, CheckCircle2, Info, X } from 'lucide-react-native';
 import React, { useEffect } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { FadeInUp, FadeOutUp } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,14 +9,20 @@ import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { dismissToast, type ToastTone } from '@/store/slices/ui-feedback.slice';
+import { dismissToast, type ToastMessage, type ToastTone } from '@/store/slices/ui-feedback.slice';
+
+type ToastWithAction = ToastMessage & {
+  actionLabel?: string;
+  onAction?: () => void;
+};
 
 export function ToastHost() {
   const { theme } = useAppTheme();
-  const { rowDirection } = useDirection();
+  const { direction } = useDirection();
+  const { t } = useTranslation();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
-  const toast = useAppSelector((state) => state.uiFeedback.activeToast);
+  const toast = useAppSelector((state) => state.uiFeedback.activeToast) as ToastWithAction | null;
 
   useEffect(() => {
     if (!toast) {
@@ -35,16 +42,47 @@ export function ToastHost() {
     return null;
   }
 
-  const toneColorMap: Record<ToastTone, string> = {
-    info: theme.colors.info,
-    success: theme.colors.success,
-    warning: theme.colors.warning,
-    error: theme.colors.error,
+  const toneConfig: Record<ToastTone, { border: string; iconBg: string; iconColor: string }> = {
+    info: {
+      border: theme.colors.infoBorder,
+      iconBg: theme.colors.infoSoft,
+      iconColor: theme.colors.infoForeground,
+    },
+    success: {
+      border: theme.colors.successBorder,
+      iconBg: theme.colors.successSoft,
+      iconColor: theme.colors.successForeground,
+    },
+    warning: {
+      border: theme.colors.warningBorder,
+      iconBg: theme.colors.warningSoft,
+      iconColor: theme.colors.warningForeground,
+    },
+    error: {
+      border: theme.colors.errorBorder,
+      iconBg: theme.colors.errorSoft,
+      iconColor: theme.colors.errorForeground,
+    },
   };
 
-  const accentColor = toneColorMap[toast.tone];
+  const palette = toneConfig[toast.tone];
+  const Icon =
+    toast.tone === 'success'
+      ? CheckCircle2
+      : toast.tone === 'warning'
+        ? AlertTriangle
+        : toast.tone === 'info'
+          ? Info
+          : AlertCircle;
 
-  const Icon = toast.tone === 'success' ? CheckCircle2 : toast.tone === 'info' ? Info : AlertCircle;
+  const handleDismiss = () => {
+    dispatch(dismissToast(toast.id));
+  };
+
+  const handleAction = () => {
+    toast.onAction?.();
+    dispatch(dismissToast(toast.id));
+  };
 
   return (
     <View
@@ -53,27 +91,39 @@ export function ToastHost() {
         styles.overlay,
         {
           top: insets.top + theme.spacing.sm,
-          paddingHorizontal: theme.spacing.lg,
+          paddingHorizontal: theme.spacing.screenPadding,
+          direction,
         },
       ]}
     >
       <Animated.View
-        entering={FadeInUp.duration(220)}
-        exiting={FadeOutUp.duration(180)}
+        accessibilityRole="alert"
+        accessibilityLiveRegion="polite"
+        entering={FadeInUp.duration(theme.motion.durations.standard)}
+        exiting={FadeOutUp.duration(theme.motion.durations.feedback)}
         style={[
           styles.toast,
           theme.elevation.lg,
           {
-            flexDirection: rowDirection,
-            backgroundColor: theme.colors.surfaceHigher,
-            borderColor: accentColor,
-            borderRadius: theme.radius.md,
+            backgroundColor: theme.colors.surfaceCard,
+            borderColor: palette.border,
+            borderRadius: theme.radius.card,
             padding: theme.spacing.md,
             gap: theme.spacing.sm,
           },
         ]}
       >
-        <Icon size={theme.iconSizes.md} color={accentColor} />
+        <View
+          style={[
+            styles.iconBadge,
+            {
+              backgroundColor: palette.iconBg,
+              borderRadius: theme.radius.pill,
+            },
+          ]}
+        >
+          <Icon size={theme.sizing.iconSize.sm} color={palette.iconColor} />
+        </View>
 
         <View style={styles.textContainer}>
           {toast.title ? (
@@ -86,12 +136,28 @@ export function ToastHost() {
           </AppText>
         </View>
 
+        {toast.actionLabel && toast.onAction ? (
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={toast.actionLabel}
+            hitSlop={theme.sizing.hitSlop.md}
+            onPress={handleAction}
+            style={({ pressed }) => [styles.actionButton, { opacity: pressed ? 0.7 : 1 }]}
+          >
+            <AppText variant="label" color="accentText">
+              {toast.actionLabel}
+            </AppText>
+          </Pressable>
+        ) : null}
+
         <Pressable
           accessibilityRole="button"
-          hitSlop={theme.dimensions.hitSlop}
-          onPress={() => dispatch(dismissToast(toast.id))}
+          accessibilityLabel={t('common.close')}
+          hitSlop={theme.sizing.hitSlop.lg}
+          onPress={handleDismiss}
+          style={({ pressed }) => [styles.dismissButton, { opacity: pressed ? 0.65 : 1 }]}
         >
-          <X size={theme.iconSizes.sm} color={theme.colors.textMuted} />
+          <X size={theme.sizing.iconSize.sm} color={theme.colors.textMuted} />
         </Pressable>
       </Animated.View>
     </View>
@@ -106,11 +172,31 @@ const styles = StyleSheet.create({
     zIndex: 999,
   },
   toast: {
-    borderWidth: 1,
+    flexDirection: 'row',
     alignItems: 'center',
+    borderWidth: 1,
+    minHeight: 52,
+  },
+  iconBadge: {
+    width: 28,
+    height: 28,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   textContainer: {
     flex: 1,
     gap: 2,
+  },
+  actionButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 32,
+    paddingHorizontal: 8,
+  },
+  dismissButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    minWidth: 28,
+    minHeight: 28,
   },
 });

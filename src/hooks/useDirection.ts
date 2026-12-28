@@ -1,36 +1,56 @@
-import type { TextStyle, ViewStyle } from 'react-native';
+import { useMemo } from 'react';
+import { Platform, type TextStyle, type ViewStyle } from 'react-native';
 
 import { useLocalizationContext } from '@/providers/LocalizationProvider';
+import type { AppLanguage, TextDirection } from '@/types/common';
 
 export interface DirectionHelpers {
-  language: 'en' | 'ar';
-  direction: 'ltr' | 'rtl';
+  language: AppLanguage;
+  direction: TextDirection;
+  writingDirection: TextDirection;
   isRTL: boolean;
+  isNativeRtlSynced: boolean;
   requiresNativeReload: boolean;
   rowDirection: ViewStyle['flexDirection'];
   textAlign: TextStyle['textAlign'];
   alignStart: ViewStyle['alignItems'];
   alignEnd: ViewStyle['alignItems'];
-  changeLanguage: (language: 'en' | 'ar') => Promise<void>;
+  iconMirrorStyle: ViewStyle | undefined;
+  changeLanguage: (language: AppLanguage) => Promise<void>;
 }
 
-/**
- * Provides runtime-reactive RTL/LTR helpers so layouts flip cleanly
- * immediately when switching between English and Arabic.
- */
+const MIRROR_STYLE: ViewStyle = { transform: [{ scaleX: -1 }] };
+
+// Ancestor containers set `direction`, so flex row/start/end stay logical and never double-flip.
 export function useDirection(): DirectionHelpers {
-  const { language, direction, isRTL, requiresNativeReload, changeLanguage } =
+  const { language, direction, isRTL, isNativeRtlSynced, requiresNativeReload, changeLanguage } =
     useLocalizationContext();
 
-  return {
-    language,
-    direction,
-    isRTL,
-    requiresNativeReload,
-    rowDirection: isRTL ? 'row-reverse' : 'row',
-    textAlign: isRTL ? 'right' : 'left',
-    alignStart: isRTL ? 'flex-end' : 'flex-start',
-    alignEnd: isRTL ? 'flex-start' : 'flex-end',
-    changeLanguage,
-  };
+  return useMemo<DirectionHelpers>(() => {
+    const resolvedTextAlign: TextStyle['textAlign'] =
+      Platform.OS === 'web'
+        ? isRTL
+          ? 'right'
+          : 'left'
+        : isNativeRtlSynced
+          ? 'left'
+          : isRTL
+            ? 'right'
+            : 'left';
+
+    return {
+      language,
+      direction,
+      writingDirection: direction,
+      isRTL,
+      isNativeRtlSynced,
+      requiresNativeReload,
+      rowDirection: 'row',
+      textAlign: resolvedTextAlign,
+      alignStart: 'flex-start',
+      alignEnd: 'flex-end',
+      iconMirrorStyle: isRTL ? MIRROR_STYLE : undefined,
+      changeLanguage,
+    };
+  }, [changeLanguage, direction, isNativeRtlSynced, isRTL, language, requiresNativeReload]);
 }

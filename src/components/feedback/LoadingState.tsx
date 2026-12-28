@@ -1,15 +1,17 @@
 import React from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
+
+import { LoadingIndicator } from './LoadingIndicator';
 
 export interface LoadingStateProps {
   message?: string;
   compact?: boolean;
+  style?: StyleProp<ViewStyle>;
 }
 
-export function LoadingState({ message, compact = false }: LoadingStateProps) {
+export function LoadingState({ message, compact = false, style }: LoadingStateProps) {
   const { theme } = useAppTheme();
 
   return (
@@ -18,16 +20,11 @@ export function LoadingState({ message, compact = false }: LoadingStateProps) {
         styles.container,
         {
           paddingVertical: compact ? theme.spacing.lg : theme.spacing.xxxl,
-          gap: theme.spacing.md,
         },
+        style,
       ]}
     >
-      <ActivityIndicator size={compact ? 'small' : 'large'} color={theme.colors.accent} />
-      {message ? (
-        <AppText variant="bodySmall" color="textSecondary" align="center">
-          {message}
-        </AppText>
-      ) : null}
+      <LoadingIndicator size={compact ? 'sm' : 'md'} label={message} />
     </View>
   );
 }

@@ -1,14 +1,22 @@
+import { AlertTriangle } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
-
-import i18n from '@/localization/i18n';
-import { darkTheme } from '@/theme';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
+import type { AppTheme } from '@/theme';
+import type { TextDirection } from '@/types/common';
 
-interface ErrorBoundaryProps {
+export interface ErrorBoundaryProps {
   children: React.ReactNode;
+}
+
+interface ErrorBoundaryInnerProps extends ErrorBoundaryProps {
+  theme: AppTheme;
+  direction: TextDirection;
 }
 
 interface ErrorBoundaryState {
@@ -16,11 +24,60 @@ interface ErrorBoundaryState {
   errorMessage: string | null;
 }
 
-/**
- * Global React render ErrorBoundary.
- * Catches unexpected UI crashes and allows the user to reset the screen cleanly.
- */
-export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoundaryState> {
+function ErrorBoundaryFallback({
+  errorMessage,
+  onReset,
+  theme,
+  direction,
+}: {
+  errorMessage: string | null;
+  onReset: () => void;
+  theme: AppTheme;
+  direction: TextDirection;
+}) {
+  const { t } = useTranslation();
+
+  return (
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: theme.colors.background,
+          padding: theme.spacing.xxl,
+          gap: theme.spacing.md,
+          direction,
+        },
+      ]}
+    >
+      <View
+        style={[
+          styles.iconCircle,
+          {
+            backgroundColor: theme.colors.errorSoft,
+            borderColor: theme.colors.errorBorder,
+            borderRadius: theme.radius.pill,
+          },
+        ]}
+      >
+        <AlertTriangle size={theme.sizing.iconSize.xxl} color={theme.colors.error} />
+      </View>
+
+      <AppText variant="sectionTitle" color="textPrimary" align="center">
+        {t('errors.unexpectedTitle')}
+      </AppText>
+
+      <AppText variant="bodySmall" color="textSecondary" align="center">
+        {errorMessage ?? t('errors.unexpectedMessage')}
+      </AppText>
+
+      <View style={{ marginTop: theme.spacing.xs }}>
+        <AppButton label={t('common.retry')} variant="primary" onPress={onReset} />
+      </View>
+    </View>
+  );
+}
+
+class ErrorBoundaryInner extends React.Component<ErrorBoundaryInnerProps, ErrorBoundaryState> {
   state: ErrorBoundaryState = {
     hasError: false,
     errorMessage: null,
@@ -46,15 +103,12 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   render() {
     if (this.state.hasError) {
       return (
-        <View style={styles.container}>
-          <AppText variant="h2" color="textPrimary" align="center">
-            {i18n.t('errors.unexpectedTitle')}
-          </AppText>
-          <AppText variant="bodySmall" color="textSecondary" align="center">
-            {this.state.errorMessage ?? i18n.t('errors.unexpectedMessage')}
-          </AppText>
-          <AppButton label={i18n.t('common.retry')} onPress={this.handleReset} />
-        </View>
+        <ErrorBoundaryFallback
+          errorMessage={this.state.errorMessage}
+          onReset={this.handleReset}
+          theme={this.props.theme}
+          direction={this.props.direction}
+        />
       );
     }
 
@@ -62,13 +116,28 @@ export class ErrorBoundary extends React.Component<ErrorBoundaryProps, ErrorBoun
   }
 }
 
+export function ErrorBoundary({ children }: ErrorBoundaryProps) {
+  const { theme } = useAppTheme();
+  const { direction } = useDirection();
+
+  return (
+    <ErrorBoundaryInner theme={theme} direction={direction}>
+      {children}
+    </ErrorBoundaryInner>
+  );
+}
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: darkTheme.colors.background,
     alignItems: 'center',
     justifyContent: 'center',
-    padding: darkTheme.spacing.xxl,
-    gap: darkTheme.spacing.md,
+  },
+  iconCircle: {
+    width: 56,
+    height: 56,
+    borderWidth: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

@@ -1,20 +1,16 @@
 import React from 'react';
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form';
 
-import { AppTextInput, type AppTextInputProps } from '@/components/ui/AppTextInput';
+import { AppInput, type AppInputProps } from './AppInput';
 
 export interface ControlledTextInputProps<TFieldValues extends FieldValues> extends Omit<
-  AppTextInputProps,
-  'value' | 'onChangeText' | 'onBlur' | 'errorMessage'
+  AppInputProps,
+  'value' | 'onChangeText' | 'onBlur' | 'error' | 'errorMessage'
 > {
   control: Control<TFieldValues>;
   name: FieldPath<TFieldValues>;
 }
 
-/**
- * Reusable React Hook Form + Zod field adapter.
- * Connects any typed schema field to our design-system AppTextInput.
- */
 export function ControlledTextInput<TFieldValues extends FieldValues>({
   control,
   name,
@@ -25,11 +21,11 @@ export function ControlledTextInput<TFieldValues extends FieldValues>({
       control={control}
       name={name}
       render={({ field: { onChange, onBlur, value }, fieldState: { error } }) => (
-        <AppTextInput
+        <AppInput
           value={typeof value === 'string' ? value : ''}
           onChangeText={onChange}
           onBlur={onBlur}
-          errorMessage={error?.message}
+          error={error?.message}
           {...inputProps}
         />
       )}

@@ -8,6 +8,7 @@ import {
   Layers,
   Lock,
   Moon,
+  Palette,
   RefreshCw,
   Shield,
   Sun,
@@ -253,6 +254,17 @@ export function FoundationDemoScreen() {
         <AppText variant="caption" color="textMuted">
           {t('demo.protectedNote')}
         </AppText>
+
+        {__DEV__ ? (
+          <AppButton
+            label={t('demo.openDesignSystem')}
+            variant="primary"
+            size="sm"
+            startIcon={<Palette size={theme.iconSizes.sm} color={theme.colors.accentForeground} />}
+            onPress={() => router.push(ROUTES.DESIGN_SYSTEM as never)}
+            fullWidth
+          />
+        ) : null}
       </AppCard>
 
       {/* 4. TanStack Query + Axios Interceptors + Loading & Error States */}

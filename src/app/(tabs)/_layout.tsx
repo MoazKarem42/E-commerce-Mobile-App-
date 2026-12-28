@@ -2,30 +2,40 @@ import { Tabs } from 'expo-router';
 import { Compass, Home, ShoppingBag, User } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
+import { resolveTextStyle } from '@/theme';
 
 export default function TabsLayout() {
   const { theme } = useAppTheme();
+  const { language } = useDirection();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
+
+  const labelStyle = resolveTextStyle('caption', language, { weight: 'medium' });
+  const bottomPadding = Math.max(insets.bottom, theme.spacing.sm);
 
   return (
     <Tabs
       screenOptions={{
         headerShown: false,
-        tabBarActiveTintColor: theme.colors.accent,
+        tabBarActiveTintColor: theme.colors.accentText,
         tabBarInactiveTintColor: theme.colors.textMuted,
         tabBarStyle: {
           backgroundColor: theme.colors.surface,
           borderTopColor: theme.colors.border,
-          borderTopWidth: 1,
-          height: theme.dimensions.tabBarHeight,
-          paddingTop: 6,
-          paddingBottom: 8,
+          borderTopWidth: theme.sizing.borderWidth,
+          height: theme.sizing.tabBarHeight + bottomPadding - theme.spacing.sm,
+          paddingTop: theme.spacing.xs + 2,
+          paddingBottom: bottomPadding,
         },
         tabBarLabelStyle: {
-          fontSize: 11,
-          fontWeight: '600',
+          fontFamily: labelStyle.fontFamily,
+          fontSize: labelStyle.fontSize,
+          lineHeight: labelStyle.lineHeight,
+          letterSpacing: labelStyle.letterSpacing,
         },
       }}
     >
@@ -33,28 +43,28 @@ export default function TabsLayout() {
         name="index"
         options={{
           title: t('tabs.home'),
-          tabBarIcon: ({ color, size }) => <Home size={size} color={color} />,
+          tabBarIcon: ({ color }) => <Home size={theme.sizing.iconSize.xl} color={color} />,
         }}
       />
       <Tabs.Screen
         name="explore"
         options={{
           title: t('tabs.explore'),
-          tabBarIcon: ({ color, size }) => <Compass size={size} color={color} />,
+          tabBarIcon: ({ color }) => <Compass size={theme.sizing.iconSize.xl} color={color} />,
         }}
       />
       <Tabs.Screen
         name="cart"
         options={{
           title: t('tabs.cart'),
-          tabBarIcon: ({ color, size }) => <ShoppingBag size={size} color={color} />,
+          tabBarIcon: ({ color }) => <ShoppingBag size={theme.sizing.iconSize.xl} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: t('tabs.profile'),
-          tabBarIcon: ({ color, size }) => <User size={size} color={color} />,
+          tabBarIcon: ({ color }) => <User size={theme.sizing.iconSize.xl} color={color} />,
         }}
       />
     </Tabs>

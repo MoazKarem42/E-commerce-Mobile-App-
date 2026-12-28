@@ -10,4 +10,5 @@ export const ROUTES = {
   BRANDS: '/brands',
   CHECKOUT: '/checkout',
   ORDERS: '/orders',
+  DESIGN_SYSTEM: '/design-system',
 } as const;

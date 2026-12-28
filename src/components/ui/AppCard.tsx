@@ -1,56 +1,45 @@
 import React from 'react';
-import { StyleSheet, View, type ViewProps } from 'react-native';
 
-import { useAppTheme } from '@/hooks/useAppTheme';
 import type { ElevationLevel, SpacingToken } from '@/theme';
 
-export type CardSurfaceVariant = 'surface' | 'elevated' | 'higher';
+import { AppSurface, type AppSurfaceProps, type SurfaceVariant } from './AppSurface';
 
-export interface AppCardProps extends ViewProps {
+export type CardSurfaceVariant = 'surface' | 'elevated' | 'higher' | SurfaceVariant;
+
+export interface AppCardProps extends Omit<AppSurfaceProps, 'variant'> {
   variant?: CardSurfaceVariant;
   padding?: SpacingToken;
   elevationLevel?: ElevationLevel;
+  elevated?: boolean;
+  padded?: boolean;
 }
 
 export function AppCard({
   variant = 'surface',
   padding = 'lg',
   elevationLevel = 'none',
-  style,
-  children,
+  elevated,
+  padded,
+  bordered = true,
   ...rest
 }: AppCardProps) {
-  const { theme } = useAppTheme();
+  const mappedVariant: SurfaceVariant = elevated
+    ? 'elevated'
+    : variant === 'higher'
+      ? 'control'
+      : variant === 'surface'
+        ? 'card'
+        : variant;
 
-  const backgroundColor =
-    variant === 'higher'
-      ? theme.colors.surfaceHigher
-      : variant === 'elevated'
-        ? theme.colors.surfaceElevated
-        : theme.colors.surface;
+  const resolvedPadding: SpacingToken = padded === false ? 'none' : padding;
 
   return (
-    <View
-      style={[
-        styles.card,
-        {
-          backgroundColor,
-          borderColor: theme.colors.border,
-          borderRadius: theme.radius.lg,
-          padding: theme.spacing[padding],
-        },
-        theme.elevation[elevationLevel],
-        style,
-      ]}
+    <AppSurface
+      variant={mappedVariant}
+      padding={resolvedPadding}
+      bordered={bordered}
+      elevationLevel={elevationLevel}
       {...rest}
-    >
-      {children}
-    </View>
+    />
   );
 }
-
-const styles = StyleSheet.create({
-  card: {
-    borderWidth: 1,
-  },
-});

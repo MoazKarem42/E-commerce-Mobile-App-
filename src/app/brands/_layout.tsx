@@ -1,21 +1,19 @@
 import { Stack } from 'expo-router';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
+import { createStackScreenOptions } from '@/navigation/stack-options';
 
 export default function BrandsStackLayout() {
   const { theme } = useAppTheme();
+  const { language } = useDirection();
+  const { t } = useTranslation();
 
   return (
-    <Stack
-      screenOptions={{
-        headerStyle: { backgroundColor: theme.colors.surface },
-        headerTintColor: theme.colors.textPrimary,
-        headerShadowVisible: false,
-        contentStyle: { backgroundColor: theme.colors.background },
-      }}
-    >
-      <Stack.Screen name="index" options={{ title: 'Brands' }} />
+    <Stack screenOptions={createStackScreenOptions(theme, language)}>
+      <Stack.Screen name="index" options={{ title: t('stacks.brands') }} />
     </Stack>
   );
 }

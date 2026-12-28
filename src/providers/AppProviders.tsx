@@ -1,8 +1,9 @@
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { router } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import React, { useEffect } from 'react';
-import { StyleSheet } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
@@ -12,6 +13,7 @@ import { ToastHost } from '@/components/feedback/ToastHost';
 import { APP_CONSTANTS } from '@/constants/app';
 import { ASYNC_STORAGE_KEYS } from '@/constants/storage-keys';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 import i18n, { hydratePersistedLanguage } from '@/localization/i18n';
 import { asyncStorageService } from '@/services/storage/async-storage.service';
 import { authTokenService } from '@/services/storage/auth-token.service';
@@ -33,6 +35,11 @@ import { ThemeProvider } from './ThemeProvider';
 function AppBootstrap({ children }: { children: React.ReactNode }) {
   const dispatch = useAppDispatch();
   const { theme } = useAppTheme();
+  const { direction } = useDirection();
+
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(theme.colors.background).catch(() => undefined);
+  }, [theme.colors.background]);
 
   useEffect(() => {
     let active = true;
@@ -94,7 +101,12 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
     <>
       <StatusBar style={theme.isDark ? 'light' : 'dark'} />
       {children}
-      <ToastHost />
+      <View
+        pointerEvents="box-none"
+        style={[StyleSheet.absoluteFill, styles.toastLayer, { direction }]}
+      >
+        <ToastHost />
+      </View>
     </>
   );
 }
@@ -124,5 +136,8 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  toastLayer: {
+    zIndex: 999,
   },
 });

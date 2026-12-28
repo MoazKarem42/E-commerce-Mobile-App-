@@ -1,18 +1,22 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import {
   ActivityIndicator,
+  type GestureResponderEvent,
   Pressable,
   type PressableProps,
+  type StyleProp,
   StyleSheet,
   type ViewStyle,
 } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
 
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 
 import { AppText, type TextColorToken } from './AppText';
 
-export type ButtonVariant = 'primary' | 'secondary' | 'outline' | 'ghost' | 'danger';
+export type ButtonVariant =
+  'primary' | 'secondary' | 'outline' | 'ghost' | 'destructive' | 'danger';
 export type ButtonSize = 'sm' | 'md' | 'lg';
 
 export interface AppButtonProps extends Omit<PressableProps, 'style'> {
@@ -21,8 +25,10 @@ export interface AppButtonProps extends Omit<PressableProps, 'style'> {
   size?: ButtonSize;
   loading?: boolean;
   fullWidth?: boolean;
+  startIcon?: React.ReactNode;
+  endIcon?: React.ReactNode;
   leftIcon?: React.ReactNode;
-  style?: ViewStyle;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function AppButton({
@@ -32,93 +38,152 @@ export function AppButton({
   loading = false,
   disabled = false,
   fullWidth = false,
+  startIcon,
+  endIcon,
   leftIcon,
+  accessibilityLabel,
+  accessibilityState,
+  onPressIn,
+  onPressOut,
   style,
   ...rest
 }: AppButtonProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const scale = useSharedValue(1);
 
   const isDisabled = disabled || loading;
+  const resolvedVariant = variant === 'danger' ? 'destructive' : variant;
+  const resolvedStartIcon = startIcon ?? leftIcon;
 
   const height =
     size === 'sm'
-      ? theme.dimensions.buttonHeightSm
+      ? theme.sizing.buttonHeight.sm
       : size === 'lg'
-        ? theme.dimensions.buttonHeightLg
-        : theme.dimensions.buttonHeightMd;
+        ? theme.sizing.buttonHeight.lg
+        : theme.sizing.buttonHeight.md;
+
+  const hitSlop = size === 'sm' ? theme.sizing.hitSlop.sm : undefined;
 
   const backgroundColor =
-    variant === 'primary'
+    resolvedVariant === 'primary'
       ? theme.colors.accent
-      : variant === 'secondary'
-        ? theme.colors.surfaceHigher
-        : variant === 'danger'
-          ? theme.colors.errorSoft
-          : theme.colors.transparent;
+      : resolvedVariant === 'secondary'
+        ? theme.colors.surfaceControl
+        : resolvedVariant === 'outline'
+          ? theme.colors.surfaceCard
+          : resolvedVariant === 'destructive'
+            ? theme.colors.errorSoft
+            : theme.colors.transparent;
+
+  const pressedBackgroundColor =
+    resolvedVariant === 'primary'
+      ? theme.colors.accentPressed
+      : resolvedVariant === 'secondary'
+        ? theme.colors.surfaceElevated
+        : resolvedVariant === 'outline'
+          ? theme.colors.surfaceControl
+          : resolvedVariant === 'destructive'
+            ? theme.colors.errorSoft
+            : theme.colors.accentSoft;
+
+  const hasBorder =
+    resolvedVariant === 'secondary' ||
+    resolvedVariant === 'outline' ||
+    resolvedVariant === 'destructive';
 
   const borderColor =
-    variant === 'outline'
-      ? theme.colors.border
-      : variant === 'danger'
-        ? theme.colors.error
+    resolvedVariant === 'destructive'
+      ? theme.colors.errorBorder
+      : hasBorder
+        ? theme.colors.border
         : theme.colors.transparent;
 
   const textColor: TextColorToken =
-    variant === 'primary'
+    resolvedVariant === 'primary'
       ? 'accentForeground'
-      : variant === 'danger'
-        ? 'error'
-        : variant === 'ghost'
-          ? 'accent'
+      : resolvedVariant === 'destructive'
+        ? 'errorForeground'
+        : resolvedVariant === 'ghost'
+          ? 'accentText'
           : 'textPrimary';
 
   const spinnerColor =
-    variant === 'primary'
+    resolvedVariant === 'primary'
       ? theme.colors.accentForeground
-      : variant === 'danger'
-        ? theme.colors.error
-        : theme.colors.textPrimary;
+      : resolvedVariant === 'destructive'
+        ? theme.colors.errorForeground
+        : resolvedVariant === 'ghost'
+          ? theme.colors.accentText
+          : theme.colors.textPrimary;
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  const handlePressIn = useCallback(
+    (event: GestureResponderEvent) => {
+      if (!isDisabled) {
+        scale.set(withSpring(theme.motion.scales.press, theme.motion.springs.snappy));
+      }
+      onPressIn?.(event);
+    },
+    [isDisabled, onPressIn, scale, theme.motion.scales.press, theme.motion.springs.snappy],
+  );
+
+  const handlePressOut = useCallback(
+    (event: GestureResponderEvent) => {
+      scale.set(withSpring(1, theme.motion.springs.snappy));
+      onPressOut?.(event);
+    },
+    [onPressOut, scale, theme.motion.springs.snappy],
+  );
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      disabled={isDisabled}
-      hitSlop={theme.dimensions.hitSlop}
-      style={({ pressed }) => [
-        styles.base,
-        {
-          minHeight: height,
-          flexDirection: rowDirection,
-          backgroundColor,
-          borderColor,
-          borderWidth: variant === 'outline' || variant === 'danger' ? 1 : 0,
-          borderRadius: theme.radius.md,
-          paddingHorizontal: size === 'sm' ? theme.spacing.md : theme.spacing.lg,
-          gap: theme.spacing.sm,
-          opacity: isDisabled ? 0.5 : pressed ? 0.84 : 1,
-        },
-        fullWidth && styles.fullWidth,
-        style,
-      ]}
-      {...rest}
-    >
-      {loading ? (
-        <ActivityIndicator size="small" color={spinnerColor} />
-      ) : (
-        <>
-          {leftIcon}
-          <AppText
-            variant={size === 'sm' ? 'caption' : 'label'}
-            color={textColor}
-            align="center"
-            numberOfLines={1}
-          >
-            {label}
-          </AppText>
-        </>
-      )}
-    </Pressable>
+    <Animated.View style={[fullWidth && styles.fullWidth, animatedStyle, style]}>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel ?? label}
+        accessibilityState={{ disabled: isDisabled, busy: loading, ...accessibilityState }}
+        disabled={isDisabled}
+        hitSlop={hitSlop}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        style={({ pressed }) => [
+          styles.base,
+          {
+            minHeight: height,
+            flexDirection: rowDirection,
+            backgroundColor: pressed && !isDisabled ? pressedBackgroundColor : backgroundColor,
+            borderColor,
+            borderWidth: hasBorder ? theme.sizing.borderWidth : 0,
+            borderRadius: theme.radius.button,
+            paddingHorizontal: size === 'sm' ? theme.spacing.md : theme.spacing.lg,
+            gap: theme.spacing.sm,
+            opacity: isDisabled ? 0.5 : 1,
+          },
+          fullWidth && styles.fullWidth,
+        ]}
+        {...rest}
+      >
+        {loading ? (
+          <ActivityIndicator size="small" color={spinnerColor} />
+        ) : (
+          <>
+            {resolvedStartIcon}
+            <AppText
+              variant={size === 'sm' ? 'label' : 'button'}
+              color={textColor}
+              align="center"
+              numberOfLines={1}
+            >
+              {label}
+            </AppText>
+            {endIcon}
+          </>
+        )}
+      </Pressable>
+    </Animated.View>
   );
 }
 
