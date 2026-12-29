@@ -1,7 +1,12 @@
 export { mapAuthApiError, type MappedAuthError } from './auth-error-mapper';
 export { useCurrentUserQuery, type UseCurrentUserQueryOptions } from './useCurrentUserQuery';
+export { useForgotPasswordForm, type UseForgotPasswordFormResult } from './useForgotPasswordForm';
 export { useForgotPasswordMutation } from './useForgotPasswordMutation';
+export { useLoginForm, type UseLoginFormResult } from './useLoginForm';
 export { useLoginMutation } from './useLoginMutation';
+export { useOtpForm, type UseOtpFormResult } from './useOtpForm';
+export { useRegisterForm, type UseRegisterFormResult } from './useRegisterForm';
 export { useRegisterMutation } from './useRegisterMutation';
+export { useResetPasswordForm, type UseResetPasswordFormResult } from './useResetPasswordForm';
 export { useResetPasswordMutation } from './useResetPasswordMutation';
 export { useVerifyOtpMutation } from './useVerifyOtpMutation';

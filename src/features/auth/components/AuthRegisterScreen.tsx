@@ -1,131 +1,26 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, { type ComponentRef, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import {
-  KeyboardAvoidingView,
-  Platform,
-  ScrollView,
-  StyleSheet,
-  type TextInput,
-  View,
-} from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppInput } from '@/components/forms/AppInput';
 import { PasswordInput } from '@/components/forms/PasswordInput';
 import { PhoneInput } from '@/components/forms/PhoneInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useToast } from '@/hooks/useToast';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
-import { ROUTES } from '@/navigation/routes';
-import { useAuthSession } from '@/navigation/useAuthSession';
 
-import { mapAuthApiError, useRegisterMutation } from '../hooks';
-import {
-  registerFormSchema,
-  type RegisterFormValues,
-  translateAuthValidationMessage,
-} from '../schemas';
+import { useRegisterForm } from '../hooks/useRegisterForm';
+import { translateAuthValidationMessage } from '../schemas';
 import { AuthErrorBanner } from './AuthErrorBanner';
 import { AuthFooterLink } from './AuthFooterLink';
 import { AuthHeader } from './AuthHeader';
 import { AuthIntro } from './AuthIntro';
 
-type RegisterServerField = 'name' | 'email' | 'phone' | 'password';
-const REGISTER_FIELD_NAMES = new Set<RegisterServerField>(['name', 'email', 'phone', 'password']);
-
-function getSingleParam(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw && raw.trim().length > 0 ? raw : undefined;
-}
-
 export function AuthRegisterScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const { consumePostAuthRedirect } = useAuthSession();
-  const registerMutation = useRegisterMutation();
-  const params = useLocalSearchParams<{ returnTo?: string | string[] }>();
-  const returnTo = getSingleParam(params.returnTo);
-
-  const emailRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const confirmPasswordRef = useRef<ComponentRef<typeof TextInput>>(null);
-
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [deactivatedMessage, setDeactivatedMessage] = useState<string | null>(null);
-
-  const { control, handleSubmit, setError } = useForm<RegisterFormValues>({
-    resolver: zodResolver(registerFormSchema),
-    defaultValues: {
-      name: '',
-      email: '',
-      phone: '',
-      password: '',
-      confirmPassword: '',
-    },
-  });
-
-  const isPending = registerMutation.isPending;
-
-  const clearBannerErrors = () => {
-    if (serverError) {
-      setServerError(null);
-    }
-    if (deactivatedMessage) {
-      setDeactivatedMessage(null);
-    }
-  };
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace(ROUTES.AUTH_LOGIN);
-  };
-
-  const handleGoToLogin = () => {
-    if (returnTo) {
-      router.replace({ pathname: ROUTES.AUTH_LOGIN, params: { returnTo } });
-      return;
-    }
-    router.replace(ROUTES.AUTH_LOGIN);
-  };
-
-  const onSubmit = async (values: RegisterFormValues) => {
-    clearBannerErrors();
-
-    try {
-      await registerMutation.mutateAsync({
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        password: values.password,
-      });
-      notify(t('auth.toasts.registerSuccess'), { tone: 'success' });
-      router.replace(consumePostAuthRedirect(returnTo));
-    } catch (error) {
-      const mapped = mapAuthApiError(error, t, 'register');
-      let appliedFieldError = false;
-
-      for (const [field, message] of Object.entries(mapped.fieldErrors)) {
-        if (REGISTER_FIELD_NAMES.has(field as RegisterServerField)) {
-          setError(field as RegisterServerField, { type: 'server', message });
-          appliedFieldError = true;
-        }
-      }
-
-      if (mapped.isDeactivated) {
-        setDeactivatedMessage(mapped.message);
-      } else if (!appliedFieldError) {
-        setServerError(mapped.message);
-      }
-    }
-  };
+  const { control, isPending, serverError, deactivatedMessage, refs, handlers } = useRegisterForm();
 
   return (
     <ScreenContainer
@@ -134,7 +29,7 @@ export function AuthRegisterScreen() {
       backgroundVariant="secondary"
       edges={['top', 'bottom']}
     >
-      <AuthHeader mode="brand" onBackPress={handleBack} />
+      <AuthHeader mode="brand" onBackPress={handlers.handleBack} />
 
       <KeyboardAvoidingView
         style={styles.flex}
@@ -179,7 +74,7 @@ export function AuthRegisterScreen() {
                     helperText={t('auth.fields.fullNameHelper')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
@@ -187,7 +82,7 @@ export function AuthRegisterScreen() {
                     autoComplete="name"
                     textContentType="name"
                     returnKeyType="next"
-                    onSubmitEditing={() => emailRef.current?.focus()}
+                    onSubmitEditing={() => refs.emailRef.current?.focus()}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -199,13 +94,13 @@ export function AuthRegisterScreen() {
                 name="email"
                 render={({ field: { onChange, onBlur, value }, fieldState }) => (
                   <AppInput
-                    ref={emailRef}
+                    ref={refs.emailRef}
                     label={t('auth.fields.emailLabel')}
                     labelColor="textPrimary"
                     placeholder={t('auth.fields.emailPlaceholder')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
@@ -216,7 +111,7 @@ export function AuthRegisterScreen() {
                     autoComplete="email"
                     textContentType="emailAddress"
                     returnKeyType="next"
-                    onSubmitEditing={() => phoneRef.current?.focus()}
+                    onSubmitEditing={() => refs.phoneRef.current?.focus()}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -228,20 +123,20 @@ export function AuthRegisterScreen() {
                 name="phone"
                 render={({ field: { onChange, onBlur, value }, fieldState }) => (
                   <PhoneInput
-                    ref={phoneRef}
+                    ref={refs.phoneRef}
                     label={t('auth.fields.phoneLabel')}
                     labelColor="textPrimary"
                     placeholder={t('auth.fields.phonePlaceholder')}
                     helperText={t('auth.fields.phoneHelper')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
                     maxLength={11}
                     returnKeyType="next"
-                    onSubmitEditing={() => passwordRef.current?.focus()}
+                    onSubmitEditing={() => refs.passwordRef.current?.focus()}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -253,14 +148,14 @@ export function AuthRegisterScreen() {
                 name="password"
                 render={({ field: { onChange, onBlur, value }, fieldState }) => (
                   <PasswordInput
-                    ref={passwordRef}
+                    ref={refs.passwordRef}
                     label={t('auth.fields.passwordLabel')}
                     labelColor="textPrimary"
                     placeholder={t('auth.fields.createPasswordPlaceholder')}
                     helperText={t('auth.fields.passwordHelper')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
@@ -270,7 +165,7 @@ export function AuthRegisterScreen() {
                     autoComplete="new-password"
                     textContentType="newPassword"
                     returnKeyType="next"
-                    onSubmitEditing={() => confirmPasswordRef.current?.focus()}
+                    onSubmitEditing={() => refs.confirmPasswordRef.current?.focus()}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -282,13 +177,13 @@ export function AuthRegisterScreen() {
                 name="confirmPassword"
                 render={({ field: { onChange, onBlur, value }, fieldState }) => (
                   <PasswordInput
-                    ref={confirmPasswordRef}
+                    ref={refs.confirmPasswordRef}
                     label={t('auth.fields.confirmPasswordLabel')}
                     labelColor="textPrimary"
                     placeholder={t('auth.fields.confirmPasswordPlaceholder')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
@@ -298,9 +193,7 @@ export function AuthRegisterScreen() {
                     autoComplete="new-password"
                     textContentType="newPassword"
                     returnKeyType="done"
-                    onSubmitEditing={() => {
-                      void handleSubmit(onSubmit)();
-                    }}
+                    onSubmitEditing={handlers.submitForm}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -314,9 +207,7 @@ export function AuthRegisterScreen() {
                   fullWidth
                   loading={isPending}
                   label={isPending ? t('auth.register.submitting') : t('auth.register.submit')}
-                  onPress={() => {
-                    void handleSubmit(onSubmit)();
-                  }}
+                  onPress={handlers.submitForm}
                 />
               </View>
             </View>
@@ -325,7 +216,7 @@ export function AuthRegisterScreen() {
           <AuthFooterLink
             prompt={t('auth.register.hasAccount')}
             actionLabel={t('auth.register.signInLink')}
-            onPress={handleGoToLogin}
+            onPress={handlers.handleGoToLogin}
             disabled={isPending}
           />
         </ScrollView>

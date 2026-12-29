@@ -1,8 +1,6 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
 import { Info } from 'lucide-react-native';
-import React, { type ComponentRef, useRef, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import {
   KeyboardAvoidingView,
@@ -10,7 +8,6 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  type TextInput,
   View,
 } from 'react-native';
 
@@ -20,107 +17,20 @@ import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useToast } from '@/hooks/useToast';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
-import { ROUTES } from '@/navigation/routes';
-import { useAuthSession } from '@/navigation/useAuthSession';
 
-import { mapAuthApiError, useLoginMutation } from '../hooks';
-import { loginFormSchema, type LoginFormValues, translateAuthValidationMessage } from '../schemas';
+import { useLoginForm } from '../hooks/useLoginForm';
+import { translateAuthValidationMessage } from '../schemas';
 import { AuthErrorBanner } from './AuthErrorBanner';
 import { AuthFooterLink } from './AuthFooterLink';
 import { AuthHeader } from './AuthHeader';
 import { AuthIntro } from './AuthIntro';
 import { LanguageTogglePill } from './LanguageTogglePill';
 
-const LOGIN_FIELD_NAMES = new Set<keyof LoginFormValues>(['email', 'password']);
-
-function getSingleParam(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return raw && raw.trim().length > 0 ? raw : undefined;
-}
-
 export function AuthLoginScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const { isDeactivated, clearDeactivationMessage, consumePostAuthRedirect } = useAuthSession();
-  const loginMutation = useLoginMutation();
-  const params = useLocalSearchParams<{ returnTo?: string | string[] }>();
-  const returnTo = getSingleParam(params.returnTo);
-
-  const passwordRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [isInlineDeactivated, setIsInlineDeactivated] = useState(false);
-
-  const { control, handleSubmit, setError } = useForm<LoginFormValues>({
-    resolver: zodResolver(loginFormSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    },
-  });
-
-  const isPending = loginMutation.isPending;
-  const activeDeactivatedMessage = isInlineDeactivated
-    ? t('auth.errors.accountDeactivated')
-    : isDeactivated
-      ? t('auth.deactivatedBannerBody')
-      : null;
-
-  const clearBannerErrors = () => {
-    if (serverError) {
-      setServerError(null);
-    }
-    if (isInlineDeactivated) {
-      setIsInlineDeactivated(false);
-    }
-  };
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace(ROUTES.HOME);
-  };
-
-  const handleGoToRegister = () => {
-    if (returnTo) {
-      router.push({ pathname: ROUTES.AUTH_REGISTER, params: { returnTo } });
-      return;
-    }
-    router.push(ROUTES.AUTH_REGISTER);
-  };
-
-  const onSubmit = async (values: LoginFormValues) => {
-    clearBannerErrors();
-    if (isDeactivated) {
-      clearDeactivationMessage();
-    }
-
-    try {
-      await loginMutation.mutateAsync(values);
-      notify(t('auth.toasts.loginSuccess'), { tone: 'success' });
-      router.replace(consumePostAuthRedirect(returnTo));
-    } catch (error) {
-      const mapped = mapAuthApiError(error, t, 'login');
-      let appliedFieldError = false;
-
-      for (const [field, message] of Object.entries(mapped.fieldErrors)) {
-        if (LOGIN_FIELD_NAMES.has(field as keyof LoginFormValues)) {
-          setError(field as keyof LoginFormValues, { type: 'server', message });
-          appliedFieldError = true;
-        }
-      }
-
-      if (mapped.isDeactivated) {
-        setIsInlineDeactivated(true);
-      } else if (!appliedFieldError) {
-        setServerError(mapped.message);
-      }
-    }
-  };
+  const { control, isPending, serverError, deactivatedMessage, refs, handlers } = useLoginForm();
 
   return (
     <ScreenContainer
@@ -131,7 +41,7 @@ export function AuthLoginScreen() {
     >
       <AuthHeader
         mode="brand"
-        onBackPress={handleBack}
+        onBackPress={handlers.handleBack}
         rightSlot={<LanguageTogglePill disabled={isPending} />}
       />
 
@@ -156,11 +66,11 @@ export function AuthLoginScreen() {
           <View style={{ gap: theme.spacing.xxl }}>
             <AuthIntro title={t('auth.login.title')} subtitle={t('auth.login.subtitle')} />
 
-            {activeDeactivatedMessage ? (
+            {deactivatedMessage ? (
               <AuthErrorBanner
                 tone="danger"
                 title={t('auth.deactivatedBannerTitle')}
-                message={activeDeactivatedMessage}
+                message={deactivatedMessage}
               />
             ) : (
               <AuthErrorBanner tone="danger" message={serverError} />
@@ -177,7 +87,7 @@ export function AuthLoginScreen() {
                     placeholder={t('auth.fields.emailPlaceholder')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
@@ -188,7 +98,7 @@ export function AuthLoginScreen() {
                     autoComplete="email"
                     textContentType="emailAddress"
                     returnKeyType="next"
-                    onSubmitEditing={() => passwordRef.current?.focus()}
+                    onSubmitEditing={() => refs.passwordRef.current?.focus()}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -200,7 +110,7 @@ export function AuthLoginScreen() {
                 name="password"
                 render={({ field: { onChange, onBlur, value }, fieldState }) => (
                   <PasswordInput
-                    ref={passwordRef}
+                    ref={refs.passwordRef}
                     label={t('auth.fields.passwordLabel')}
                     labelColor="textPrimary"
                     labelAction={
@@ -209,7 +119,7 @@ export function AuthLoginScreen() {
                         accessibilityLabel={t('auth.login.forgotPassword')}
                         disabled={isPending}
                         hitSlop={theme.sizing.hitSlop.md}
-                        onPress={() => router.push(ROUTES.AUTH_FORGOT_PASSWORD)}
+                        onPress={handlers.handleGoToForgotPassword}
                         style={({ pressed }) => ({
                           opacity: isPending ? 0.5 : pressed ? 0.7 : 1,
                         })}
@@ -222,7 +132,7 @@ export function AuthLoginScreen() {
                     placeholder={t('auth.fields.passwordPlaceholder')}
                     value={value}
                     onChangeText={(text) => {
-                      clearBannerErrors();
+                      handlers.clearBannerErrors();
                       onChange(text);
                     }}
                     onBlur={onBlur}
@@ -232,9 +142,7 @@ export function AuthLoginScreen() {
                     autoComplete="password"
                     textContentType="password"
                     returnKeyType="done"
-                    onSubmitEditing={() => {
-                      void handleSubmit(onSubmit)();
-                    }}
+                    onSubmitEditing={handlers.submitForm}
                     editable={!isPending}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                   />
@@ -248,9 +156,7 @@ export function AuthLoginScreen() {
                   fullWidth
                   loading={isPending}
                   label={isPending ? t('auth.login.submitting') : t('auth.login.submit')}
-                  onPress={() => {
-                    void handleSubmit(onSubmit)();
-                  }}
+                  onPress={handlers.submitForm}
                 />
 
                 <AppButton
@@ -259,7 +165,7 @@ export function AuthLoginScreen() {
                   fullWidth
                   disabled={isPending}
                   label={t('auth.login.continueAsGuest')}
-                  onPress={() => router.replace(ROUTES.HOME)}
+                  onPress={handlers.handleContinueAsGuest}
                 />
               </View>
             </View>
@@ -281,7 +187,7 @@ export function AuthLoginScreen() {
           <AuthFooterLink
             prompt={t('auth.login.noAccount')}
             actionLabel={t('auth.login.createAccountLink')}
-            onPress={handleGoToRegister}
+            onPress={handlers.handleGoToRegister}
             disabled={isPending}
           />
         </ScrollView>

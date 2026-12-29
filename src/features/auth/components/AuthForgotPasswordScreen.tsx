@@ -1,23 +1,15 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router } from 'expo-router';
-import React, { useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppInput } from '@/components/forms/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useToast } from '@/hooks/useToast';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
-import { ROUTES } from '@/navigation/routes';
 
-import { mapAuthApiError, useForgotPasswordMutation } from '../hooks';
-import {
-  forgotPasswordFormSchema,
-  type ForgotPasswordFormValues,
-  translateAuthValidationMessage,
-} from '../schemas';
+import { useForgotPasswordForm } from '../hooks/useForgotPasswordForm';
+import { translateAuthValidationMessage } from '../schemas';
 import { AuthErrorBanner } from './AuthErrorBanner';
 import { AuthFooterLink } from './AuthFooterLink';
 import { AuthHeader } from './AuthHeader';
@@ -27,53 +19,7 @@ import { AuthStepIndicator } from './AuthStepIndicator';
 export function AuthForgotPasswordScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const forgotPasswordMutation = useForgotPasswordMutation();
-
-  const [serverError, setServerError] = useState<string | null>(null);
-  const [isDeactivated, setIsDeactivated] = useState(false);
-
-  const { control, handleSubmit, setError, clearErrors } = useForm<ForgotPasswordFormValues>({
-    resolver: zodResolver(forgotPasswordFormSchema),
-    defaultValues: { email: '' },
-  });
-
-  const isPending = forgotPasswordMutation.isPending;
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace(ROUTES.AUTH_LOGIN);
-  };
-
-  const onSubmit = async (values: ForgotPasswordFormValues) => {
-    setServerError(null);
-    setIsDeactivated(false);
-
-    const normalizedEmail = values.email.trim().toLowerCase();
-
-    try {
-      await forgotPasswordMutation.mutateAsync({ email: normalizedEmail });
-      notify(t('auth.toasts.otpSent'), { tone: 'success' });
-      router.push({
-        pathname: ROUTES.AUTH_OTP,
-        params: { email: normalizedEmail },
-      });
-    } catch (error) {
-      const mapped = mapAuthApiError(error, t, 'forgotPassword');
-      if (mapped.fieldErrors.email) {
-        setError('email', { type: 'server', message: mapped.fieldErrors.email });
-      }
-      setIsDeactivated(mapped.isDeactivated);
-      setServerError(mapped.message);
-    }
-  };
-
-  const submitForm = () => {
-    void handleSubmit(onSubmit)();
-  };
+  const { control, isPending, serverError, isDeactivated, handlers } = useForgotPasswordForm();
 
   return (
     <ScreenContainer
@@ -85,7 +31,7 @@ export function AuthForgotPasswordScreen() {
       <AuthHeader
         mode="title"
         title={t('auth.forgotPassword.headerTitle')}
-        onBackPress={handleBack}
+        onBackPress={handlers.handleBack}
       />
       <KeyboardAvoidingView
         style={styles.flex}
@@ -125,16 +71,9 @@ export function AuthForgotPasswordScreen() {
                     labelColor="textPrimary"
                     placeholder={t('auth.fields.emailPlaceholder')}
                     value={field.value}
-                    onChangeText={(text) => {
-                      if (serverError) {
-                        setServerError(null);
-                        setIsDeactivated(false);
-                      }
-                      if (fieldState.error) {
-                        clearErrors('email');
-                      }
-                      field.onChange(text);
-                    }}
+                    onChangeText={(text) =>
+                      handlers.handleEmailChange(text, Boolean(fieldState.error), field.onChange)
+                    }
                     onBlur={field.onBlur}
                     forceLTR
                     keyboardType="email-address"
@@ -143,7 +82,7 @@ export function AuthForgotPasswordScreen() {
                     autoComplete="email"
                     textContentType="emailAddress"
                     returnKeyType="done"
-                    onSubmitEditing={submitForm}
+                    onSubmitEditing={handlers.submitForm}
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                     editable={!isPending}
                   />
@@ -157,7 +96,7 @@ export function AuthForgotPasswordScreen() {
                 label={
                   isPending ? t('auth.forgotPassword.submitting') : t('auth.forgotPassword.submit')
                 }
-                onPress={submitForm}
+                onPress={handlers.submitForm}
               />
             </View>
           </View>
@@ -165,7 +104,7 @@ export function AuthForgotPasswordScreen() {
           <AuthFooterLink
             prompt={t('auth.forgotPassword.rememberedPassword')}
             actionLabel={t('auth.forgotPassword.signInLink')}
-            onPress={() => router.replace(ROUTES.AUTH_LOGIN)}
+            onPress={handlers.handleGoToLogin}
             disabled={isPending}
           />
         </ScrollView>

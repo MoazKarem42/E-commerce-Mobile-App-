@@ -1,20 +1,16 @@
-import { zodResolver } from '@hookform/resolvers/zod';
-import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect, useState } from 'react';
-import { Controller, useForm } from 'react-hook-form';
+import React from 'react';
+import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useToast } from '@/hooks/useToast';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
-import { ROUTES } from '@/navigation/routes';
 
 import { AUTH_LIMITS } from '../constants';
-import { mapAuthApiError, useForgotPasswordMutation, useVerifyOtpMutation } from '../hooks';
-import { otpFormSchema, type OtpFormValues, translateAuthValidationMessage } from '../schemas';
+import { useOtpForm } from '../hooks/useOtpForm';
+import { translateAuthValidationMessage } from '../schemas';
 import { AuthErrorBanner } from './AuthErrorBanner';
 import { AuthHeader } from './AuthHeader';
 import { AuthIntro } from './AuthIntro';
@@ -22,84 +18,14 @@ import { AuthStepIndicator } from './AuthStepIndicator';
 import { OtpCodeInput } from './OtpCodeInput';
 import { ResendCodeTimer } from './ResendCodeTimer';
 
-function normalizeEmailParam(value: string | string[] | undefined): string {
-  const raw = Array.isArray(value) ? value[0] : value;
-  return (raw ?? '').trim().toLowerCase();
-}
-
 export function AuthOtpScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
-  const { notify } = useToast();
-  const params = useLocalSearchParams();
-  const email = normalizeEmailParam(params.email);
-
-  const verifyOtpMutation = useVerifyOtpMutation();
-  const forgotPasswordMutation = useForgotPasswordMutation();
-
-  const [serverError, setServerError] = useState<string | null>(null);
-
-  const { control, handleSubmit, setError, clearErrors, setValue } = useForm<OtpFormValues>({
-    resolver: zodResolver(otpFormSchema),
-    defaultValues: { otp: '' },
-  });
-
-  useEffect(() => {
-    if (!email) {
-      router.replace(ROUTES.AUTH_FORGOT_PASSWORD);
-    }
-  }, [email]);
+  const { email, control, isVerifying, isResending, serverError, handlers } = useOtpForm();
 
   if (!email) {
     return null;
   }
-
-  const isVerifying = verifyOtpMutation.isPending;
-
-  const handleBack = () => {
-    if (router.canGoBack()) {
-      router.back();
-      return;
-    }
-    router.replace(ROUTES.AUTH_FORGOT_PASSWORD);
-  };
-
-  const handleResend = async () => {
-    setServerError(null);
-    setValue('otp', '');
-    clearErrors('otp');
-
-    try {
-      await forgotPasswordMutation.mutateAsync({ email });
-      notify(t('auth.toasts.otpResent'), { tone: 'success' });
-    } catch (error) {
-      const mapped = mapAuthApiError(error, t, 'forgotPassword');
-      setServerError(mapped.message);
-      throw error;
-    }
-  };
-
-  const onSubmit = async (values: OtpFormValues) => {
-    setServerError(null);
-
-    try {
-      await verifyOtpMutation.mutateAsync({ email, otp: values.otp.trim() });
-      notify(t('auth.toasts.otpVerified'), { tone: 'success' });
-      router.push({
-        pathname: ROUTES.AUTH_RESET_PASSWORD,
-        params: { email },
-      });
-    } catch (error) {
-      const mapped = mapAuthApiError(error, t, 'otp');
-      setValue('otp', '', { shouldValidate: false });
-      setError('otp', { type: 'server', message: mapped.fieldErrors.otp ?? mapped.message });
-      setServerError(mapped.message);
-    }
-  };
-
-  const submitForm = () => {
-    void handleSubmit(onSubmit)();
-  };
 
   return (
     <ScreenContainer
@@ -108,7 +34,11 @@ export function AuthOtpScreen() {
       padded={false}
       edges={['top', 'bottom']}
     >
-      <AuthHeader mode="title" title={t('auth.otp.headerTitle')} onBackPress={handleBack} />
+      <AuthHeader
+        mode="title"
+        title={t('auth.otp.headerTitle')}
+        onBackPress={handlers.handleBack}
+      />
       <KeyboardAvoidingView
         style={styles.flex}
         behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
@@ -151,15 +81,9 @@ export function AuthOtpScreen() {
                   <OtpCodeInput
                     label={t('auth.fields.verificationCodeLabel')}
                     value={field.value}
-                    onChange={(code) => {
-                      if (serverError) {
-                        setServerError(null);
-                      }
-                      if (fieldState.error) {
-                        clearErrors('otp');
-                      }
-                      field.onChange(code);
-                    }}
+                    onChange={(code) =>
+                      handlers.handleOtpChange(code, Boolean(fieldState.error), field.onChange)
+                    }
                     error={translateAuthValidationMessage(fieldState.error?.message, t)}
                     disabled={isVerifying}
                     autoFocus
@@ -170,8 +94,8 @@ export function AuthOtpScreen() {
               <ResendCodeTimer
                 expirySeconds={AUTH_LIMITS.OTP_EXPIRY_SECONDS}
                 cooldownSeconds={AUTH_LIMITS.OTP_RESEND_COOLDOWN_SECONDS}
-                onResend={handleResend}
-                isResending={forgotPasswordMutation.isPending}
+                onResend={handlers.handleResend}
+                isResending={isResending}
               />
 
               <View style={{ gap: theme.spacing.md }}>
@@ -180,9 +104,9 @@ export function AuthOtpScreen() {
                   size="lg"
                   fullWidth
                   loading={isVerifying}
-                  disabled={isVerifying || forgotPasswordMutation.isPending}
+                  disabled={isVerifying || isResending}
                   label={isVerifying ? t('auth.otp.submitting') : t('auth.otp.submit')}
-                  onPress={submitForm}
+                  onPress={handlers.submitForm}
                 />
                 <AppButton
                   variant="secondary"
@@ -190,7 +114,7 @@ export function AuthOtpScreen() {
                   fullWidth
                   disabled={isVerifying}
                   label={t('auth.otp.changeEmail')}
-                  onPress={() => router.replace(ROUTES.AUTH_FORGOT_PASSWORD)}
+                  onPress={handlers.handleChangeEmail}
                 />
               </View>
             </View>
