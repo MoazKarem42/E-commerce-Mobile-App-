@@ -6,7 +6,11 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUserQuery } from '@/features/auth';
 import { type BrandDto, useBrandsQuery } from '@/features/brands';
 import { type CategoryDto, useCategoriesQuery } from '@/features/categories';
-import { type ProductListItemDto, useProductsQuery } from '@/features/products';
+import {
+  type ProductListItemDto,
+  useProductQuickView,
+  useProductsQuery,
+} from '@/features/products';
 import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
@@ -68,10 +72,11 @@ export function useHomeScreen() {
 
   const wishlistIds = useWishlistIds();
   const toggleWishlistMutation = useToggleWishlistMutation();
+  const { openQuickView } = useProductQuickView();
 
   const currentUserQuery = useCurrentUserQuery();
   const categoriesQuery = useCategoriesQuery({ page: 1, limit: HOME_LIMITS.CATEGORIES });
-  const productsQuery = useProductsQuery({ page: 1, limit: HOME_LIMITS.PRODUCTS });
+  const productsQuery = useProductsQuery({ page: 1, limit: HOME_LIMITS.CATALOG_SLICE });
   const brandsQuery = useBrandsQuery({ page: 1, limit: HOME_LIMITS.BRANDS });
   const couponsQuery = useCouponsQuery({ limit: HOME_LIMITS.COUPONS });
   const blogsQuery = useBlogsQuery({ page: 1, limit: HOME_LIMITS.BLOGS });
@@ -93,7 +98,38 @@ export function useHomeScreen() {
     () => categoriesQuery.data?.items ?? [],
     [categoriesQuery.data?.items],
   );
-  const products = useMemo(() => productsQuery.data?.items ?? [], [productsQuery.data?.items]);
+  const catalogProducts = useMemo(
+    () => productsQuery.data?.items ?? [],
+    [productsQuery.data?.items],
+  );
+  const featuredProducts = useMemo(
+    () => catalogProducts.slice(0, HOME_LIMITS.PRODUCTS),
+    [catalogProducts],
+  );
+  const bestSellerProducts = useMemo(
+    () =>
+      [...catalogProducts]
+        .sort((a, b) => (b.sold ?? 0) - (a.sold ?? 0))
+        .slice(0, HOME_LIMITS.PRODUCTS),
+    [catalogProducts],
+  );
+  const topRatedProducts = useMemo(
+    () =>
+      [...catalogProducts]
+        .sort((a, b) => {
+          const ratingDiff = (b.ratingsAverage ?? 0) - (a.ratingsAverage ?? 0);
+          if (ratingDiff !== 0) {
+            return ratingDiff;
+          }
+          return (b.ratingsQuantity ?? 0) - (a.ratingsQuantity ?? 0);
+        })
+        .slice(0, HOME_LIMITS.PRODUCTS),
+    [catalogProducts],
+  );
+  const spotlightCategory = useMemo(
+    () => categories.find((category) => Boolean(category.image?.trim())) ?? categories[0] ?? null,
+    [categories],
+  );
   const brands = useMemo(() => brandsQuery.data?.items ?? [], [brandsQuery.data?.items]);
   const brandRows = useMemo(() => chunkIntoRows(brands, HOME_LIMITS.BRAND_COLUMNS), [brands]);
   const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
@@ -161,6 +197,28 @@ export function useHomeScreen() {
   const handleProductPress = useCallback((productId: string) => {
     router.push(getProductDetailRoute(productId) as Href);
   }, []);
+
+  const handleQuickViewProduct = useCallback(
+    (product: ProductListItemDto) => {
+      openQuickView(product);
+    },
+    [openQuickView],
+  );
+
+  const handlePromoBannerPress = useCallback(() => {
+    router.push(ROUTES.COUPONS as Href);
+  }, []);
+
+  const handleSpotlightBannerPress = useCallback(() => {
+    if (spotlightCategory) {
+      router.push({
+        pathname: ROUTES.PRODUCTS,
+        params: { category: spotlightCategory._id, categoryName: spotlightCategory.name },
+      });
+      return;
+    }
+    router.push(ROUTES.PRODUCTS);
+  }, [spotlightCategory]);
 
   const handleToggleWishlist = useCallback(
     (product: ProductListItemDto) => {
@@ -256,7 +314,11 @@ export function useHomeScreen() {
     categoriesPending: categoriesQuery.isPending,
     categoriesError: categoriesQuery.isError,
     categoriesErrorObj: categoriesQuery.error,
-    products,
+    products: featuredProducts,
+    featuredProducts,
+    bestSellerProducts,
+    topRatedProducts,
+    spotlightCategory,
     productsPending: productsQuery.isPending,
     productsError: productsQuery.isError,
     productsErrorObj: productsQuery.error,
@@ -282,6 +344,9 @@ export function useHomeScreen() {
     handleCategoryPress,
     handleSeeAllProducts,
     handleProductPress,
+    handleQuickViewProduct,
+    handlePromoBannerPress,
+    handleSpotlightBannerPress,
     handleToggleWishlist,
     handleSeeAllBrands,
     handleBrandPress,

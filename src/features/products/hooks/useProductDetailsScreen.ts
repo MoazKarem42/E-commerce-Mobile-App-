@@ -6,7 +6,7 @@ import { mapCartError, useAddToCartMutation } from '@/features/cart';
 import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
-import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import { getProductDetailRoute, getProductReviewsRoute, ROUTES } from '@/navigation/routes';
 import { useAuthSession } from '@/navigation/useAuthSession';
 import { formatTimestamp } from '@/utils/format';
 
@@ -15,6 +15,7 @@ import { getEffectivePrice, getRefId, getRefName, getUniqueGalleryImages } from 
 import type { ProductListItemDto } from '../types';
 import { mapProductsApiError } from './products-error-mapper';
 import { useProductDetailQuery } from './useProductDetailQuery';
+import { useProductQuickView } from './useProductQuickView';
 import { useProductReviewsQuery } from './useProductReviewsQuery';
 import { useRelatedProductsQuery } from './useRelatedProductsQuery';
 
@@ -53,6 +54,7 @@ export function useProductDetailsScreen() {
   const wishlistIds = useWishlistIds();
   const toggleWishlistMutation = useToggleWishlistMutation();
   const addToCartMutation = useAddToCartMutation();
+  const { openQuickView } = useProductQuickView();
 
   const [colorByProduct, setColorByProduct] = useState<Record<string, string>>({});
   const [qtyByProduct, setQtyByProduct] = useState<Record<string, number>>({});
@@ -289,8 +291,18 @@ export function useProductDetailsScreen() {
   ]);
 
   const handleSeeAllReviews = useCallback(() => {
-    notify(t('productDetails.reviewsSeeAllToast'), { tone: 'info' });
-  }, [notify, t]);
+    if (!productId) {
+      return;
+    }
+    router.push(getProductReviewsRoute(productId) as Href);
+  }, [productId, router]);
+
+  const handleQuickViewRelatedProduct = useCallback(
+    (related: ProductListItemDto) => {
+      openQuickView(related);
+    },
+    [openQuickView],
+  );
 
   const handleRelatedProductPress = useCallback(
     (id: string) => {
@@ -337,6 +349,7 @@ export function useProductDetailsScreen() {
       handleAddToCart,
       handleSeeAllReviews,
       handleRelatedProductPress,
+      handleQuickViewRelatedProduct,
     },
   };
 }

@@ -41,6 +41,7 @@ export function WishlistScreen() {
     handleContinueBrowsing,
     handleBrowseProducts,
     handleOpenProduct,
+    handleQuickViewProduct,
     handleRefresh,
     handleRetry,
     handleRemove,
@@ -63,17 +64,27 @@ export function WishlistScreen() {
           removing={removingProductId === item._id}
           addToCartLabel={t('wishlist.addToCart')}
           removeLabel={t('wishlist.removeFromWishlist')}
+          quickViewLabel={t('quickView.triggerLabel', { title: item.title })}
           onAddToCart={() => {
             void handleMoveToCart(item);
           }}
           onRemove={() => {
             void handleRemove(item);
           }}
+          onQuickView={() => handleQuickViewProduct(item)}
           onPress={() => handleOpenProduct(item._id)}
         />
       );
     },
-    [handleMoveToCart, handleOpenProduct, handleRemove, movingProductId, removingProductId, t],
+    [
+      handleMoveToCart,
+      handleOpenProduct,
+      handleQuickViewProduct,
+      handleRemove,
+      movingProductId,
+      removingProductId,
+      t,
+    ],
   );
 
   const renderSeparator = useCallback(

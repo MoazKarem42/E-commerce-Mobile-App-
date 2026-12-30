@@ -4,6 +4,7 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { mapCartError, useAddToCartMutation } from '@/features/cart';
+import { useProductQuickView } from '@/features/products/hooks/useProductQuickView';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
@@ -54,6 +55,7 @@ export function useWishlistScreen() {
   const wishlistQuery = useWishlistQuery();
   const removeWishlistMutation = useRemoveWishlistMutation();
   const addToCartMutation = useAddToCartMutation();
+  const { openQuickView } = useProductQuickView();
 
   const greeting = profileQuery.data?.name
     ? t('home.greetingUser', { name: profileQuery.data.name })
@@ -97,6 +99,13 @@ export function useWishlistScreen() {
   const handleOpenProduct = useCallback((productId: string) => {
     router.push(getProductDetailRoute(productId) as Href);
   }, []);
+
+  const handleQuickViewProduct = useCallback(
+    (item: WishlistProductDto) => {
+      openQuickView(item);
+    },
+    [openQuickView],
+  );
 
   const handleRefresh = useCallback(async () => {
     if (!isAuthenticated) {
@@ -192,6 +201,7 @@ export function useWishlistScreen() {
     handleContinueBrowsing,
     handleBrowseProducts,
     handleOpenProduct,
+    handleQuickViewProduct,
     handleRefresh,
     handleRetry,
     handleRemove,

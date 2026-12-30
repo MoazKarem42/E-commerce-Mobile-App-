@@ -159,8 +159,8 @@ export function CheckoutScreen() {
               icon={MapPin}
               title={t('checkout.noAddressTitle')}
               description={t('checkout.noAddressSubtitle')}
-              actionLabel={t('checkout.refreshAddresses')}
-              onAction={handlers.handleRefreshAddresses}
+              actionLabel={t('checkout.addAddress')}
+              onAction={handlers.handleAddAddress}
             />
           ) : (
             <View style={{ gap: theme.spacing.sm }}>

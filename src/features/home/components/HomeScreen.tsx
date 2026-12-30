@@ -5,26 +5,24 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 import { BrandCard } from '@/components/commerce/BrandCard';
 import { CategoryCard } from '@/components/commerce/CategoryCard';
 import { CouponCard } from '@/components/commerce/CouponCard';
-import { ProductCard } from '@/components/commerce/ProductCard';
-import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { ProductCardSkeleton, Skeleton } from '@/components/feedback/Skeleton';
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { resolveCategoryIcon } from '@/features/categories';
-import { getEffectivePrice } from '@/features/products';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { HOME_LAYOUT, HOME_LIMITS } from '../constants';
 import { useHomeScreen } from '../hooks';
+import { HomeProductSection } from './HomeProductSection';
+import { HomePromoBanner } from './HomePromoBanner';
 import { HomeSkeleton } from './HomeSkeleton';
 import { JournalArticleCard } from './JournalArticleCard';
 
 const CATEGORY_SHIMMER_INDICES = [0, 1, 2, 3];
-const PRODUCT_SHIMMER_INDICES = [0, 1];
 const BRAND_SHIMMER_INDICES = Array.from({ length: HOME_LIMITS.BRAND_COLUMNS }, (_, idx) => idx);
 
 export function HomeScreen() {
@@ -39,6 +37,30 @@ export function HomeScreen() {
     paddingHorizontal: theme.spacing.screenPadding,
     gap: theme.spacing.md,
   };
+
+  const sharedProductSectionProps = {
+    actionLabel: t('common.seeAll'),
+    onActionPress: home.handleSeeAllProducts,
+    isPending: home.productsPending,
+    isError: home.productsError,
+    error: home.productsErrorObj,
+    onRetry: home.handleRetryProducts,
+    retryLabel: t('common.retry'),
+    errorTitle: t('home.sectionError'),
+    emptyLabel: t('home.emptyProducts'),
+    outOfStockLabel: t('common.outOfStock'),
+    addToWishlistLabel: t('common.addToWishlist'),
+    removeFromWishlistLabel: t('common.removeFromWishlist'),
+    getQuickViewLabel: (title: string) => t('quickView.triggerLabel', { title }),
+    wishlistIds: home.wishlistIds,
+    onProductPress: home.handleProductPress,
+    onToggleWishlist: home.handleToggleWishlist,
+    onQuickView: home.handleQuickViewProduct,
+  };
+
+  const spotlightEyebrow = home.spotlightCategory
+    ? `${t('home.spotlightBannerOverline')} · ${home.spotlightCategory.name}`
+    : t('home.spotlightBannerOverline');
 
   return (
     <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
@@ -151,75 +173,28 @@ export function HomeScreen() {
               )}
             </View>
 
-            <View style={{ gap: theme.spacing.md }}>
-              <SectionHeader
-                size="lg"
-                title={t('home.featuredTitle')}
-                actionLabel={t('common.seeAll')}
-                onActionPress={home.handleSeeAllProducts}
-                style={sectionPaddingStyle}
-              />
+            <HomeProductSection
+              title={t('home.featuredTitle')}
+              products={home.featuredProducts}
+              {...sharedProductSectionProps}
+            />
 
-              {home.productsPending ? (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={horizontalListStyle}
-                >
-                  {PRODUCT_SHIMMER_INDICES.map((item) => (
-                    <ProductCardSkeleton key={item} style={styles.productCard} />
-                  ))}
-                </ScrollView>
-              ) : home.productsError ? (
-                <View style={sectionPaddingStyle}>
-                  <ErrorState
-                    compact
-                    error={home.productsErrorObj}
-                    title={t('home.sectionError')}
-                    onRetry={home.handleRetryProducts}
-                    retryLabel={t('common.retry')}
-                  />
-                </View>
-              ) : home.products.length === 0 ? (
-                <View style={sectionPaddingStyle}>
-                  <EmptyState compact layout="card" title={t('home.emptyProducts')} />
-                </View>
-              ) : (
-                <ScrollView
-                  horizontal
-                  showsHorizontalScrollIndicator={false}
-                  contentContainerStyle={horizontalListStyle}
-                >
-                  {home.products.map((product) => {
-                    const { currentPrice, originalPrice, discountPercent } =
-                      getEffectivePrice(product);
-                    const isWishlisted = home.wishlistIds.has(product._id);
-                    return (
-                      <ProductCard
-                        key={product._id}
-                        variant="grid"
-                        title={product.title}
-                        imageSource={product.imageCover ? { uri: product.imageCover } : undefined}
-                        price={currentPrice}
-                        originalPrice={originalPrice}
-                        discountPercent={discountPercent}
-                        rating={product.ratingsAverage}
-                        reviewCount={product.ratingsQuantity}
-                        wishlisted={isWishlisted}
-                        outOfStock={product.quantity <= 0}
-                        outOfStockLabel={t('common.outOfStock')}
-                        wishlistLabel={
-                          isWishlisted ? t('common.removeFromWishlist') : t('common.addToWishlist')
-                        }
-                        onToggleWishlist={() => home.handleToggleWishlist(product)}
-                        onPress={() => home.handleProductPress(product._id)}
-                        style={styles.productCard}
-                      />
-                    );
-                  })}
-                </ScrollView>
-              )}
+            <View style={sectionPaddingStyle}>
+              <HomePromoBanner
+                variant="promo"
+                eyebrow={t('home.promoBannerBadge')}
+                title={t('home.promoBannerTitle')}
+                subtitle={t('home.promoBannerSubtitle')}
+                ctaLabel={t('home.promoBannerCta')}
+                onPress={home.handlePromoBannerPress}
+              />
             </View>
+
+            <HomeProductSection
+              title={t('home.bestSellersTitle')}
+              products={home.bestSellerProducts}
+              {...sharedProductSectionProps}
+            />
 
             <View style={{ gap: theme.spacing.md }}>
               <SectionHeader
@@ -286,6 +261,26 @@ export function HomeScreen() {
                   })}
                 </View>
               )}
+            </View>
+
+            <HomeProductSection
+              title={t('home.topRatedTitle')}
+              products={home.topRatedProducts}
+              {...sharedProductSectionProps}
+            />
+
+            <View style={sectionPaddingStyle}>
+              <HomePromoBanner
+                variant="spotlight"
+                eyebrow={spotlightEyebrow}
+                title={t('home.spotlightBannerTitle')}
+                subtitle={t('home.spotlightBannerSubtitle')}
+                ctaLabel={t('home.spotlightBannerCta')}
+                imageSource={
+                  home.spotlightCategory?.image ? { uri: home.spotlightCategory.image } : undefined
+                }
+                onPress={home.handleSpotlightBannerPress}
+              />
             </View>
 
             {home.coupons.length > 0 ? (
@@ -358,9 +353,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-  },
-  productCard: {
-    width: HOME_LAYOUT.PRODUCT_CARD_WIDTH,
   },
   brandRow: {
     width: '100%',

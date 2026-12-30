@@ -13,3 +13,8 @@ export type {
   ReviewDto,
   SubCategoryRef,
 } from './products.types';
+export type {
+  ProductQuickViewContextValue,
+  QuickViewProductInput,
+  QuickViewProductMinimal,
+} from './quick-view.types';

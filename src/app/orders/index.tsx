@@ -1,18 +1,7 @@
 import React from 'react';
-import { useTranslation } from 'react-i18next';
 
-import { EmptyState } from '@/components/feedback/EmptyState';
-import { ScreenContainer } from '@/layouts/ScreenContainer';
+import { OrdersScreen } from '@/features/orders';
 
 export default function OrdersIndexRoute() {
-  const { t } = useTranslation();
-
-  return (
-    <ScreenContainer scroll={false} edges={['left', 'right', 'bottom']}>
-      <EmptyState
-        title={t('placeholder.protectedRouteTitle')}
-        subtitle={t('placeholder.protectedRouteBody')}
-      />
-    </ScreenContainer>
-  );
+  return <OrdersScreen />;
 }

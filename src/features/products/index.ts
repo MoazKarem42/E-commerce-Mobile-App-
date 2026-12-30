@@ -12,6 +12,14 @@ export {
   type ProductGridSkeletonProps,
 } from './components/ProductGridSkeleton';
 export { ProductListingScreen } from './components/ProductListingScreen';
+export {
+  ProductQuickViewModal,
+  type ProductQuickViewModalProps,
+} from './components/ProductQuickViewModal';
+export {
+  ProductQuickViewProvider,
+  type ProductQuickViewProviderProps,
+} from './components/ProductQuickViewProvider';
 export * from './constants';
 export * from './hooks';
 export * from './services';

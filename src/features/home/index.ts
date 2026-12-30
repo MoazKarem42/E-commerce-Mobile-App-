@@ -1,4 +1,9 @@
 export {
+  HomeProductSection,
+  type HomeProductSectionProps,
+  HomePromoBanner,
+  type HomePromoBannerProps,
+  type HomePromoBannerVariant,
   HomeScreen,
   HomeSkeleton,
   JournalArticleCard,

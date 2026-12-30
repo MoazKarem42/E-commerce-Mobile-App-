@@ -372,8 +372,10 @@ export function ProductDetailsScreen() {
                 count: product.ratingsQuantity ?? formattedReviews.length,
               })}
               size="sm"
-              actionLabel={formattedReviews.length > 0 ? t('common.seeAll') : undefined}
-              onActionPress={formattedReviews.length > 0 ? handlers.handleSeeAllReviews : undefined}
+              actionLabel={
+                formattedReviews.length > 0 ? t('common.seeAll') : t('reviews.writeReview')
+              }
+              onActionPress={handlers.handleSeeAllReviews}
             />
 
             {isReviewsLoading ? (
@@ -435,7 +437,9 @@ export function ProductDetailsScreen() {
                         ? t('common.removeFromWishlist')
                         : t('common.addToWishlist')
                     }
+                    quickViewLabel={t('quickView.triggerLabel', { title: related.title })}
                     onToggleWishlist={() => handlers.handleToggleRelatedWishlist(related)}
+                    onQuickView={() => handlers.handleQuickViewRelatedProduct(related)}
                     onPress={() => handlers.handleRelatedProductPress(related._id)}
                     style={{ width: PRODUCTS_DEFAULTS.RELATED_CARD_WIDTH }}
                   />

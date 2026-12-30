@@ -53,6 +53,7 @@ export const queryKeys = {
     all: ['orders'] as const,
     lists: () => ['orders', 'list'] as const,
     list: (params: Record<string, unknown>) => ['orders', 'list', params] as const,
+    infinite: (limit = 10) => ['orders', 'infinite', limit] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
   },
   profile: {

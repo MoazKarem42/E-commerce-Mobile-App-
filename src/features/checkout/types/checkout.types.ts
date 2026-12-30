@@ -42,6 +42,7 @@ export interface OrderDto {
   isPaid: boolean;
   paidAt?: string;
   isCancelled: boolean;
+  cancelledAt?: string;
   isDelivered: boolean;
   deliveredAt?: string;
   createdAt: string;

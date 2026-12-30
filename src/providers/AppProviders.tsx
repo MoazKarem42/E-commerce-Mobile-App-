@@ -12,6 +12,7 @@ import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
 import { ToastHost } from '@/components/feedback/ToastHost';
 import { APP_CONSTANTS } from '@/constants/app';
 import { ASYNC_STORAGE_KEYS } from '@/constants/storage-keys';
+import { ProductQuickViewProvider } from '@/features/products';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import i18n, { hydratePersistedLanguage } from '@/localization/i18n';
@@ -139,7 +140,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
               <LocalizationProvider>
                 <BottomSheetModalProvider>
                   <ErrorBoundary>
-                    <AppBootstrap>{children}</AppBootstrap>
+                    <AppBootstrap>
+                      <ProductQuickViewProvider>{children}</ProductQuickViewProvider>
+                    </AppBootstrap>
                   </ErrorBoundary>
                 </BottomSheetModalProvider>
               </LocalizationProvider>

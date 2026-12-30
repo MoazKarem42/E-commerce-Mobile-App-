@@ -1,7 +1,14 @@
 import type { ImageSource } from 'expo-image';
-import { Heart, Trash2 } from 'lucide-react-native';
+import { Eye, Heart, Trash2 } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import {
+  type GestureResponderEvent,
+  Pressable,
+  type StyleProp,
+  StyleSheet,
+  View,
+  type ViewStyle,
+} from 'react-native';
 
 import { AppImage } from '@/components/common/AppImage';
 import { ProductCardSkeleton } from '@/components/feedback/Skeleton';
@@ -39,9 +46,11 @@ export interface ProductCardProps {
   onToggleWishlist?: () => void;
   onAddToCart?: () => void;
   onRemove?: () => void;
+  onQuickView?: () => void;
   addToCartLabel?: string;
   wishlistLabel?: string;
   removeLabel?: string;
+  quickViewLabel?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -66,9 +75,11 @@ export function ProductCard({
   onToggleWishlist,
   onAddToCart,
   onRemove,
+  onQuickView,
   addToCartLabel = 'Add to cart',
   wishlistLabel,
   removeLabel = 'Remove item',
+  quickViewLabel,
   style,
 }: ProductCardProps) {
   const { theme } = useAppTheme();
@@ -81,6 +92,13 @@ export function ProductCard({
   const hasDiscount = discountPercent !== undefined && discountPercent > 0;
   const resolvedWishlistLabel =
     wishlistLabel ?? (wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`);
+  const resolvedQuickViewLabel = quickViewLabel ?? `Quick view ${title}`;
+  const handleQuickView = onQuickView
+    ? (event: GestureResponderEvent) => {
+        event.stopPropagation();
+        onQuickView();
+      }
+    : undefined;
 
   if (variant === 'horizontal') {
     return (
@@ -184,16 +202,39 @@ export function ProductCard({
             size="sm"
           />
 
-          {onAddToCart ? (
-            <AppButton
-              label={addToCartLabel}
-              variant="secondary"
-              size="sm"
-              loading={addingToCart}
-              disabled={outOfStock || removing}
-              onPress={onAddToCart}
-              style={styles.horizontalAction}
-            />
+          {onAddToCart || handleQuickView ? (
+            <View
+              style={[
+                styles.horizontalActions,
+                {
+                  flexDirection: rowDirection,
+                  gap: theme.spacing.xs,
+                  marginTop: theme.spacing.xs,
+                },
+              ]}
+            >
+              {onAddToCart ? (
+                <AppButton
+                  label={addToCartLabel}
+                  variant="secondary"
+                  size="sm"
+                  loading={addingToCart}
+                  disabled={outOfStock || removing}
+                  onPress={onAddToCart}
+                />
+              ) : null}
+              {handleQuickView ? (
+                <IconButton
+                  icon={Eye}
+                  variant="surface"
+                  size="sm"
+                  shape="circle"
+                  iconColor={theme.colors.textSecondary}
+                  accessibilityLabel={resolvedQuickViewLabel}
+                  onPress={handleQuickView}
+                />
+              ) : null}
+            </View>
           ) : null}
         </View>
       </View>
@@ -285,17 +326,39 @@ export function ProductCard({
         </View>
       ) : null}
 
-      {onToggleWishlist ? (
-        <View style={styles.gridWishlist}>
-          <IconButton
-            icon={Heart}
-            variant="overlay"
-            size="sm"
-            shape="circle"
-            active={wishlisted}
-            accessibilityLabel={resolvedWishlistLabel}
-            onPress={onToggleWishlist}
-          />
+      {onToggleWishlist || handleQuickView ? (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.gridActions,
+            {
+              top: theme.spacing.sm,
+              end: theme.spacing.sm,
+              gap: theme.spacing.sm,
+            },
+          ]}
+        >
+          {onToggleWishlist ? (
+            <IconButton
+              icon={Heart}
+              variant="overlay"
+              size="sm"
+              shape="circle"
+              active={wishlisted}
+              accessibilityLabel={resolvedWishlistLabel}
+              onPress={onToggleWishlist}
+            />
+          ) : null}
+          {handleQuickView ? (
+            <IconButton
+              icon={Eye}
+              variant="overlay"
+              size="sm"
+              shape="circle"
+              accessibilityLabel={resolvedQuickViewLabel}
+              onPress={handleQuickView}
+            />
+          ) : null}
         </View>
       ) : null}
     </View>
@@ -332,10 +395,9 @@ const styles = StyleSheet.create({
     top: 8,
     start: 8,
   },
-  gridWishlist: {
+  gridActions: {
     position: 'absolute',
-    top: 8,
-    end: 8,
+    alignItems: 'center',
   },
   gridBody: {
     flex: 1,
@@ -368,8 +430,8 @@ const styles = StyleSheet.create({
     marginTop: -6,
     marginEnd: -6,
   },
-  horizontalAction: {
+  horizontalActions: {
+    alignItems: 'center',
     alignSelf: 'flex-start',
-    marginTop: 4,
   },
 });

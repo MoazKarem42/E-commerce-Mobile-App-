@@ -17,6 +17,7 @@ import { PRODUCTS_DEFAULTS } from '../constants';
 import type { ProductFiltersState, ProductListItemDto } from '../types';
 import { mapProductsApiError } from './products-error-mapper';
 import { useInfiniteProductsQuery } from './useInfiniteProductsQuery';
+import { useProductQuickView } from './useProductQuickView';
 
 export interface ActiveFilterChipItem {
   key: 'category' | 'brand' | 'price';
@@ -69,6 +70,7 @@ export function useProductListingScreen() {
 
   const wishlistIds = useWishlistIds();
   const toggleWishlistMutation = useToggleWishlistMutation();
+  const { openQuickView } = useProductQuickView();
 
   const rawParams = useLocalSearchParams<{
     search?: string | string[];
@@ -362,6 +364,13 @@ export function useProductListingScreen() {
     [router],
   );
 
+  const handleQuickViewProduct = useCallback(
+    (product: ProductListItemDto) => {
+      openQuickView(product);
+    },
+    [openQuickView],
+  );
+
   const handleToggleWishlist = useCallback(
     (product: ProductListItemDto) => {
       if (!isAuthenticated) {
@@ -450,6 +459,7 @@ export function useProductListingScreen() {
       handleLoadMore,
       handleRetry,
       handleProductPress,
+      handleQuickViewProduct,
       handleToggleWishlist,
     },
   };

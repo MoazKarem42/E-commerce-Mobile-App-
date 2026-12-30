@@ -82,8 +82,10 @@ export function ProductListingScreen() {
             wishlistLabel={
               isWishlisted ? t('common.removeFromWishlist') : t('common.addToWishlist')
             }
+            quickViewLabel={t('quickView.triggerLabel', { title: item.title })}
             onPress={() => handlers.handleProductPress(item._id)}
             onToggleWishlist={() => handlers.handleToggleWishlist(item)}
+            onQuickView={() => handlers.handleQuickViewProduct(item)}
           />
         </View>
       );

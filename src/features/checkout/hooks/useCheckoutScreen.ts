@@ -8,7 +8,12 @@ import type { OrderSummaryRow } from '@/components/commerce/OrderSummaryCard';
 import { EMPTY_CART, useCartQuery } from '@/features/cart';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
-import { checkoutConfirmationRoute, checkoutPaymentReturnRoute, ROUTES } from '@/navigation/routes';
+import {
+  addressFormRoute,
+  checkoutConfirmationRoute,
+  checkoutPaymentReturnRoute,
+  ROUTES,
+} from '@/navigation/routes';
 import { queryKeys } from '@/services/query/query-keys';
 import { formatCurrency } from '@/utils/format';
 
@@ -164,6 +169,10 @@ export function useCheckoutScreen() {
     void addressesQuery.refetch();
   }, [addressesQuery]);
 
+  const handleAddAddress = useCallback(() => {
+    router.push(addressFormRoute() as unknown as Href);
+  }, [router]);
+
   const handleRetryLoad = useCallback(() => {
     void Promise.allSettled([cartQuery.refetch(), addressesQuery.refetch()]);
   }, [addressesQuery, cartQuery]);
@@ -286,6 +295,7 @@ export function useCheckoutScreen() {
       handleBackToCart,
       handleRefresh,
       handleRefreshAddresses,
+      handleAddAddress,
       handleRetryLoad,
       handleSelectAddress,
       handleSelectPaymentMethod,
