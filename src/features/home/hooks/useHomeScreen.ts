@@ -1,0 +1,240 @@
+import { type Href, router } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useCurrentUserQuery } from '@/features/auth';
+import { type BrandDto, useBrandsQuery } from '@/features/brands';
+import { type CategoryDto, useCategoriesQuery } from '@/features/categories';
+import { useProductsQuery } from '@/features/products';
+import { useDirection } from '@/hooks/useDirection';
+import { useToast } from '@/hooks/useToast';
+import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import type { AppLanguage } from '@/types/common';
+import { formatTimestamp } from '@/utils/format';
+
+import { HOME_LIMITS } from '../constants';
+import type { CouponDto } from '../types';
+import { useBlogsQuery } from './useBlogsQuery';
+import { useCouponsQuery } from './useCouponsQuery';
+
+const MS_PER_DAY = 24 * 60 * 60 * 1000;
+
+function formatLocalizedDate(isoDate: string, language: AppLanguage): string {
+  const parsed = new Date(isoDate);
+  if (Number.isNaN(parsed.getTime())) {
+    return '—';
+  }
+  try {
+    return new Intl.DateTimeFormat(language === 'ar' ? 'ar-EG-u-nu-latn' : 'en-US', {
+      month: 'short',
+      day: 'numeric',
+      year: 'numeric',
+    }).format(parsed);
+  } catch {
+    return formatTimestamp(parsed, 'MMM d, yyyy');
+  }
+}
+
+function isCouponExpiringSoon(expireIso: string): boolean {
+  const expireMs = new Date(expireIso).getTime();
+  if (Number.isNaN(expireMs)) {
+    return false;
+  }
+  const remainingMs = expireMs - Date.now();
+  return remainingMs > 0 && remainingMs <= HOME_LIMITS.COUPON_EXPIRING_SOON_DAYS * MS_PER_DAY;
+}
+
+function chunkIntoRows<T>(items: readonly T[], columns: number): T[][] {
+  const rows: T[][] = [];
+  for (let i = 0; i < items.length; i += columns) {
+    rows.push(items.slice(i, i + columns));
+  }
+  return rows;
+}
+
+export function useHomeScreen() {
+  const { t } = useTranslation();
+  const { language, changeLanguage } = useDirection();
+  const { notify } = useToast();
+
+  const [searchQuery, setSearchQuery] = useState('');
+  const [copiedCouponId, setCopiedCouponId] = useState<string | null>(null);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const currentUserQuery = useCurrentUserQuery();
+  const categoriesQuery = useCategoriesQuery({ page: 1, limit: HOME_LIMITS.CATEGORIES });
+  const productsQuery = useProductsQuery({ page: 1, limit: HOME_LIMITS.PRODUCTS });
+  const brandsQuery = useBrandsQuery({ page: 1, limit: HOME_LIMITS.BRANDS });
+  const couponsQuery = useCouponsQuery({ limit: HOME_LIMITS.COUPONS });
+  const blogsQuery = useBlogsQuery({ page: 1, limit: HOME_LIMITS.BLOGS });
+
+  useEffect(() => {
+    return () => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+    };
+  }, []);
+
+  const currentUser = currentUserQuery.data;
+  const greeting = currentUser?.name
+    ? t('home.greetingUser', { name: currentUser.name })
+    : t('home.greetingGuest');
+
+  const categories = useMemo(
+    () => categoriesQuery.data?.items ?? [],
+    [categoriesQuery.data?.items],
+  );
+  const products = useMemo(() => productsQuery.data?.items ?? [], [productsQuery.data?.items]);
+  const brands = useMemo(() => brandsQuery.data?.items ?? [], [brandsQuery.data?.items]);
+  const brandRows = useMemo(() => chunkIntoRows(brands, HOME_LIMITS.BRAND_COLUMNS), [brands]);
+  const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
+  const blogs = useMemo(() => blogsQuery.data?.items ?? [], [blogsQuery.data?.items]);
+
+  const isInitialLoading =
+    categoriesQuery.isPending && productsQuery.isPending && brandsQuery.isPending;
+  const allCoreFailed = categoriesQuery.isError && productsQuery.isError && brandsQuery.isError;
+
+  const refetchAll = useCallback(async () => {
+    await Promise.allSettled([
+      categoriesQuery.refetch(),
+      productsQuery.refetch(),
+      brandsQuery.refetch(),
+      couponsQuery.refetch(),
+      blogsQuery.refetch(),
+    ]);
+  }, [blogsQuery, brandsQuery, categoriesQuery, couponsQuery, productsQuery]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await refetchAll();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [refetchAll]);
+
+  const handleRetryAll = useCallback(() => {
+    void handleRefresh();
+  }, [handleRefresh]);
+
+  const handleToggleLanguage = useCallback(() => {
+    void changeLanguage(language === 'en' ? 'ar' : 'en');
+  }, [changeLanguage, language]);
+
+  const handleNotificationPress = useCallback(() => {
+    notify(t('home.notificationsToast'));
+  }, [notify, t]);
+
+  const handleSearchSubmit = useCallback(() => {
+    const trimmed = searchQuery.trim();
+    if (trimmed.length > 0) {
+      router.push({ pathname: ROUTES.PRODUCTS, params: { search: trimmed } });
+      return;
+    }
+    router.push(ROUTES.PRODUCTS);
+  }, [searchQuery]);
+
+  const handleSeeAllCategories = useCallback(() => {
+    router.push(ROUTES.CATEGORIES);
+  }, []);
+
+  const handleCategoryPress = useCallback((category: CategoryDto) => {
+    router.push({
+      pathname: ROUTES.PRODUCTS,
+      params: { category: category._id, categoryName: category.name },
+    });
+  }, []);
+
+  const handleSeeAllProducts = useCallback(() => {
+    router.push(ROUTES.PRODUCTS);
+  }, []);
+
+  const handleProductPress = useCallback((productId: string) => {
+    router.push(getProductDetailRoute(productId) as Href);
+  }, []);
+
+  const handleToggleWishlist = useCallback(() => {
+    notify(t('products.wishlistComingSoon'));
+  }, [notify, t]);
+
+  const handleSeeAllBrands = useCallback(() => {
+    router.push(ROUTES.BRANDS);
+  }, []);
+
+  const handleBrandPress = useCallback((brand: BrandDto) => {
+    router.push({
+      pathname: ROUTES.PRODUCTS,
+      params: { brand: brand._id, brandName: brand.name },
+    });
+  }, []);
+
+  const handleCopyCoupon = useCallback(
+    (coupon: CouponDto) => {
+      if (copyTimerRef.current !== null) {
+        clearTimeout(copyTimerRef.current);
+      }
+      setCopiedCouponId(coupon._id);
+      notify(t('home.couponCopiedToast', { code: coupon.name }), { tone: 'success' });
+      copyTimerRef.current = setTimeout(() => {
+        setCopiedCouponId(null);
+        copyTimerRef.current = null;
+      }, HOME_LIMITS.COPY_FEEDBACK_MS);
+    },
+    [notify, t],
+  );
+
+  const handleJournalPress = useCallback(() => {
+    notify(t('home.journalComingSoon'));
+  }, [notify, t]);
+
+  const formatDate = useCallback(
+    (isoDate: string) => formatLocalizedDate(isoDate, language),
+    [language],
+  );
+
+  return {
+    greeting,
+    searchQuery,
+    setSearchQuery,
+    copiedCouponId,
+    isRefreshing,
+    isInitialLoading,
+    allCoreFailed,
+    categories,
+    categoriesPending: categoriesQuery.isPending,
+    categoriesError: categoriesQuery.isError,
+    categoriesErrorObj: categoriesQuery.error,
+    products,
+    productsPending: productsQuery.isPending,
+    productsError: productsQuery.isError,
+    productsErrorObj: productsQuery.error,
+    brands,
+    brandRows,
+    brandsPending: brandsQuery.isPending,
+    brandsError: brandsQuery.isError,
+    brandsErrorObj: brandsQuery.error,
+    coupons,
+    blogs,
+    formatDate,
+    isCouponExpiringSoon,
+    handleRefresh,
+    handleRetryAll,
+    handleRetryCategories: () => void categoriesQuery.refetch(),
+    handleRetryProducts: () => void productsQuery.refetch(),
+    handleRetryBrands: () => void brandsQuery.refetch(),
+    handleToggleLanguage,
+    handleNotificationPress,
+    handleSearchSubmit,
+    handleSeeAllCategories,
+    handleCategoryPress,
+    handleSeeAllProducts,
+    handleProductPress,
+    handleToggleWishlist,
+    handleSeeAllBrands,
+    handleBrandPress,
+    handleCopyCoupon,
+    handleJournalPress,
+  };
+}

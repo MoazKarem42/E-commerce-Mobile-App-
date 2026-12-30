@@ -46,7 +46,7 @@ export function AppBadge({
     },
     brandSubtle: {
       bg: theme.colors.accentSoft,
-      border: theme.colors.transparent,
+      border: theme.colors.accentBorder,
       text: 'accentText',
       rawText: theme.colors.accentText,
     },

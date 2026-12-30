@@ -1,0 +1,29 @@
+export const HOME_ENDPOINTS = {
+  COUPONS: '/coupons',
+  BLOGS: '/blogs',
+} as const;
+
+export const HOME_QUERY_TIMING = {
+  STALE_TIME_MS: 5 * 60_000,
+  GC_TIME_MS: 15 * 60_000,
+} as const;
+
+export const HOME_LIMITS = {
+  CATEGORIES: 10,
+  PRODUCTS: 8,
+  BRANDS: 8,
+  COUPONS: 2,
+  BLOGS: 3,
+  COUPON_EXPIRING_SOON_DAYS: 7,
+  COPY_FEEDBACK_MS: 2000,
+  BRAND_COLUMNS: 4,
+} as const;
+
+export const HOME_LAYOUT = {
+  PRODUCT_CARD_WIDTH: 176,
+  JOURNAL_IMAGE_HEIGHT: 144,
+  CATEGORY_TILE_WIDTH: 96,
+  CATEGORY_TILE_HEIGHT: 92,
+  BRAND_TILE_HEIGHT: 68,
+  COUPON_SKELETON_HEIGHT: 108,
+} as const;

@@ -1,0 +1,378 @@
+import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
+import { useCallback, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
+
+import { useBrandsQuery } from '@/features/brands';
+import { useCategoriesQuery } from '@/features/categories';
+import { useDebounce } from '@/hooks/useDebounce';
+import { useDirection } from '@/hooks/useDirection';
+import { useToast } from '@/hooks/useToast';
+import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import { flattenPaginatedPages } from '@/services/query/pagination';
+import { formatCurrency } from '@/utils/format';
+
+import { PRODUCTS_DEFAULTS } from '../constants';
+import type { ProductFiltersState, ProductListItemDto } from '../types';
+import { mapProductsApiError } from './products-error-mapper';
+import { useInfiniteProductsQuery } from './useInfiniteProductsQuery';
+
+export interface ActiveFilterChipItem {
+  key: 'category' | 'brand' | 'price';
+  label: string;
+  onRemove: () => void;
+}
+
+function readSingleParam(value: string | string[] | undefined): string | undefined {
+  const raw = Array.isArray(value) ? value[0] : value;
+  const trimmed = raw?.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function parsePriceParam(value: string | undefined): number | undefined {
+  if (!value) {
+    return undefined;
+  }
+  const parsed = Number(value);
+  return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
+}
+
+export function useProductListingScreen() {
+  const router = useRouter();
+  const { t } = useTranslation();
+  const { language } = useDirection();
+  const { notify } = useToast();
+
+  const rawParams = useLocalSearchParams<{
+    search?: string | string[];
+    category?: string | string[];
+    categoryName?: string | string[];
+    brand?: string | string[];
+    brandName?: string | string[];
+    minPrice?: string | string[];
+    maxPrice?: string | string[];
+  }>();
+
+  const paramSearch = readSingleParam(rawParams.search) ?? '';
+  const paramCategory = readSingleParam(rawParams.category);
+  const paramCategoryName = readSingleParam(rawParams.categoryName);
+  const paramBrand = readSingleParam(rawParams.brand);
+  const paramBrandName = readSingleParam(rawParams.brandName);
+  const paramMinPrice = parsePriceParam(readSingleParam(rawParams.minPrice));
+  const paramMaxPrice = parsePriceParam(readSingleParam(rawParams.maxPrice));
+
+  const paramsSignature = `${paramSearch}|${paramCategory ?? ''}|${paramBrand ?? ''}|${paramMinPrice ?? ''}|${paramMaxPrice ?? ''}`;
+
+  const [localState, setLocalState] = useState<{
+    signature: string;
+    searchInput: string;
+    filters: ProductFiltersState;
+  }>(() => ({
+    signature: paramsSignature,
+    searchInput: paramSearch,
+    filters: {
+      category: paramCategory,
+      brand: paramBrand,
+      minPrice: paramMinPrice,
+      maxPrice: paramMaxPrice,
+    },
+  }));
+  const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const isSyncedWithParams = localState.signature === paramsSignature;
+  const searchInput = isSyncedWithParams ? localState.searchInput : paramSearch;
+  const filters = useMemo<ProductFiltersState>(
+    () =>
+      isSyncedWithParams
+        ? localState.filters
+        : {
+            category: paramCategory,
+            brand: paramBrand,
+            minPrice: paramMinPrice,
+            maxPrice: paramMaxPrice,
+          },
+    [
+      isSyncedWithParams,
+      localState.filters,
+      paramBrand,
+      paramCategory,
+      paramMaxPrice,
+      paramMinPrice,
+    ],
+  );
+
+  const updateLocalFilters = useCallback(
+    (updater: (prev: ProductFiltersState) => ProductFiltersState) => {
+      setLocalState((prev) => {
+        const baseSearch = prev.signature === paramsSignature ? prev.searchInput : paramSearch;
+        const baseFilters =
+          prev.signature === paramsSignature
+            ? prev.filters
+            : {
+                category: paramCategory,
+                brand: paramBrand,
+                minPrice: paramMinPrice,
+                maxPrice: paramMaxPrice,
+              };
+        return {
+          signature: paramsSignature,
+          searchInput: baseSearch,
+          filters: updater(baseFilters),
+        };
+      });
+    },
+    [paramBrand, paramCategory, paramMaxPrice, paramMinPrice, paramSearch, paramsSignature],
+  );
+
+  const debouncedSearch = useDebounce(searchInput, PRODUCTS_DEFAULTS.SEARCH_DEBOUNCE_MS);
+
+  const productsQuery = useInfiniteProductsQuery({
+    limit: PRODUCTS_DEFAULTS.PAGE_LIMIT,
+    search: debouncedSearch,
+    category: filters.category,
+    brand: filters.brand,
+    minPrice: filters.minPrice,
+    maxPrice: filters.maxPrice,
+  });
+
+  const categoriesQuery = useCategoriesQuery({ limit: PRODUCTS_DEFAULTS.FILTER_LOOKUP_LIMIT });
+  const brandsQuery = useBrandsQuery({ limit: PRODUCTS_DEFAULTS.FILTER_LOOKUP_LIMIT });
+
+  const items = useMemo<ProductListItemDto[]>(
+    () => flattenPaginatedPages(productsQuery.data?.pages),
+    [productsQuery.data?.pages],
+  );
+
+  const totalCount = productsQuery.data?.pages[0]?.meta.totalItems ?? items.length;
+
+  const categories = useMemo(
+    () => categoriesQuery.data?.items ?? [],
+    [categoriesQuery.data?.items],
+  );
+  const brands = useMemo(() => brandsQuery.data?.items ?? [], [brandsQuery.data?.items]);
+
+  const removeCategoryFilter = useCallback(() => {
+    updateLocalFilters((prev) => ({ ...prev, category: undefined }));
+  }, [updateLocalFilters]);
+
+  const removeBrandFilter = useCallback(() => {
+    updateLocalFilters((prev) => ({ ...prev, brand: undefined }));
+  }, [updateLocalFilters]);
+
+  const removePriceFilter = useCallback(() => {
+    updateLocalFilters((prev) => ({ ...prev, minPrice: undefined, maxPrice: undefined }));
+  }, [updateLocalFilters]);
+
+  const activeFilters = useMemo<ActiveFilterChipItem[]>(() => {
+    const chips: ActiveFilterChipItem[] = [];
+
+    if (filters.category) {
+      const categoryName =
+        categories.find((c) => c._id === filters.category)?.name ??
+        (filters.category === paramCategory ? paramCategoryName : undefined) ??
+        filters.category;
+      chips.push({
+        key: 'category',
+        label: t('products.activeCategory', { name: categoryName }),
+        onRemove: removeCategoryFilter,
+      });
+    }
+
+    if (filters.brand) {
+      const brandName =
+        brands.find((b) => b._id === filters.brand)?.name ??
+        (filters.brand === paramBrand ? paramBrandName : undefined) ??
+        filters.brand;
+      chips.push({
+        key: 'brand',
+        label: t('products.activeBrand', { name: brandName }),
+        onRemove: removeBrandFilter,
+      });
+    }
+
+    if (filters.minPrice !== undefined && filters.maxPrice !== undefined) {
+      chips.push({
+        key: 'price',
+        label: t('products.activePriceRange', {
+          min: formatCurrency(filters.minPrice, 'EGP', language),
+          max: formatCurrency(filters.maxPrice, 'EGP', language),
+        }),
+        onRemove: removePriceFilter,
+      });
+    } else if (filters.minPrice !== undefined) {
+      chips.push({
+        key: 'price',
+        label: t('products.activeMinPrice', {
+          price: formatCurrency(filters.minPrice, 'EGP', language),
+        }),
+        onRemove: removePriceFilter,
+      });
+    } else if (filters.maxPrice !== undefined) {
+      chips.push({
+        key: 'price',
+        label: t('products.activeMaxPrice', {
+          price: formatCurrency(filters.maxPrice, 'EGP', language),
+        }),
+        onRemove: removePriceFilter,
+      });
+    }
+
+    return chips;
+  }, [
+    brands,
+    categories,
+    filters.brand,
+    filters.category,
+    filters.maxPrice,
+    filters.minPrice,
+    language,
+    paramBrand,
+    paramBrandName,
+    paramCategory,
+    paramCategoryName,
+    removeBrandFilter,
+    removeCategoryFilter,
+    removePriceFilter,
+    t,
+  ]);
+
+  const activeFilterCount = activeFilters.length;
+  const hasSearchOrFilters = Boolean(debouncedSearch.trim()) || activeFilterCount > 0;
+
+  const isInitialLoading = productsQuery.isPending && items.length === 0;
+  const isErrorState = productsQuery.isError && items.length === 0;
+  const errorMessage = isErrorState
+    ? mapProductsApiError(productsQuery.error, t, 'list').message
+    : undefined;
+
+  const handleBack = useCallback(() => {
+    if (router.canGoBack()) {
+      router.back();
+      return;
+    }
+    router.replace(ROUTES.HOME);
+  }, [router]);
+
+  const handleSearchChange = useCallback(
+    (value: string) => {
+      setLocalState((prev) => {
+        const baseFilters =
+          prev.signature === paramsSignature
+            ? prev.filters
+            : {
+                category: paramCategory,
+                brand: paramBrand,
+                minPrice: paramMinPrice,
+                maxPrice: paramMaxPrice,
+              };
+        return {
+          signature: paramsSignature,
+          searchInput: value,
+          filters: baseFilters,
+        };
+      });
+    },
+    [paramBrand, paramCategory, paramMaxPrice, paramMinPrice, paramsSignature],
+  );
+
+  const handleClearSearch = useCallback(() => {
+    handleSearchChange('');
+  }, [handleSearchChange]);
+
+  const handleOpenFilterSheet = useCallback(() => {
+    setIsFilterSheetOpen(true);
+  }, []);
+
+  const handleCloseFilterSheet = useCallback(() => {
+    setIsFilterSheetOpen(false);
+  }, []);
+
+  const handleApplyFilters = useCallback(
+    (nextFilters: ProductFiltersState) => {
+      updateLocalFilters(() => nextFilters);
+      setIsFilterSheetOpen(false);
+    },
+    [updateLocalFilters],
+  );
+
+  const handleResetFilters = useCallback(() => {
+    updateLocalFilters(() => ({}));
+    setIsFilterSheetOpen(false);
+  }, [updateLocalFilters]);
+
+  const handleClearAllFiltersAndSearch = useCallback(() => {
+    setLocalState({
+      signature: paramsSignature,
+      searchInput: '',
+      filters: {},
+    });
+  }, [paramsSignature]);
+
+  const handleRefresh = useCallback(async () => {
+    setIsRefreshing(true);
+    try {
+      await productsQuery.refetch();
+    } finally {
+      setIsRefreshing(false);
+    }
+  }, [productsQuery]);
+
+  const handleLoadMore = useCallback(() => {
+    if (productsQuery.hasNextPage && !productsQuery.isFetchingNextPage) {
+      void productsQuery.fetchNextPage();
+    }
+  }, [productsQuery]);
+
+  const handleRetry = useCallback(() => {
+    void productsQuery.refetch();
+  }, [productsQuery]);
+
+  const handleProductPress = useCallback(
+    (productId: string) => {
+      router.push(getProductDetailRoute(productId) as Href);
+    },
+    [router],
+  );
+
+  const handleToggleWishlist = useCallback(() => {
+    notify(t('products.wishlistComingSoon'), { tone: 'info' });
+  }, [notify, t]);
+
+  return {
+    searchInput,
+    filters,
+    items,
+    totalCount,
+    categories,
+    brands,
+    isCategoriesLoading: categoriesQuery.isPending,
+    isBrandsLoading: brandsQuery.isPending,
+    activeFilters,
+    activeFilterCount,
+    hasSearchOrFilters,
+    isFilterSheetOpen,
+    isInitialLoading,
+    isRefreshing,
+    isFetching: productsQuery.isFetching && !productsQuery.isFetchingNextPage,
+    isFetchingNextPage: productsQuery.isFetchingNextPage,
+    hasNextPage: Boolean(productsQuery.hasNextPage),
+    isErrorState,
+    errorMessage,
+    handlers: {
+      handleBack,
+      handleSearchChange,
+      handleClearSearch,
+      handleOpenFilterSheet,
+      handleCloseFilterSheet,
+      handleApplyFilters,
+      handleResetFilters,
+      handleClearFiltersOnly: handleResetFilters,
+      handleClearAllFiltersAndSearch,
+      handleRefresh,
+      handleLoadMore,
+      handleRetry,
+      handleProductPress,
+      handleToggleWishlist,
+    },
+  };
+}

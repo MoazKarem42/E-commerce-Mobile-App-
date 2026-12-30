@@ -1,3 +1,4 @@
+import type { ApiPaginatedResponse } from '@/types/api';
 import type { PaginatedResponse } from '@/types/common';
 
 /**
@@ -22,4 +23,24 @@ export function flattenPaginatedPages<TItem>(
     return [];
   }
   return pages.flatMap((page) => page.items);
+}
+
+/**
+ * Maps backend `ApiPaginatedResponse` shape into the app's `PaginatedResponse` contract.
+ */
+export function toPaginatedResponse<TData>(
+  response: ApiPaginatedResponse<TData>,
+): PaginatedResponse<TData> {
+  const { count, page, limit, totalPages } = response.pagination;
+  return {
+    items: response.data,
+    meta: {
+      page,
+      limit,
+      totalItems: count,
+      totalPages,
+      hasNextPage: page < totalPages,
+      hasPreviousPage: page > 1,
+    },
+  };
 }

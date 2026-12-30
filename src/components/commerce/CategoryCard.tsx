@@ -1,7 +1,9 @@
+import type { ImageSource } from 'expo-image';
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { AppImage } from '@/components/common/AppImage';
 import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -12,6 +14,7 @@ export type CategoryCardVariant = 'tile' | 'row';
 export interface CategoryCardProps {
   title: string;
   icon: LucideIcon;
+  imageSource?: ImageSource;
   variant?: CategoryCardVariant;
   subtitle?: string;
   onPress?: () => void;
@@ -21,6 +24,7 @@ export interface CategoryCardProps {
 export function CategoryCard({
   title,
   icon: Icon,
+  imageSource,
   variant = 'tile',
   subtitle,
   onPress,
@@ -56,7 +60,22 @@ export function CategoryCard({
           },
         ]}
       >
-        <Icon size={theme.sizing.iconSize.lg} color={theme.colors.textPrimary} strokeWidth={1.75} />
+        {imageSource ? (
+          <AppImage
+            source={imageSource}
+            contentFit="cover"
+            radius="control"
+            fallbackIcon={Icon}
+            fallbackIconSize={theme.sizing.iconSize.lg}
+            style={styles.wellImage}
+          />
+        ) : (
+          <Icon
+            size={theme.sizing.iconSize.lg}
+            color={theme.colors.textPrimary}
+            strokeWidth={1.75}
+          />
+        )}
       </View>
 
       <View style={isRow ? styles.rowText : styles.tileText}>
@@ -100,6 +119,11 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
+    overflow: 'hidden',
+  },
+  wellImage: {
+    width: '100%',
+    height: '100%',
   },
   tileText: {
     alignItems: 'center',

@@ -16,3 +16,7 @@ export const ROUTES = {
   ORDERS: '/orders',
   DESIGN_SYSTEM: '/design-system',
 } as const;
+
+export function getProductDetailRoute(id: string): `/products/${string}` {
+  return `/products/${encodeURIComponent(id)}`;
+}

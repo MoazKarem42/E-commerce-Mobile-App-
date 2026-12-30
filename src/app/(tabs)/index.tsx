@@ -1,7 +1,7 @@
 import React from 'react';
 
-import { FoundationDemoScreen } from '@/features/foundation-demo';
+import { HomeScreen } from '@/features/home';
 
 export default function HomeTabRoute() {
-  return <FoundationDemoScreen />;
+  return <HomeScreen />;
 }

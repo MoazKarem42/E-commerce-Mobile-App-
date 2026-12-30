@@ -1,0 +1,1 @@
+export { BRANDS_ENDPOINTS, BRANDS_PAGINATION, BRANDS_QUERY_TIMINGS } from './brands.constants';
