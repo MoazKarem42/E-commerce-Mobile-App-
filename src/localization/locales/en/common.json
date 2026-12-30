@@ -201,7 +201,7 @@
     },
     "toasts": {
       "loginSuccess": "Welcome back to VoltEdge.",
-      "registerSuccess": "Your VoltEdge account is ready.",
+      "registerSuccess": "Account created successfully. Please sign in.",
       "otpSent": "A 6-digit reset code has been sent to your email.",
       "otpResent": "A new reset code has been sent to your email.",
       "otpVerified": "Code verified. You can now set a new password.",

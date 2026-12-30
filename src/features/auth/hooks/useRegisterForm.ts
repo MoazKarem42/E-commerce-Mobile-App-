@@ -7,7 +7,6 @@ import type { TextInput } from 'react-native';
 
 import { useToast } from '@/hooks/useToast';
 import { ROUTES } from '@/navigation/routes';
-import { useAuthSession } from '@/navigation/useAuthSession';
 
 import { registerFormSchema, type RegisterFormValues } from '../schemas';
 import { mapAuthApiError } from './auth-error-mapper';
@@ -44,7 +43,6 @@ export function useRegisterForm(): UseRegisterFormResult {
   const router = useRouter();
   const { t } = useTranslation();
   const { notify } = useToast();
-  const { consumePostAuthRedirect } = useAuthSession();
   const registerMutation = useRegisterMutation();
   const params = useLocalSearchParams<{ returnTo?: string | string[] }>();
   const returnTo = getSingleParam(params.returnTo);
@@ -107,7 +105,7 @@ export function useRegisterForm(): UseRegisterFormResult {
         password: values.password,
       });
       notify(t('auth.toasts.registerSuccess'), { tone: 'success' });
-      router.replace(consumePostAuthRedirect(returnTo));
+      handleGoToLogin();
     } catch (error) {
       const mapped = mapAuthApiError(error, t, 'register');
       let appliedFieldError = false;
