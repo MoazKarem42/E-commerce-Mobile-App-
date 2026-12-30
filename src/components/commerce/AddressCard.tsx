@@ -26,6 +26,7 @@ export interface AddressCardProps {
   onDelete?: () => void;
   editLabel?: string;
   deleteLabel?: string;
+  warningMessage?: string;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -44,6 +45,7 @@ export function AddressCard({
   onDelete,
   editLabel = 'Edit',
   deleteLabel = 'Delete',
+  warningMessage,
   style,
 }: AddressCardProps) {
   const { theme } = useAppTheme();
@@ -72,7 +74,13 @@ export function AddressCard({
       </View>
 
       {phone ? (
-        <AppText variant="bodySmall" color="textSecondary" tabularNums numberOfLines={1}>
+        <AppText
+          variant="bodySmall"
+          color="textSecondary"
+          tabularNums
+          numberOfLines={1}
+          style={styles.ltrText}
+        >
           {phone}
         </AppText>
       ) : null}
@@ -80,6 +88,12 @@ export function AddressCard({
       <AppText variant="body" color="textSecondary">
         {addressLine}
       </AppText>
+
+      {warningMessage ? (
+        <AppText variant="caption" color="warning" style={styles.warningText}>
+          {warningMessage}
+        </AppText>
+      ) : null}
     </View>
   );
 
@@ -206,5 +220,11 @@ const styles = StyleSheet.create({
   },
   flexOne: {
     flex: 1,
+  },
+  ltrText: {
+    writingDirection: 'ltr',
+  },
+  warningText: {
+    marginTop: 2,
   },
 });

@@ -4,10 +4,12 @@ import { useTranslation } from 'react-i18next';
 
 import { useBrandsQuery } from '@/features/brands';
 import { useCategoriesQuery } from '@/features/categories';
+import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import { useAuthSession } from '@/navigation/useAuthSession';
 import { flattenPaginatedPages } from '@/services/query/pagination';
 import { formatCurrency } from '@/utils/format';
 
@@ -36,11 +38,37 @@ function parsePriceParam(value: string | undefined): number | undefined {
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : undefined;
 }
 
+function buildProductsReturnTo(search: string, filters: ProductFiltersState): string {
+  const params = new URLSearchParams();
+  const trimmedSearch = search.trim();
+  if (trimmedSearch) {
+    params.set('search', trimmedSearch);
+  }
+  if (filters.category) {
+    params.set('category', filters.category);
+  }
+  if (filters.brand) {
+    params.set('brand', filters.brand);
+  }
+  if (filters.minPrice !== undefined) {
+    params.set('minPrice', String(filters.minPrice));
+  }
+  if (filters.maxPrice !== undefined) {
+    params.set('maxPrice', String(filters.maxPrice));
+  }
+  const query = params.toString();
+  return query ? `${ROUTES.PRODUCTS}?${query}` : ROUTES.PRODUCTS;
+}
+
 export function useProductListingScreen() {
   const router = useRouter();
   const { t } = useTranslation();
   const { language } = useDirection();
   const { notify } = useToast();
+  const { isAuthenticated, setPendingRedirect } = useAuthSession();
+
+  const wishlistIds = useWishlistIds();
+  const toggleWishlistMutation = useToggleWishlistMutation();
 
   const rawParams = useLocalSearchParams<{
     search?: string | string[];
@@ -334,14 +362,64 @@ export function useProductListingScreen() {
     [router],
   );
 
-  const handleToggleWishlist = useCallback(() => {
-    notify(t('products.wishlistComingSoon'), { tone: 'info' });
-  }, [notify, t]);
+  const handleToggleWishlist = useCallback(
+    (product: ProductListItemDto) => {
+      if (!isAuthenticated) {
+        const returnTo = buildProductsReturnTo(searchInput, filters);
+        setPendingRedirect(returnTo);
+        router.push({ pathname: ROUTES.AUTH_LOGIN, params: { returnTo } });
+        return;
+      }
+
+      const isCurrentlyWishlisted = wishlistIds.has(product._id);
+      toggleWishlistMutation.mutate(
+        {
+          productId: product._id,
+          isCurrentlyWishlisted,
+          productSnapshot: {
+            _id: product._id,
+            title: product.title,
+            imageCover: product.imageCover,
+            price: product.price,
+            priceAfterDiscount: product.priceAfterDiscount,
+          },
+        },
+        {
+          onSuccess: () => {
+            notify(
+              t(
+                isCurrentlyWishlisted ? 'wishlist.removedFromWishlist' : 'wishlist.addedToWishlist',
+              ),
+              { tone: 'success' },
+            );
+          },
+          onError: (error) => {
+            const mapped = mapWishlistError(error, t);
+            notify(mapped.message, {
+              tone: mapped.isAlreadyInWishlist ? 'info' : 'error',
+            });
+          },
+        },
+      );
+    },
+    [
+      filters,
+      isAuthenticated,
+      notify,
+      router,
+      searchInput,
+      setPendingRedirect,
+      t,
+      toggleWishlistMutation,
+      wishlistIds,
+    ],
+  );
 
   return {
     searchInput,
     filters,
     items,
+    wishlistIds,
     totalCount,
     categories,
     brands,

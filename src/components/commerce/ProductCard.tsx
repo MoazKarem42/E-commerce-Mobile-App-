@@ -33,6 +33,8 @@ export interface ProductCardProps {
   outOfStock?: boolean;
   outOfStockLabel?: string;
   loading?: boolean;
+  addingToCart?: boolean;
+  removing?: boolean;
   onPress?: () => void;
   onToggleWishlist?: () => void;
   onAddToCart?: () => void;
@@ -58,6 +60,8 @@ export function ProductCard({
   outOfStock = false,
   outOfStockLabel = 'Out of stock',
   loading = false,
+  addingToCart = false,
+  removing = false,
   onPress,
   onToggleWishlist,
   onAddToCart,
@@ -153,6 +157,8 @@ export function ProductCard({
                 icon={Trash2}
                 variant="ghost"
                 size="sm"
+                loading={removing}
+                disabled={removing || addingToCart}
                 iconColor={theme.colors.textSecondary}
                 accessibilityLabel={removeLabel}
                 onPress={onRemove}
@@ -183,7 +189,8 @@ export function ProductCard({
               label={addToCartLabel}
               variant="secondary"
               size="sm"
-              disabled={outOfStock}
+              loading={addingToCart}
+              disabled={outOfStock || removing}
               onPress={onAddToCart}
               style={styles.horizontalAction}
             />

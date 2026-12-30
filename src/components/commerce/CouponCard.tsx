@@ -23,6 +23,7 @@ export interface CouponCardProps {
   state?: CouponCardState;
   onCopy?: () => void;
   onApply?: () => void;
+  applying?: boolean;
   copyLabel?: string;
   copiedLabel?: string;
   applyLabel?: string;
@@ -40,6 +41,7 @@ export function CouponCard({
   state = 'default',
   onCopy,
   onApply,
+  applying = false,
   copyLabel,
   copiedLabel = 'Copied',
   applyLabel = 'Apply to cart',
@@ -67,7 +69,12 @@ export function CouponCard({
       <View style={[styles.header, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
         <View style={[styles.codeGroup, { gap: theme.spacing.xs }]}>
           <View style={[styles.codeRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
-            <AppText variant="sectionTitle" color="accentText" numberOfLines={1}>
+            <AppText
+              variant="sectionTitle"
+              color="accentText"
+              numberOfLines={1}
+              style={styles.ltrText}
+            >
               {code}
             </AppText>
             {expiresSoon && !isExpired ? (
@@ -128,7 +135,8 @@ export function CouponCard({
                 label={resolvedApplyLabel}
                 variant={isApplied ? 'secondary' : 'primary'}
                 size="sm"
-                disabled={isExpired || isApplied}
+                loading={applying}
+                disabled={applying || isExpired || isApplied}
                 fullWidth
                 onPress={onApply}
                 startIcon={
@@ -171,5 +179,8 @@ const styles = StyleSheet.create({
   },
   flexOne: {
     flex: 1,
+  },
+  ltrText: {
+    writingDirection: 'ltr',
   },
 });

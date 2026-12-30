@@ -136,12 +136,11 @@ export function ConfirmationDialog({
             <View style={styles.actionItem}>
               <AppButton
                 label={confirmLabel ?? t('common.confirm')}
-                variant="primary"
+                variant={isDanger ? 'danger' : 'primary'}
                 size="md"
                 loading={loading}
                 onPress={onConfirm}
                 fullWidth
-                style={isDanger ? { backgroundColor: theme.colors.error } : undefined}
               />
             </View>
           </View>

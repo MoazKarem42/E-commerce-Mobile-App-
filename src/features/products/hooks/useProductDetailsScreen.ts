@@ -2,13 +2,17 @@ import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { mapCartError, useAddToCartMutation } from '@/features/cart';
+import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import { useAuthSession } from '@/navigation/useAuthSession';
 import { formatTimestamp } from '@/utils/format';
 
 import { PRODUCTS_DEFAULTS } from '../constants';
 import { getEffectivePrice, getRefId, getRefName, getUniqueGalleryImages } from '../services';
+import type { ProductListItemDto } from '../types';
 import { mapProductsApiError } from './products-error-mapper';
 import { useProductDetailQuery } from './useProductDetailQuery';
 import { useProductReviewsQuery } from './useProductReviewsQuery';
@@ -41,9 +45,14 @@ export function useProductDetailsScreen() {
   const { t } = useTranslation();
   const { language } = useDirection();
   const { notify } = useToast();
+  const { isAuthenticated, setPendingRedirect } = useAuthSession();
 
   const rawParams = useLocalSearchParams<{ id?: string | string[] }>();
   const productId = readSingleParam(rawParams.id);
+
+  const wishlistIds = useWishlistIds();
+  const toggleWishlistMutation = useToggleWishlistMutation();
+  const addToCartMutation = useAddToCartMutation();
 
   const [colorByProduct, setColorByProduct] = useState<Record<string, string>>({});
   const [qtyByProduct, setQtyByProduct] = useState<Record<string, number>>({});
@@ -173,16 +182,111 @@ export function useProductDetailsScreen() {
     void detailQuery.refetch();
   }, [detailQuery]);
 
-  const handleToggleWishlist = useCallback(() => {
-    notify(t('productDetails.wishlistComingSoon'), { tone: 'info' });
-  }, [notify, t]);
+  const isWishlisted = Boolean(productId && wishlistIds.has(productId));
+  const isAddingToCart = addToCartMutation.isPending;
 
-  const handleAddToCart = useCallback(() => {
-    if (outOfStock) {
+  const redirectToLogin = useCallback(() => {
+    const returnTo = productId ? getProductDetailRoute(productId) : ROUTES.PRODUCTS;
+    setPendingRedirect(returnTo);
+    router.push({ pathname: ROUTES.AUTH_LOGIN, params: { returnTo } });
+  }, [productId, router, setPendingRedirect]);
+
+  const toggleProductInWishlist = useCallback(
+    (target: {
+      _id: string;
+      title: string;
+      imageCover?: string;
+      price: number;
+      priceAfterDiscount?: number;
+    }) => {
+      if (!isAuthenticated) {
+        redirectToLogin();
+        return;
+      }
+
+      const isCurrentlyWishlisted = wishlistIds.has(target._id);
+      toggleWishlistMutation.mutate(
+        {
+          productId: target._id,
+          isCurrentlyWishlisted,
+          productSnapshot: {
+            _id: target._id,
+            title: target.title,
+            imageCover: target.imageCover,
+            price: target.price,
+            priceAfterDiscount: target.priceAfterDiscount,
+          },
+        },
+        {
+          onSuccess: () => {
+            notify(
+              t(
+                isCurrentlyWishlisted ? 'wishlist.removedFromWishlist' : 'wishlist.addedToWishlist',
+              ),
+              { tone: 'success' },
+            );
+          },
+          onError: (error) => {
+            const mapped = mapWishlistError(error, t);
+            notify(mapped.message, {
+              tone: mapped.isAlreadyInWishlist ? 'info' : 'error',
+            });
+          },
+        },
+      );
+    },
+    [isAuthenticated, notify, redirectToLogin, t, toggleWishlistMutation, wishlistIds],
+  );
+
+  const handleToggleWishlist = useCallback(() => {
+    if (!product) {
       return;
     }
-    notify(t('productDetails.cartComingSoon'), { tone: 'info' });
-  }, [notify, outOfStock, t]);
+    toggleProductInWishlist(product);
+  }, [product, toggleProductInWishlist]);
+
+  const handleToggleRelatedWishlist = useCallback(
+    (related: ProductListItemDto) => {
+      toggleProductInWishlist(related);
+    },
+    [toggleProductInWishlist],
+  );
+
+  const handleAddToCart = useCallback(() => {
+    if (outOfStock || !product || isAddingToCart) {
+      return;
+    }
+    if (!isAuthenticated) {
+      redirectToLogin();
+      return;
+    }
+    addToCartMutation.mutate(
+      {
+        product: product._id,
+        quantity,
+        color: selectedColor ?? undefined,
+      },
+      {
+        onSuccess: () => {
+          notify(t('cart.addedToCart'), { tone: 'success' });
+        },
+        onError: (error) => {
+          notify(mapCartError(error, t).message, { tone: 'error' });
+        },
+      },
+    );
+  }, [
+    addToCartMutation,
+    isAddingToCart,
+    isAuthenticated,
+    notify,
+    outOfStock,
+    product,
+    quantity,
+    redirectToLogin,
+    selectedColor,
+    t,
+  ]);
 
   const handleSeeAllReviews = useCallback(() => {
     notify(t('productDetails.reviewsSeeAllToast'), { tone: 'info' });
@@ -213,6 +317,9 @@ export function useProductDetailsScreen() {
     isReviewsLoading: reviewsQuery.isPending,
     isReviewsError: reviewsQuery.isError,
     relatedProducts,
+    wishlistIds,
+    isWishlisted,
+    isAddingToCart,
     isRefreshing,
     isInitialLoading,
     isNotFound,
@@ -226,6 +333,7 @@ export function useProductDetailsScreen() {
       handleRefresh,
       handleRetry,
       handleToggleWishlist,
+      handleToggleRelatedWishlist,
       handleAddToCart,
       handleSeeAllReviews,
       handleRelatedProductPress,

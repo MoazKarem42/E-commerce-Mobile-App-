@@ -55,6 +55,9 @@ export function ProductDetailsScreen() {
     formattedReviews,
     isReviewsLoading,
     relatedProducts,
+    wishlistIds,
+    isWishlisted,
+    isAddingToCart,
     isRefreshing,
     isInitialLoading,
     isNotFound,
@@ -75,7 +78,11 @@ export function ProductDetailsScreen() {
           variant="surface"
           size="md"
           shape="circle"
-          accessibilityLabel={t('productDetails.a11y.wishlist')}
+          active={isWishlisted}
+          iconColor={isWishlisted ? theme.colors.accentBrand : undefined}
+          accessibilityLabel={
+            isWishlisted ? t('common.removeFromWishlist') : t('common.addToWishlist')
+          }
           onPress={handlers.handleToggleWishlist}
         />
       }
@@ -159,7 +166,8 @@ export function ProductDetailsScreen() {
         variant="primary"
         size="lg"
         fullWidth
-        disabled={outOfStock}
+        loading={isAddingToCart}
+        disabled={outOfStock || isAddingToCart}
         label={ctaLabel}
         startIcon={
           <ShoppingBag
@@ -407,6 +415,7 @@ export function ProductDetailsScreen() {
             >
               {relatedProducts.map((related) => {
                 const relatedPrice = getEffectivePrice(related);
+                const isRelatedWishlisted = wishlistIds.has(related._id);
                 return (
                   <ProductCard
                     key={related._id}
@@ -418,8 +427,15 @@ export function ProductDetailsScreen() {
                     discountPercent={relatedPrice.discountPercent}
                     rating={related.ratingsAverage}
                     reviewCount={related.ratingsQuantity}
+                    wishlisted={isRelatedWishlisted}
                     outOfStock={related.quantity <= 0}
                     outOfStockLabel={t('common.outOfStock')}
+                    wishlistLabel={
+                      isRelatedWishlisted
+                        ? t('common.removeFromWishlist')
+                        : t('common.addToWishlist')
+                    }
+                    onToggleWishlist={() => handlers.handleToggleRelatedWishlist(related)}
                     onPress={() => handlers.handleRelatedProductPress(related._id)}
                     style={{ width: PRODUCTS_DEFAULTS.RELATED_CARD_WIDTH }}
                   />

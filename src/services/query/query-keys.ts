@@ -52,6 +52,7 @@ export const queryKeys = {
   orders: {
     all: ['orders'] as const,
     lists: () => ['orders', 'list'] as const,
+    list: (params: Record<string, unknown>) => ['orders', 'list', params] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
   },
   profile: {
@@ -70,7 +71,9 @@ export const queryKeys = {
   },
   coupons: {
     all: ['coupons'] as const,
+    lists: () => ['coupons', 'list'] as const,
     list: (params: Record<string, unknown>) => ['coupons', 'list', params] as const,
+    detail: (id: string) => ['coupons', 'detail', id] as const,
   },
   blogs: {
     all: ['blogs'] as const,

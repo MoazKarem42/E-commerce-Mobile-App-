@@ -1,9 +1,10 @@
 import { Tabs } from 'expo-router';
-import { Compass, Home, ShoppingBag, User } from 'lucide-react-native';
+import { Compass, Heart, Home, ShoppingBag, User } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useCartItemCount } from '@/features/cart';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { resolveTextStyle } from '@/theme';
@@ -13,9 +14,11 @@ export default function TabsLayout() {
   const { language } = useDirection();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
+  const cartCount = useCartItemCount();
 
   const labelStyle = resolveTextStyle('caption', language, { weight: 'medium' });
   const bottomPadding = Math.max(insets.bottom, theme.spacing.sm);
+  const cartBadge = cartCount > 0 ? (cartCount > 99 ? '99+' : cartCount) : undefined;
 
   return (
     <Tabs
@@ -57,7 +60,21 @@ export default function TabsLayout() {
         name="cart"
         options={{
           title: t('tabs.cart'),
+          tabBarBadge: cartBadge,
+          tabBarBadgeStyle: {
+            backgroundColor: theme.colors.accent,
+            color: theme.colors.accentForeground,
+            fontSize: 10,
+            fontFamily: labelStyle.fontFamily,
+          },
           tabBarIcon: ({ color }) => <ShoppingBag size={theme.sizing.iconSize.xl} color={color} />,
+        }}
+      />
+      <Tabs.Screen
+        name="wishlist"
+        options={{
+          title: t('tabs.wishlist'),
+          tabBarIcon: ({ color }) => <Heart size={theme.sizing.iconSize.xl} color={color} />,
         }}
       />
       <Tabs.Screen

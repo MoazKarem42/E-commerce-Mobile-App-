@@ -29,6 +29,7 @@ export function ProductListingScreen() {
     searchInput,
     filters,
     items,
+    wishlistIds,
     totalCount,
     categories,
     brands,
@@ -55,6 +56,7 @@ export function ProductListingScreen() {
       const { currentPrice, originalPrice, discountPercent } = getEffectivePrice(item);
       const colors = item.availableColors ?? [];
       const subtitle = colors.length > 0 ? colors.join(', ') : undefined;
+      const isWishlisted = wishlistIds.has(item._id);
 
       return (
         <View
@@ -74,16 +76,19 @@ export function ProductListingScreen() {
             discountPercent={discountPercent}
             rating={item.ratingsAverage}
             reviewCount={item.ratingsQuantity}
+            wishlisted={isWishlisted}
             outOfStock={item.quantity <= 0}
             outOfStockLabel={t('common.outOfStock')}
-            wishlistLabel={t('common.addToWishlist')}
+            wishlistLabel={
+              isWishlisted ? t('common.removeFromWishlist') : t('common.addToWishlist')
+            }
             onPress={() => handlers.handleProductPress(item._id)}
-            onToggleWishlist={handlers.handleToggleWishlist}
+            onToggleWishlist={() => handlers.handleToggleWishlist(item)}
           />
         </View>
       );
     },
-    [halfGutter, handlers, t, theme.spacing.listGap],
+    [halfGutter, handlers, t, theme.spacing.listGap, wishlistIds],
   );
 
   const listHeader = (

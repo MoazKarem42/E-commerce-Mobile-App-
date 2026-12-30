@@ -1,3 +1,4 @@
+import * as Clipboard from 'expo-clipboard';
 import { type Href, router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,10 +6,12 @@ import { useTranslation } from 'react-i18next';
 import { useCurrentUserQuery } from '@/features/auth';
 import { type BrandDto, useBrandsQuery } from '@/features/brands';
 import { type CategoryDto, useCategoriesQuery } from '@/features/categories';
-import { useProductsQuery } from '@/features/products';
+import { type ProductListItemDto, useProductsQuery } from '@/features/products';
+import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import { useAuthSession } from '@/navigation/useAuthSession';
 import type { AppLanguage } from '@/types/common';
 import { formatTimestamp } from '@/utils/format';
 
@@ -56,11 +59,15 @@ export function useHomeScreen() {
   const { t } = useTranslation();
   const { language, changeLanguage } = useDirection();
   const { notify } = useToast();
+  const { isAuthenticated, setPendingRedirect } = useAuthSession();
 
   const [searchQuery, setSearchQuery] = useState('');
   const [copiedCouponId, setCopiedCouponId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const wishlistIds = useWishlistIds();
+  const toggleWishlistMutation = useToggleWishlistMutation();
 
   const currentUserQuery = useCurrentUserQuery();
   const categoriesQuery = useCategoriesQuery({ page: 1, limit: HOME_LIMITS.CATEGORIES });
@@ -155,9 +162,51 @@ export function useHomeScreen() {
     router.push(getProductDetailRoute(productId) as Href);
   }, []);
 
-  const handleToggleWishlist = useCallback(() => {
-    notify(t('products.wishlistComingSoon'));
-  }, [notify, t]);
+  const handleToggleWishlist = useCallback(
+    (product: ProductListItemDto) => {
+      if (!isAuthenticated) {
+        setPendingRedirect(ROUTES.HOME);
+        router.push({ pathname: ROUTES.AUTH_LOGIN, params: { returnTo: ROUTES.HOME } });
+        return;
+      }
+
+      const isCurrentlyWishlisted = wishlistIds.has(product._id);
+      toggleWishlistMutation.mutate(
+        {
+          productId: product._id,
+          isCurrentlyWishlisted,
+          productSnapshot: {
+            _id: product._id,
+            title: product.title,
+            imageCover: product.imageCover,
+            price: product.price,
+            priceAfterDiscount: product.priceAfterDiscount,
+          },
+        },
+        {
+          onSuccess: () => {
+            notify(
+              t(
+                isCurrentlyWishlisted ? 'wishlist.removedFromWishlist' : 'wishlist.addedToWishlist',
+              ),
+              { tone: 'success' },
+            );
+          },
+          onError: (error) => {
+            const mapped = mapWishlistError(error, t);
+            notify(mapped.message, {
+              tone: mapped.isAlreadyInWishlist ? 'info' : 'error',
+            });
+          },
+        },
+      );
+    },
+    [isAuthenticated, notify, setPendingRedirect, t, toggleWishlistMutation, wishlistIds],
+  );
+
+  const handleSeeAllCoupons = useCallback(() => {
+    router.push(ROUTES.COUPONS as Href);
+  }, []);
 
   const handleSeeAllBrands = useCallback(() => {
     router.push(ROUTES.BRANDS);
@@ -175,8 +224,9 @@ export function useHomeScreen() {
       if (copyTimerRef.current !== null) {
         clearTimeout(copyTimerRef.current);
       }
+      void Clipboard.setStringAsync(coupon.name).catch(() => undefined);
       setCopiedCouponId(coupon._id);
-      notify(t('home.couponCopiedToast', { code: coupon.name }), { tone: 'success' });
+      notify(t('coupons.copiedToast', { code: coupon.name }), { tone: 'success' });
       copyTimerRef.current = setTimeout(() => {
         setCopiedCouponId(null);
         copyTimerRef.current = null;
@@ -217,6 +267,7 @@ export function useHomeScreen() {
     brandsErrorObj: brandsQuery.error,
     coupons,
     blogs,
+    wishlistIds,
     formatDate,
     isCouponExpiringSoon,
     handleRefresh,
@@ -234,6 +285,7 @@ export function useHomeScreen() {
     handleToggleWishlist,
     handleSeeAllBrands,
     handleBrandPress,
+    handleSeeAllCoupons,
     handleCopyCoupon,
     handleJournalPress,
   };

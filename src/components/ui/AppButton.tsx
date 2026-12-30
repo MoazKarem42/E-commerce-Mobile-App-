@@ -53,7 +53,7 @@ export function AppButton({
   const scale = useSharedValue(1);
 
   const isDisabled = disabled || loading;
-  const resolvedVariant = variant === 'danger' ? 'destructive' : variant;
+  const resolvedVariant = variant;
   const resolvedStartIcon = startIcon ?? leftIcon;
 
   const height =
@@ -68,24 +68,28 @@ export function AppButton({
   const backgroundColor =
     resolvedVariant === 'primary'
       ? theme.colors.accent
-      : resolvedVariant === 'secondary'
-        ? theme.colors.surfaceControl
-        : resolvedVariant === 'outline'
-          ? theme.colors.surfaceCard
-          : resolvedVariant === 'destructive'
-            ? theme.colors.errorSoft
-            : theme.colors.transparent;
+      : resolvedVariant === 'danger'
+        ? theme.colors.error
+        : resolvedVariant === 'secondary'
+          ? theme.colors.surfaceControl
+          : resolvedVariant === 'outline'
+            ? theme.colors.surfaceCard
+            : resolvedVariant === 'destructive'
+              ? theme.colors.errorSoft
+              : theme.colors.transparent;
 
   const pressedBackgroundColor =
     resolvedVariant === 'primary'
       ? theme.colors.accentPressed
-      : resolvedVariant === 'secondary'
-        ? theme.colors.surfaceElevated
-        : resolvedVariant === 'outline'
-          ? theme.colors.surfaceControl
-          : resolvedVariant === 'destructive'
-            ? theme.colors.errorSoft
-            : theme.colors.accentSoft;
+      : resolvedVariant === 'danger'
+        ? theme.colors.error
+        : resolvedVariant === 'secondary'
+          ? theme.colors.surfaceElevated
+          : resolvedVariant === 'outline'
+            ? theme.colors.surfaceControl
+            : resolvedVariant === 'destructive'
+              ? theme.colors.errorSoft
+              : theme.colors.accentSoft;
 
   const hasBorder =
     resolvedVariant === 'secondary' ||
@@ -100,7 +104,7 @@ export function AppButton({
         : theme.colors.transparent;
 
   const textColor: TextColorToken =
-    resolvedVariant === 'primary'
+    resolvedVariant === 'primary' || resolvedVariant === 'danger'
       ? 'accentForeground'
       : resolvedVariant === 'destructive'
         ? 'errorForeground'
@@ -109,7 +113,7 @@ export function AppButton({
           : 'textPrimary';
 
   const spinnerColor =
-    resolvedVariant === 'primary'
+    resolvedVariant === 'primary' || resolvedVariant === 'danger'
       ? theme.colors.accentForeground
       : resolvedVariant === 'destructive'
         ? theme.colors.errorForeground
@@ -160,7 +164,7 @@ export function AppButton({
             borderRadius: theme.radius.button,
             paddingHorizontal: size === 'sm' ? theme.spacing.md : theme.spacing.lg,
             gap: theme.spacing.sm,
-            opacity: isDisabled ? 0.5 : 1,
+            opacity: isDisabled ? 0.5 : pressed && resolvedVariant === 'danger' ? 0.85 : 1,
           },
           fullWidth && styles.fullWidth,
         ]}

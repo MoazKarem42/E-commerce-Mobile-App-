@@ -18,6 +18,7 @@ export interface EmptyStateProps {
   subtitle?: string;
   badgeLabel?: string;
   actionLabel?: string;
+  actionVariant?: 'primary' | 'secondary';
   onAction?: () => void;
   secondaryActionLabel?: string;
   onSecondaryAction?: () => void;
@@ -34,6 +35,7 @@ export function EmptyState({
   subtitle,
   badgeLabel,
   actionLabel,
+  actionVariant,
   onAction,
   secondaryActionLabel,
   onSecondaryAction,
@@ -171,7 +173,7 @@ export function EmptyState({
           {actionLabel && onAction ? (
             <AppButton
               label={actionLabel}
-              variant={tone === 'brand' ? 'primary' : 'secondary'}
+              variant={actionVariant ?? (tone === 'brand' ? 'primary' : 'secondary')}
               size={compact ? 'sm' : 'md'}
               onPress={onAction}
             />

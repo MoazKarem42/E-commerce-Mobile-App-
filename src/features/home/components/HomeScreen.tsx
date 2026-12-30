@@ -193,6 +193,7 @@ export function HomeScreen() {
                   {home.products.map((product) => {
                     const { currentPrice, originalPrice, discountPercent } =
                       getEffectivePrice(product);
+                    const isWishlisted = home.wishlistIds.has(product._id);
                     return (
                       <ProductCard
                         key={product._id}
@@ -204,10 +205,13 @@ export function HomeScreen() {
                         discountPercent={discountPercent}
                         rating={product.ratingsAverage}
                         reviewCount={product.ratingsQuantity}
+                        wishlisted={isWishlisted}
                         outOfStock={product.quantity <= 0}
                         outOfStockLabel={t('common.outOfStock')}
-                        wishlistLabel={t('common.addToWishlist')}
-                        onToggleWishlist={home.handleToggleWishlist}
+                        wishlistLabel={
+                          isWishlisted ? t('common.removeFromWishlist') : t('common.addToWishlist')
+                        }
+                        onToggleWishlist={() => home.handleToggleWishlist(product)}
                         onPress={() => home.handleProductPress(product._id)}
                         style={styles.productCard}
                       />
@@ -286,7 +290,12 @@ export function HomeScreen() {
 
             {home.coupons.length > 0 ? (
               <View style={[sectionPaddingStyle, { gap: theme.spacing.md }]}>
-                <SectionHeader size="lg" title={t('home.couponsTitle')} />
+                <SectionHeader
+                  size="lg"
+                  title={t('home.couponsTitle')}
+                  actionLabel={t('home.couponsViewAll')}
+                  onActionPress={home.handleSeeAllCoupons}
+                />
                 <View style={{ gap: theme.spacing.sm }}>
                   {home.coupons.map((coupon) => {
                     const discountLabel = t('home.couponDiscount', { percent: coupon.discount });
