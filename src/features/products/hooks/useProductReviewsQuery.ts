@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
 
+import { reviewsService } from '@/features/reviews/services';
+import type { ProductReviewsParams, ReviewDto } from '@/features/reviews/types';
 import { queryKeys } from '@/services/query/query-keys';
 import type { PaginatedResponse } from '@/types/common';
 
 import { PRODUCTS_DEFAULTS } from '../constants';
-import { reviewsService } from '../services';
-import type { ProductReviewsParams, ReviewDto } from '../types';
 
 export function useProductReviewsQuery(
   productId: string | undefined,

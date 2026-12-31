@@ -11,6 +11,7 @@ import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';
+import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -35,6 +36,12 @@ export function ProductListingScreen() {
     brands,
     isCategoriesLoading,
     isBrandsLoading,
+    hasMoreCategories,
+    isFetchingMoreCategories,
+    onLoadMoreCategories,
+    hasMoreBrands,
+    isFetchingMoreBrands,
+    onLoadMoreBrands,
     activeFilters,
     activeFilterCount,
     hasSearchOrFilters,
@@ -93,7 +100,9 @@ export function ProductListingScreen() {
     [halfGutter, handlers, t, theme.spacing.listGap, wishlistIds],
   );
 
-  const listHeader = (
+  const keyExtractor = useCallback((item: ProductListItemDto) => item._id, []);
+
+  const listHeaderContent = (
     <View
       style={{
         gap: theme.spacing.md,
@@ -131,17 +140,104 @@ export function ProductListingScreen() {
     </View>
   );
 
-  const listFooter = isFetchingNextPage ? (
-    <View style={[styles.footerContainer, { paddingVertical: theme.spacing.lg }]}>
-      <LoadingIndicator size="sm" label={t('products.loadingMore')} />
-    </View>
-  ) : !hasNextPage && items.length > 0 ? (
-    <View style={[styles.footerContainer, { paddingVertical: theme.spacing.lg }]}>
-      <AppText variant="caption" color="textMuted" align="center">
-        {t('products.endOfList')}
-      </AppText>
-    </View>
-  ) : null;
+  const renderListHeader = useCallback(
+    () => (
+      <View style={{ marginHorizontal: -(theme.spacing.screenPadding - halfGutter) }}>
+        <View
+          style={{
+            gap: theme.spacing.md,
+            paddingBottom: theme.spacing.md,
+          }}
+        >
+          <View style={{ paddingHorizontal: theme.spacing.screenPadding }}>
+            <SearchInput
+              value={searchInput}
+              onChangeText={handlers.handleSearchChange}
+              onClear={handlers.handleClearSearch}
+              placeholder={t('products.searchPlaceholder')}
+              clearAccessibilityLabel={t('common.clear')}
+              loading={isFetching && !isInitialLoading && !isRefreshing}
+            />
+          </View>
+
+          <View
+            style={[
+              styles.metaRow,
+              {
+                paddingHorizontal: theme.spacing.screenPadding,
+              },
+            ]}
+          >
+            <AppText variant="bodySmall" color="textSecondary" tabularNums>
+              {t('products.resultsCount', { count: totalCount })}
+            </AppText>
+          </View>
+
+          <ActiveFilterBar
+            filters={activeFilters}
+            onClearAll={handlers.handleClearAllFiltersAndSearch}
+          />
+        </View>
+      </View>
+    ),
+    [
+      activeFilters,
+      halfGutter,
+      handlers.handleClearAllFiltersAndSearch,
+      handlers.handleClearSearch,
+      handlers.handleSearchChange,
+      isFetching,
+      isInitialLoading,
+      isRefreshing,
+      searchInput,
+      t,
+      theme.spacing.md,
+      theme.spacing.screenPadding,
+      totalCount,
+    ],
+  );
+
+  const renderListFooter = useCallback(() => {
+    if (isFetchingNextPage) {
+      return (
+        <View style={[styles.footerContainer, { paddingVertical: theme.spacing.lg }]}>
+          <LoadingIndicator size="sm" label={t('products.loadingMore')} />
+        </View>
+      );
+    }
+    if (!hasNextPage && items.length > 0) {
+      return (
+        <View style={[styles.footerContainer, { paddingVertical: theme.spacing.lg }]}>
+          <AppText variant="caption" color="textMuted" align="center">
+            {t('products.endOfList')}
+          </AppText>
+        </View>
+      );
+    }
+    return null;
+  }, [hasNextPage, isFetchingNextPage, items.length, t, theme.spacing.lg]);
+
+  const renderListEmpty = useCallback(
+    () => (
+      <View
+        style={{
+          paddingHorizontal: halfGutter,
+          paddingTop: theme.spacing.xl,
+        }}
+      >
+        <EmptyState
+          icon={PackageSearch}
+          title={hasSearchOrFilters ? t('products.emptyFilteredTitle') : t('products.emptyTitle')}
+          description={
+            hasSearchOrFilters ? t('products.emptyFilteredSubtitle') : t('products.emptySubtitle')
+          }
+          actionLabel={hasSearchOrFilters ? t('products.clearFilters') : undefined}
+          onAction={hasSearchOrFilters ? handlers.handleClearAllFiltersAndSearch : undefined}
+        />
+      </View>
+    ),
+    [halfGutter, handlers.handleClearAllFiltersAndSearch, hasSearchOrFilters, t, theme.spacing.xl],
+  );
 
   const filterButton = (
     <Pressable
@@ -185,13 +281,7 @@ export function ProductListingScreen() {
             },
           ]}
         >
-          <AppText
-            variant="caption"
-            color="accentForeground"
-            weight="bold"
-            tabularNums
-            style={styles.filterBadgeText}
-          >
+          <AppText variant="caption" color="accentForeground" weight="bold" tabularNums>
             {activeFilterCount}
           </AppText>
         </View>
@@ -211,7 +301,7 @@ export function ProductListingScreen() {
 
       {isInitialLoading ? (
         <View style={[styles.flexOne, { paddingTop: theme.spacing.md }]}>
-          {listHeader}
+          {listHeaderContent}
           <ProductGridSkeleton count={6} />
         </View>
       ) : isErrorState ? (
@@ -234,43 +324,18 @@ export function ProductListingScreen() {
         <FlashList
           data={items}
           numColumns={2}
-          keyExtractor={(item) => item._id}
+          keyExtractor={keyExtractor}
           renderItem={renderProduct}
-          ListHeaderComponent={
-            <View style={{ marginHorizontal: -(theme.spacing.screenPadding - halfGutter) }}>
-              {listHeader}
-            </View>
-          }
-          ListFooterComponent={listFooter}
-          ListEmptyComponent={
-            <View
-              style={{
-                paddingHorizontal: halfGutter,
-                paddingTop: theme.spacing.xl,
-              }}
-            >
-              <EmptyState
-                icon={PackageSearch}
-                title={
-                  hasSearchOrFilters ? t('products.emptyFilteredTitle') : t('products.emptyTitle')
-                }
-                description={
-                  hasSearchOrFilters
-                    ? t('products.emptyFilteredSubtitle')
-                    : t('products.emptySubtitle')
-                }
-                actionLabel={hasSearchOrFilters ? t('products.clearFilters') : undefined}
-                onAction={hasSearchOrFilters ? handlers.handleClearAllFiltersAndSearch : undefined}
-              />
-            </View>
-          }
+          ListHeaderComponent={renderListHeader}
+          ListFooterComponent={renderListFooter}
+          ListEmptyComponent={renderListEmpty}
           contentContainerStyle={{
             paddingTop: theme.spacing.md,
             paddingBottom: theme.spacing.xxxl,
             paddingHorizontal: theme.spacing.screenPadding - halfGutter,
           }}
           onEndReached={handlers.handleLoadMore}
-          onEndReachedThreshold={0.4}
+          onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
           showsVerticalScrollIndicator={false}
           refreshControl={
             <RefreshControl
@@ -291,6 +356,12 @@ export function ProductListingScreen() {
         brands={brands}
         isCategoriesLoading={isCategoriesLoading}
         isBrandsLoading={isBrandsLoading}
+        hasMoreCategories={hasMoreCategories}
+        isFetchingMoreCategories={isFetchingMoreCategories}
+        onLoadMoreCategories={onLoadMoreCategories}
+        hasMoreBrands={hasMoreBrands}
+        isFetchingMoreBrands={isFetchingMoreBrands}
+        onLoadMoreBrands={onLoadMoreBrands}
         onApply={handlers.handleApplyFilters}
         onReset={handlers.handleResetFilters}
       />
@@ -323,9 +394,5 @@ const styles = StyleSheet.create({
     paddingHorizontal: 5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  filterBadgeText: {
-    fontSize: 10,
-    lineHeight: 12,
   },
 });

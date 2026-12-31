@@ -73,7 +73,7 @@ export function FeedbackSection() {
           description={
             isAr
               ? 'ابدأ بتصفح المنتجات لإضافة ما يعجبك.'
-              : 'Browse VoltEdge electronics to add items here.'
+              : 'Browse Z Line Store electronics to add items here.'
           }
           actionLabel={isAr ? 'تصفح المنتجات' : 'Explore catalog'}
           onAction={() => {}}

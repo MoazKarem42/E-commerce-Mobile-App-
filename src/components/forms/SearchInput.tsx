@@ -1,5 +1,6 @@
 import { Search, X } from 'lucide-react-native';
 import React, { type ComponentRef, forwardRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Pressable,
@@ -29,8 +30,8 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
       onChangeText,
       onClear,
       loading = false,
-      clearAccessibilityLabel = 'Clear search',
-      placeholder = 'Search...',
+      clearAccessibilityLabel,
+      placeholder,
       returnKeyType = 'search',
       onFocus,
       onBlur,
@@ -43,7 +44,11 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
   ) {
     const { theme } = useAppTheme();
     const { language, rowDirection, textAlign, writingDirection } = useDirection();
+    const { t } = useTranslation();
     const [isFocused, setIsFocused] = useState(false);
+
+    const resolvedPlaceholder = placeholder ?? t('components.searchPlaceholder');
+    const resolvedClearLabel = clearAccessibilityLabel ?? t('components.clearSearch');
 
     const inputTextStyle = resolveTextStyle('body', language);
     const showClear = value.length > 0 && editable && !loading;
@@ -62,6 +67,7 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
             flexDirection: rowDirection,
             backgroundColor: theme.colors.surfaceControl,
             borderColor: isFocused ? theme.colors.borderFocus : theme.colors.border,
+            borderWidth: theme.sizing.borderWidth,
             borderRadius: theme.radius.input,
             paddingHorizontal: theme.spacing.md,
             gap: theme.spacing.sm,
@@ -81,7 +87,7 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
           value={value}
           onChangeText={onChangeText}
           editable={editable}
-          placeholder={placeholder}
+          placeholder={resolvedPlaceholder}
           placeholderTextColor={theme.colors.textMuted}
           returnKeyType={returnKeyType}
           autoCorrect={false}
@@ -101,6 +107,7 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
               fontFamily: inputTextStyle.fontFamily,
               fontSize: inputTextStyle.fontSize,
               letterSpacing: inputTextStyle.letterSpacing,
+              paddingVertical: theme.spacing.sm,
               textAlign,
               writingDirection,
             },
@@ -114,7 +121,7 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
         ) : showClear ? (
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={clearAccessibilityLabel}
+            accessibilityLabel={resolvedClearLabel}
             hitSlop={theme.sizing.hitSlop.md}
             onPress={handleClear}
             style={styles.clearButton}
@@ -130,13 +137,11 @@ export const SearchInput = forwardRef<ComponentRef<typeof TextInput>, SearchInpu
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    borderWidth: 1,
     alignItems: 'center',
   },
   input: {
     flex: 1,
     minHeight: 40,
-    paddingVertical: 8,
   },
   clearButton: {
     minWidth: 28,

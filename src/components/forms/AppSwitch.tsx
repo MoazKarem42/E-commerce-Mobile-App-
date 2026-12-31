@@ -85,7 +85,7 @@ export function AppSwitch({
       ]}
     >
       {label || description ? (
-        <View style={styles.textBlock}>
+        <View style={[styles.textBlock, { gap: theme.spacing.xxs }]}>
           {label ? (
             <AppText variant="body" color="textPrimary">
               {label}
@@ -130,7 +130,6 @@ const styles = StyleSheet.create({
   },
   textBlock: {
     flex: 1,
-    gap: 2,
   },
   track: {
     width: TRACK_WIDTH,

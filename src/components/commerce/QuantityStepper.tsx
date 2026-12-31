@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   ActivityIndicator,
   Pressable,
@@ -40,12 +41,16 @@ export function QuantityStepper({
   loading = false,
   error = false,
   errorMessage,
-  decrementLabel = 'Decrease quantity',
-  incrementLabel = 'Increase quantity',
+  decrementLabel,
+  incrementLabel,
   style,
 }: QuantityStepperProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
+
+  const resolvedDecrementLabel = decrementLabel ?? t('components.decreaseQuantity');
+  const resolvedIncrementLabel = incrementLabel ?? t('components.increaseQuantity');
 
   const isSm = size === 'sm';
   const buttonDimension = isSm ? 32 : 36;
@@ -75,7 +80,7 @@ export function QuantityStepper({
       >
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={decrementLabel}
+          accessibilityLabel={resolvedDecrementLabel}
           accessibilityState={{ disabled: !canDecrement }}
           disabled={!canDecrement}
           hitSlop={hitSlop}
@@ -106,6 +111,7 @@ export function QuantityStepper({
               borderStartWidth: theme.sizing.borderWidth,
               borderEndWidth: theme.sizing.borderWidth,
               borderColor: theme.colors.borderSubtle,
+              paddingHorizontal: theme.spacing.xs + theme.spacing.xxs,
             },
           ]}
         >
@@ -126,7 +132,7 @@ export function QuantityStepper({
 
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={incrementLabel}
+          accessibilityLabel={resolvedIncrementLabel}
           accessibilityState={{ disabled: !canIncrement }}
           disabled={!canIncrement}
           hitSlop={hitSlop}
@@ -172,6 +178,5 @@ const styles = StyleSheet.create({
   valueBox: {
     alignItems: 'center',
     justifyContent: 'center',
-    paddingHorizontal: 6,
   },
 });

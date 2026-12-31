@@ -99,6 +99,7 @@ export function InlineBanner({
         {
           backgroundColor: config.bg,
           borderColor: config.border,
+          borderWidth: theme.sizing.borderWidth,
           borderRadius: theme.radius.card,
           paddingHorizontal: theme.spacing.md,
           paddingVertical: theme.spacing.md,
@@ -109,7 +110,7 @@ export function InlineBanner({
     >
       <IconComponent size={theme.sizing.iconSize.md} color={config.iconColor} />
 
-      <View style={styles.textBlock}>
+      <View style={[styles.textBlock, { gap: theme.spacing.xxs }]}>
         {title ? (
           <AppText variant="label" color={config.titleColor}>
             {title}
@@ -159,13 +160,11 @@ const styles = StyleSheet.create({
   banner: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
     minHeight: 44,
     width: '100%',
   },
   textBlock: {
     flex: 1,
-    gap: 2,
   },
   dismissButton: {
     alignItems: 'center',

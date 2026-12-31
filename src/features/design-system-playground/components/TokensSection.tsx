@@ -68,7 +68,7 @@ export function TokensSection() {
     if (variant === 'overline') {
       return isAr ? 'إلكترونيات مميزة' : 'Featured electronics';
     }
-    return isAr ? 'فولت إيدج للأجهزة الذكية' : 'VoltEdge Smart Hardware';
+    return isAr ? 'زد لاين ستور للأجهزة الذكية' : 'Z Line Store Smart Hardware';
   };
 
   return (

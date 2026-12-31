@@ -1,6 +1,7 @@
 import type { ImageSource } from 'expo-image';
 import { Trash2 } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppImage } from '@/components/common/AppImage';
@@ -50,13 +51,15 @@ export function CartItem({
   onQuantityChange,
   onRemove,
   onPress,
-  removeLabel = 'Remove item',
+  removeLabel,
   style,
 }: CartItemProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
 
   const isBusy = disabled || loading;
+  const resolvedRemoveLabel = removeLabel ?? t('components.removeItem');
 
   return (
     <AppSurface
@@ -110,9 +113,12 @@ export function CartItem({
               size="sm"
               iconColor={theme.colors.textSecondary}
               disabled={isBusy}
-              accessibilityLabel={removeLabel}
+              accessibilityLabel={resolvedRemoveLabel}
               onPress={onRemove}
-              style={styles.removeButton}
+              style={{
+                marginTop: -(theme.spacing.xs + theme.spacing.xxs),
+                marginEnd: -(theme.spacing.xs + theme.spacing.xxs),
+              }}
             />
           </View>
 
@@ -126,7 +132,16 @@ export function CartItem({
             <AppBadge label={priceChangedMessage} tone="warning" size="sm" shape="pill" />
           ) : null}
 
-          <View style={[styles.footer, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
+          <View
+            style={[
+              styles.footer,
+              {
+                flexDirection: rowDirection,
+                gap: theme.spacing.sm,
+                marginTop: theme.spacing.xxs,
+              },
+            ]}
+          >
             <PriceDisplay
               amount={price}
               originalAmount={originalPrice}
@@ -181,14 +196,9 @@ const styles = StyleSheet.create({
   flexOne: {
     flex: 1,
   },
-  removeButton: {
-    marginTop: -6,
-    marginEnd: -6,
-  },
   footer: {
     alignItems: 'center',
     justifyContent: 'space-between',
     flexWrap: 'wrap',
-    marginTop: 2,
   },
 });

@@ -91,7 +91,7 @@ export function ListRow({
         </View>
       ) : null}
 
-      <View style={styles.textBlock}>
+      <View style={[styles.textBlock, { gap: theme.spacing.xxs }]}>
         <AppText variant={variant === 'keyValue' ? 'body' : 'title'} color={titleColor}>
           {title}
         </AppText>
@@ -157,6 +157,5 @@ const styles = StyleSheet.create({
   },
   textBlock: {
     flex: 1,
-    gap: 2,
   },
 });

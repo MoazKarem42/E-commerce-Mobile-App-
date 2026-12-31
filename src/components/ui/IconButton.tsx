@@ -188,19 +188,16 @@ export function IconButton({
         style={[
           styles.badge,
           {
+            top: -theme.spacing.xs,
+            end: -theme.spacing.xs,
+            paddingHorizontal: theme.spacing.xs,
             backgroundColor: theme.colors.accentBrand,
             borderColor: theme.colors.background,
             borderRadius: theme.radius.pill,
           },
         ]}
       >
-        <AppText
-          variant="caption"
-          color="accentForeground"
-          weight="bold"
-          tabularNums
-          style={styles.badgeText}
-        >
+        <AppText variant="caption" color="accentForeground" weight="bold" tabularNums>
           {badgeText}
         </AppText>
       </View>
@@ -219,17 +216,10 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -4,
-    end: -4,
     minWidth: 18,
-    height: 18,
-    paddingHorizontal: 4,
+    minHeight: 18,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1.5,
-  },
-  badgeText: {
-    fontSize: 10,
-    lineHeight: 12,
   },
 });

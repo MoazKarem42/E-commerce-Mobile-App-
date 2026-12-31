@@ -70,7 +70,6 @@ export function HomeScreen() {
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={home.handleToggleLanguage}
         onNotificationPress={home.handleNotificationPress}
-        notificationBadge={t('home.notificationsSoon')}
       />
 
       <ScrollView
@@ -323,7 +322,7 @@ export function HomeScreen() {
                   size="lg"
                   title={t('home.journalTitle')}
                   actionLabel={t('home.journalAllPosts')}
-                  onActionPress={home.handleJournalPress}
+                  onActionPress={home.handleSeeAllBlogs}
                 />
                 <View style={{ gap: theme.spacing.md }}>
                   {home.blogs.map((blog) => (
@@ -334,7 +333,7 @@ export function HomeScreen() {
                       authorName={blog.author.name}
                       formattedDate={home.formatDate(blog.createdAt)}
                       imageUri={blog.image}
-                      onPress={home.handleJournalPress}
+                      onPress={() => home.handleBlogPress(blog)}
                     />
                   ))}
                 </View>

@@ -245,7 +245,7 @@ export function CommerceSection() {
             style={styles.flexOne}
           />
           <BrandCard
-            name="VoltEdge"
+            name="Z Line Store"
             subtitle={isAr ? 'إكسسوارات' : 'Accessories'}
             variant="icon"
             onPress={() => {}}
@@ -256,7 +256,7 @@ export function CommerceSection() {
 
       <PlaygroundGroup label="CouponCard">
         <CouponCard
-          code="VOLT15"
+          code="ZLINE15"
           description={
             isAr ? 'خصم 15% على الطلبات فوق 2,000 ج.م.' : 'Get 15% off orders above 2,000 EGP.'
           }
@@ -266,7 +266,7 @@ export function CommerceSection() {
           copiedLabel={isAr ? 'تم النسخ' : 'Copied'}
           onCopy={() => {
             setCouponState('copied');
-            handleToast(isAr ? 'تم نسخ الكود VOLT15' : 'Copied VOLT15');
+            handleToast(isAr ? 'تم نسخ الكود ZLINE15' : 'Copied ZLINE15');
           }}
         />
         <CouponCard
@@ -391,7 +391,7 @@ export function CommerceSection() {
               value: formatCurrency(16298, 'EGP', language),
             },
             {
-              label: isAr ? 'الخصم (VOLT15)' : 'Discount (VOLT15)',
+              label: isAr ? 'الخصم (ZLINE15)' : 'Discount (ZLINE15)',
               value: `-${formatCurrency(500, 'EGP', language)}`,
               tone: 'success',
             },

@@ -7,10 +7,11 @@ import { OrderCard } from '@/components/commerce/OrderCard';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
+import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { ListRowSkeleton } from '@/components/feedback/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
+import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -38,6 +39,8 @@ export function OrdersScreen() {
     handlers,
   } = useOrdersScreen();
 
+  const keyExtractor = useCallback((item: OrderCardViewModel) => item.id, []);
+
   const renderItem = useCallback<ListRenderItem<OrderCardViewModel>>(
     ({ item }) => (
       <OrderCard
@@ -63,6 +66,36 @@ export function OrdersScreen() {
     ),
     [handlers, t],
   );
+
+  const renderFooter = useCallback(() => {
+    if (isFetchingNextPage) {
+      return (
+        <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
+          <LoadingIndicator size="sm" label={t('orders.loadingMore')} />
+        </View>
+      );
+    }
+
+    if (!hasNextPage && orderCards.length > 0) {
+      return (
+        <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
+          <AppText variant="caption" color="textMuted" align="center">
+            {t('orders.endOfList')}
+          </AppText>
+        </View>
+      );
+    }
+
+    return null;
+  }, [hasNextPage, isFetchingNextPage, orderCards.length, t, theme.spacing.lg]);
+
+  const handleRefresh = useCallback(() => {
+    void handlers.handleRefresh();
+  }, [handlers]);
+
+  const handleConfirmCancel = useCallback(() => {
+    void handlers.handleConfirmCancel();
+  }, [handlers]);
 
   const header = (
     <ScreenHeader
@@ -163,7 +196,7 @@ export function OrdersScreen() {
       {header}
       <FlatList
         data={orderCards}
-        keyExtractor={(item) => item.id}
+        keyExtractor={keyExtractor}
         renderItem={renderItem}
         contentContainerStyle={[
           styles.listContent,
@@ -175,29 +208,16 @@ export function OrdersScreen() {
           },
         ]}
         showsVerticalScrollIndicator={false}
-        onEndReachedThreshold={0.4}
+        onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
         onEndReached={handlers.handleLoadMore}
         refreshControl={
           <RefreshControl
             refreshing={isRefreshing}
-            onRefresh={() => void handlers.handleRefresh()}
+            onRefresh={handleRefresh}
             tintColor={theme.colors.accent}
           />
         }
-        ListFooterComponent={
-          hasNextPage || isFetchingNextPage ? (
-            <View style={[styles.footer, { paddingTop: theme.spacing.sm }]}>
-              <AppButton
-                label={t('orders.loadMore')}
-                variant="secondary"
-                size="md"
-                fullWidth
-                loading={isFetchingNextPage}
-                onPress={handlers.handleLoadMore}
-              />
-            </View>
-          ) : undefined
-        }
+        ListFooterComponent={renderFooter}
       />
 
       <ConfirmationDialog
@@ -208,7 +228,7 @@ export function OrdersScreen() {
         confirmLabel={t('orders.cancelConfirm')}
         cancelLabel={t('orders.keepOrder')}
         loading={isCancelling}
-        onConfirm={() => void handlers.handleConfirmCancel()}
+        onConfirm={handleConfirmCancel}
         onCancel={handlers.handleCloseCancel}
       />
     </ScreenContainer>
@@ -235,5 +255,7 @@ const styles = StyleSheet.create({
   },
   footer: {
     width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

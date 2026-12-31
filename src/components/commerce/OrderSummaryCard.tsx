@@ -48,7 +48,7 @@ export function OrderSummaryCard({
       variant="card"
       radius="card"
       padding="lg"
-      style={[styles.card, { gap: theme.spacing.sm + 2 }, style]}
+      style={[styles.card, { gap: theme.spacing.sm + theme.spacing.xxs }, style]}
     >
       {title ? (
         <AppText variant="subheading" color="textPrimary">
@@ -86,7 +86,7 @@ export function OrderSummaryCard({
         </AppText>
       </View>
 
-      {footer ? <View style={styles.footer}>{footer}</View> : null}
+      {footer ? <View style={{ marginTop: theme.spacing.xs }}>{footer}</View> : null}
     </AppSurface>
   );
 }
@@ -104,8 +104,5 @@ const styles = StyleSheet.create({
   },
   label: {
     flex: 1,
-  },
-  footer: {
-    marginTop: 4,
   },
 });

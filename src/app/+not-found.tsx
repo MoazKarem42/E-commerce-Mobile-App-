@@ -5,15 +5,17 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 import { ROUTES } from '@/navigation/routes';
 
 export default function NotFoundScreen() {
+  const { theme } = useAppTheme();
   const { t } = useTranslation();
 
   return (
     <ScreenContainer scroll={false}>
-      <View style={styles.container}>
+      <View style={[styles.container, { gap: theme.spacing.md }]}>
         <AppText variant="display" color="accent" align="center">
           404
         </AppText>
@@ -36,6 +38,5 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 12,
   },
 });

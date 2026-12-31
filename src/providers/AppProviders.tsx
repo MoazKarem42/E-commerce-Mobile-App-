@@ -9,6 +9,7 @@ import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { setupApiInterceptors } from '@/api';
 import { ErrorBoundary } from '@/components/feedback/ErrorBoundary';
+import { OfflineBanner } from '@/components/feedback/OfflineBanner';
 import { ToastHost } from '@/components/feedback/ToastHost';
 import { APP_CONSTANTS } from '@/constants/app';
 import { ASYNC_STORAGE_KEYS } from '@/constants/storage-keys';
@@ -122,6 +123,12 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
       {children}
       <View
         pointerEvents="box-none"
+        style={[StyleSheet.absoluteFill, styles.offlineLayer, { direction }]}
+      >
+        <OfflineBanner includeSafeAreaTop />
+      </View>
+      <View
+        pointerEvents="box-none"
         style={[StyleSheet.absoluteFill, styles.toastLayer, { direction }]}
       >
         <ToastHost />
@@ -157,6 +164,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
+  },
+  offlineLayer: {
+    zIndex: 998,
   },
   toastLayer: {
     zIndex: 999,

@@ -1,6 +1,7 @@
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+
 export const HOME_ENDPOINTS = {
   COUPONS: '/coupons',
-  BLOGS: '/blogs',
 } as const;
 
 export const HOME_QUERY_TIMING = {
@@ -9,9 +10,9 @@ export const HOME_QUERY_TIMING = {
 } as const;
 
 export const HOME_LIMITS = {
-  CATEGORIES: 10,
+  CATEGORIES: DEFAULT_PAGE_LIMIT,
   PRODUCTS: 8,
-  CATALOG_SLICE: 20,
+  CATALOG_SLICE: DEFAULT_PAGE_LIMIT,
   BRANDS: 8,
   COUPONS: 2,
   BLOGS: 3,

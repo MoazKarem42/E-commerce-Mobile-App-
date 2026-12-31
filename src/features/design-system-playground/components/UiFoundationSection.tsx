@@ -173,7 +173,7 @@ export function UiFoundationSection() {
           <View style={[styles.iconRow, { flexDirection: rowDirection, gap: theme.spacing.md }]}>
             <AppAvatar name="Omar Adel" size="sm" />
             <AppAvatar name="Nour Hassan" size="md" bordered />
-            <AppAvatar name="Volt Edge" size="lg" bordered />
+            <AppAvatar name="Z Line Store" size="lg" bordered />
             <AppDivider orientation="vertical" style={{ height: 40 }} />
             <AppAvatar size="md" />
           </View>

@@ -8,4 +8,3 @@ export {
   resolveColorHex,
 } from './products.helpers';
 export { productsService } from './products.service';
-export { reviewsService } from './reviews.service';

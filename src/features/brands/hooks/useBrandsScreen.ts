@@ -1,28 +1,37 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 
 import { useDebounce } from '@/hooks/useDebounce';
 import { ROUTES } from '@/navigation/routes';
-import { flattenPaginatedPages } from '@/services/query/pagination';
+import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
 
 import { BRANDS_PAGINATION } from '../constants';
 import type { BrandDto } from '../types';
-import { useInfiniteBrandsQuery } from './useInfiniteBrandsQuery';
+import { getInfiniteBrandsQueryKey, useInfiniteBrandsQuery } from './useInfiniteBrandsQuery';
 
 export function useBrandsScreen() {
+  const queryClient = useQueryClient();
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
 
   const debouncedSearch = useDebounce(searchQuery.trim(), BRANDS_PAGINATION.SEARCH_DEBOUNCE_MS);
+  const queryParams = useMemo(
+    () => ({
+      limit: BRANDS_PAGINATION.DEFAULT_LIMIT,
+      search: debouncedSearch || undefined,
+    }),
+    [debouncedSearch],
+  );
 
-  const query = useInfiniteBrandsQuery({
-    limit: BRANDS_PAGINATION.DEFAULT_LIMIT,
-    search: debouncedSearch || undefined,
-  });
+  const query = useInfiniteBrandsQuery(queryParams);
 
   const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = query;
 
-  const brands = useMemo(() => flattenPaginatedPages(query.data?.pages), [query.data?.pages]);
+  const brands = useMemo(
+    () => flattenPaginatedPages(query.data?.pages, (brand) => brand._id),
+    [query.data?.pages],
+  );
 
   const isSearching = debouncedSearch.length > 0;
   const isInitialLoading = query.isLoading && brands.length === 0;
@@ -59,11 +68,11 @@ export function useBrandsScreen() {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await refetch();
+      await resetInfiniteQueryToFirstPage(queryClient, getInfiniteBrandsQueryKey(queryParams));
     } finally {
       setIsRefreshing(false);
     }
-  }, [refetch]);
+  }, [queryClient, queryParams]);
 
   const handleRetry = useCallback(() => {
     void refetch();

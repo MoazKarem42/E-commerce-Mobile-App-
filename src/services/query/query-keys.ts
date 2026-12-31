@@ -1,19 +1,6 @@
-/**
- * Centralized hierarchical TanStack Query key conventions.
- *
- * Pattern:
- *   [feature, scope, ...params]
- *
- * Examples when real backend features are added:
- *   queryKeys.products.list({ page: 1, categoryId })
- *   queryKeys.products.detail(productId)
- *   queryClient.invalidateQueries({ queryKey: queryKeys.cart.all })
- */
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+
 export const queryKeys = {
-  foundationDemo: {
-    all: ['foundation-demo'] as const,
-    diagnostic: (scenario: string) => ['foundation-demo', 'diagnostic', scenario] as const,
-  },
   products: {
     all: ['products'] as const,
     lists: () => ['products', 'list'] as const,
@@ -34,6 +21,7 @@ export const queryKeys = {
   subCategories: {
     all: ['sub-categories'] as const,
     list: (params: Record<string, unknown>) => ['sub-categories', 'list', params] as const,
+    infinite: (params: Record<string, unknown>) => ['sub-categories', 'infinite', params] as const,
     detail: (id: string) => ['sub-categories', 'detail', id] as const,
   },
   brands: {
@@ -53,7 +41,7 @@ export const queryKeys = {
     all: ['orders'] as const,
     lists: () => ['orders', 'list'] as const,
     list: (params: Record<string, unknown>) => ['orders', 'list', params] as const,
-    infinite: (limit = 10) => ['orders', 'infinite', limit] as const,
+    infinite: (limit = DEFAULT_PAGE_LIMIT) => ['orders', 'infinite', limit] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
   },
   profile: {
@@ -67,7 +55,7 @@ export const queryKeys = {
     byProduct: (productId: string) => ['reviews', 'product', productId] as const,
     listByProduct: (productId: string, params: Record<string, unknown>) =>
       ['reviews', 'product', productId, 'list', params] as const,
-    infiniteByProduct: (productId: string, limit = 10) =>
+    infiniteByProduct: (productId: string, limit = DEFAULT_PAGE_LIMIT) =>
       ['reviews', 'product', productId, 'infinite', limit] as const,
   },
   coupons: {
@@ -80,6 +68,13 @@ export const queryKeys = {
     all: ['blogs'] as const,
     lists: () => ['blogs', 'list'] as const,
     list: (params: Record<string, unknown>) => ['blogs', 'list', params] as const,
+    infinite: (params: Record<string, unknown>) => ['blogs', 'infinite', params] as const,
     detail: (idOrSlug: string) => ['blogs', 'detail', idOrSlug] as const,
+  },
+  content: {
+    all: ['content'] as const,
+    about: () => ['content', 'about'] as const,
+    faqs: () => ['content', 'faqs'] as const,
+    settings: () => ['content', 'settings'] as const,
   },
 } as const;

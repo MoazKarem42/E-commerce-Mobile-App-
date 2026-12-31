@@ -1,4 +1,4 @@
-import { type Href, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -65,27 +65,51 @@ export function useProfileScreen() {
   }, [router]);
 
   const handleOpenOrders = useCallback(() => {
-    router.push(ROUTES.ORDERS as Href);
+    router.push(ROUTES.ORDERS);
   }, [router]);
 
   const handleOpenAddresses = useCallback(() => {
-    router.push(ROUTES.ADDRESSES as Href);
+    router.push(ROUTES.ADDRESSES);
   }, [router]);
 
   const handleOpenWishlist = useCallback(() => {
-    router.push(ROUTES.WISHLIST as Href);
+    router.push(ROUTES.WISHLIST);
   }, [router]);
 
   const handleOpenCoupons = useCallback(() => {
-    router.push(ROUTES.COUPONS as Href);
+    router.push(ROUTES.COUPONS);
   }, [router]);
 
   const handleOpenEditProfile = useCallback(() => {
-    router.push(ROUTES.PROFILE_EDIT as Href);
+    router.push(ROUTES.PROFILE_EDIT);
   }, [router]);
 
   const handleOpenChangePassword = useCallback(() => {
-    router.push(ROUTES.PROFILE_CHANGE_PASSWORD as Href);
+    router.push(ROUTES.PROFILE_CHANGE_PASSWORD);
+  }, [router]);
+
+  const handleOpenBlogs = useCallback(() => {
+    router.push(ROUTES.BLOGS);
+  }, [router]);
+
+  const handleOpenAbout = useCallback(() => {
+    router.push(ROUTES.ABOUT);
+  }, [router]);
+
+  const handleOpenFaqs = useCallback(() => {
+    router.push(ROUTES.FAQS);
+  }, [router]);
+
+  const handleOpenContactSupport = useCallback(() => {
+    router.push(ROUTES.CONTACT_SUPPORT);
+  }, [router]);
+
+  const handleOpenPrivacyPolicy = useCallback(() => {
+    router.push(ROUTES.PRIVACY_POLICY);
+  }, [router]);
+
+  const handleOpenTermsConditions = useCallback(() => {
+    router.push(ROUTES.TERMS_CONDITIONS);
   }, [router]);
 
   const handleRetryProfile = useCallback(() => {
@@ -128,7 +152,7 @@ export function useProfileScreen() {
       await deactivateMutation.mutateAsync();
       setIsDeactivateDialogVisible(false);
       notify(t('profile.deactivatedSuccess'), { tone: 'success' });
-      router.replace(ROUTES.AUTH_LOGIN as Href);
+      router.replace(ROUTES.AUTH_LOGIN);
     } catch (error) {
       const mapped = mapProfileApiError(error, t, 'deactivateAccount');
       notify(mapped.message, { tone: 'error' });
@@ -158,6 +182,12 @@ export function useProfileScreen() {
       handleOpenCoupons,
       handleOpenEditProfile,
       handleOpenChangePassword,
+      handleOpenBlogs,
+      handleOpenAbout,
+      handleOpenFaqs,
+      handleOpenContactSupport,
+      handleOpenPrivacyPolicy,
+      handleOpenTermsConditions,
       handleRetryProfile,
       handleOpenSignOutDialog,
       handleCloseSignOutDialog,

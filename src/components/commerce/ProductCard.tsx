@@ -1,6 +1,7 @@
 import type { ImageSource } from 'expo-image';
 import { Eye, Heart, Trash2 } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import {
   type GestureResponderEvent,
   Pressable,
@@ -67,7 +68,7 @@ export function ProductCard({
   variant = 'grid',
   wishlisted = false,
   outOfStock = false,
-  outOfStockLabel = 'Out of stock',
+  outOfStockLabel,
   loading = false,
   addingToCart = false,
   removing = false,
@@ -76,23 +77,28 @@ export function ProductCard({
   onAddToCart,
   onRemove,
   onQuickView,
-  addToCartLabel = 'Add to cart',
+  addToCartLabel,
   wishlistLabel,
-  removeLabel = 'Remove item',
+  removeLabel,
   quickViewLabel,
   style,
 }: ProductCardProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
 
   if (loading) {
     return <ProductCardSkeleton style={style} />;
   }
 
   const hasDiscount = discountPercent !== undefined && discountPercent > 0;
+  const resolvedOutOfStockLabel = outOfStockLabel ?? t('components.outOfStock');
+  const resolvedAddToCartLabel = addToCartLabel ?? t('components.addToCart');
+  const resolvedRemoveLabel = removeLabel ?? t('components.removeItem');
   const resolvedWishlistLabel =
-    wishlistLabel ?? (wishlisted ? `Remove ${title} from wishlist` : `Add ${title} to wishlist`);
-  const resolvedQuickViewLabel = quickViewLabel ?? `Quick view ${title}`;
+    wishlistLabel ??
+    (wishlisted ? t('components.removeFromWishlist') : t('components.addToWishlist'));
+  const resolvedQuickViewLabel = quickViewLabel ?? t('quickView.triggerLabel', { title });
   const handleQuickView = onQuickView
     ? (event: GestureResponderEvent) => {
         event.stopPropagation();
@@ -135,7 +141,10 @@ export function ProductCard({
         >
           <AppImage source={imageSource} contentFit="cover" radius="sm" style={styles.fillImage} />
           {hasDiscount ? (
-            <View pointerEvents="none" style={styles.thumbBadge}>
+            <View
+              pointerEvents="none"
+              style={[styles.thumbBadge, { top: theme.spacing.xs, start: theme.spacing.xs }]}
+            >
               <DiscountBadge discountPercent={discountPercent} size="sm" />
             </View>
           ) : null}
@@ -145,10 +154,14 @@ export function ProductCard({
               style={[
                 StyleSheet.absoluteFill,
                 styles.scrim,
-                { backgroundColor: theme.colors.overlay, borderRadius: theme.radius.sm },
+                {
+                  backgroundColor: theme.colors.overlay,
+                  borderRadius: theme.radius.sm,
+                  padding: theme.spacing.sm,
+                },
               ]}
             >
-              <AppBadge label={outOfStockLabel} tone="danger" size="sm" />
+              <AppBadge label={resolvedOutOfStockLabel} tone="danger" size="sm" />
             </View>
           ) : null}
         </Pressable>
@@ -178,9 +191,12 @@ export function ProductCard({
                 loading={removing}
                 disabled={removing || addingToCart}
                 iconColor={theme.colors.textSecondary}
-                accessibilityLabel={removeLabel}
+                accessibilityLabel={resolvedRemoveLabel}
                 onPress={onRemove}
-                style={styles.inlineIconButton}
+                style={{
+                  marginTop: -(theme.spacing.xs + theme.spacing.xxs),
+                  marginEnd: -(theme.spacing.xs + theme.spacing.xxs),
+                }}
               />
             ) : null}
           </View>
@@ -215,7 +231,7 @@ export function ProductCard({
             >
               {onAddToCart ? (
                 <AppButton
-                  label={addToCartLabel}
+                  label={resolvedAddToCartLabel}
                   variant="secondary"
                   size="sm"
                   loading={addingToCart}
@@ -278,10 +294,10 @@ export function ProductCard({
               style={[
                 StyleSheet.absoluteFill,
                 styles.scrim,
-                { backgroundColor: theme.colors.overlay },
+                { backgroundColor: theme.colors.overlay, padding: theme.spacing.sm },
               ]}
             >
-              <AppBadge label={outOfStockLabel} tone="danger" size="sm" />
+              <AppBadge label={resolvedOutOfStockLabel} tone="danger" size="sm" />
             </View>
           ) : null}
         </View>
@@ -315,13 +331,16 @@ export function ProductCard({
             currency={currency}
             size="sm"
             compact
-            style={styles.gridPrice}
+            style={{ marginTop: theme.spacing.xxs }}
           />
         </View>
       </Pressable>
 
       {hasDiscount ? (
-        <View pointerEvents="none" style={styles.gridBadge}>
+        <View
+          pointerEvents="none"
+          style={[styles.gridBadge, { top: theme.spacing.sm, start: theme.spacing.sm }]}
+        >
           <DiscountBadge discountPercent={discountPercent} size="sm" />
         </View>
       ) : null}
@@ -376,7 +395,6 @@ const styles = StyleSheet.create({
   scrim: {
     alignItems: 'center',
     justifyContent: 'center',
-    padding: 8,
   },
   gridCard: {
     position: 'relative',
@@ -392,8 +410,6 @@ const styles = StyleSheet.create({
   },
   gridBadge: {
     position: 'absolute',
-    top: 8,
-    start: 8,
   },
   gridActions: {
     position: 'absolute',
@@ -401,9 +417,6 @@ const styles = StyleSheet.create({
   },
   gridBody: {
     flex: 1,
-  },
-  gridPrice: {
-    marginTop: 2,
   },
   horizontalCard: {
     width: '100%',
@@ -416,8 +429,6 @@ const styles = StyleSheet.create({
   },
   thumbBadge: {
     position: 'absolute',
-    top: 4,
-    start: 4,
   },
   horizontalBody: {
     flex: 1,
@@ -425,10 +436,6 @@ const styles = StyleSheet.create({
   horizontalHeader: {
     alignItems: 'flex-start',
     justifyContent: 'space-between',
-  },
-  inlineIconButton: {
-    marginTop: -6,
-    marginEnd: -6,
   },
   horizontalActions: {
     alignItems: 'center',

@@ -1,3 +1,5 @@
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+
 export const PRODUCTS_ENDPOINTS = {
   PRODUCTS: '/products',
   PRODUCT_BY_ID: (id: string) => `/products/${encodeURIComponent(id)}`,
@@ -5,12 +7,11 @@ export const PRODUCTS_ENDPOINTS = {
 } as const;
 
 export const PRODUCTS_DEFAULTS = {
-  PAGE_LIMIT: 12,
+  PAGE_LIMIT: DEFAULT_PAGE_LIMIT,
   RELATED_LIMIT: 6,
   REVIEWS_PREVIEW_LIMIT: 3,
   LOW_STOCK_THRESHOLD: 5,
   DESCRIPTION_COLLAPSE_LENGTH: 220,
-  FILTER_LOOKUP_LIMIT: 50,
   RELATED_CARD_WIDTH: 176,
   GALLERY_HEIGHT: 288,
   SEARCH_DEBOUNCE_MS: 300,

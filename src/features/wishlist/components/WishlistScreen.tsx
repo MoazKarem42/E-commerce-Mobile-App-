@@ -1,5 +1,5 @@
 import { Heart } from 'lucide-react-native';
-import React, { useCallback } from 'react';
+import React, { useCallback, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
@@ -87,31 +87,60 @@ export function WishlistScreen() {
     ],
   );
 
+  const keyExtractor = useCallback((item: WishlistProductDto) => item._id, []);
+
   const renderSeparator = useCallback(
     () => <View style={{ height: theme.spacing.listGap }} />,
     [theme.spacing.listGap],
   );
 
-  const listHeader = (
-    <View
-      style={[
-        styles.sectionHeader,
-        {
-          flexDirection: rowDirection,
-          marginBottom: theme.spacing.md,
-          gap: theme.spacing.sm,
-        },
-      ]}
-    >
-      <AppText variant="sectionTitle" color="textPrimary" style={styles.flexOne}>
-        {t('wishlist.title')}
-      </AppText>
-      {!isInitialLoading && !isError ? (
-        <AppText variant="bodySmall" color="textMuted" tabularNums>
-          {t('wishlist.savedCount', { count: savedCount })}
+  const listHeader = useMemo(
+    () => (
+      <View
+        style={[
+          styles.sectionHeader,
+          {
+            flexDirection: rowDirection,
+            marginBottom: theme.spacing.md,
+            gap: theme.spacing.sm,
+          },
+        ]}
+      >
+        <AppText variant="sectionTitle" color="textPrimary" style={styles.flexOne}>
+          {t('wishlist.title')}
         </AppText>
-      ) : null}
-    </View>
+        {!isInitialLoading && !isError ? (
+          <AppText variant="bodySmall" color="textMuted" tabularNums>
+            {t('wishlist.savedCount', { count: savedCount })}
+          </AppText>
+        ) : null}
+      </View>
+    ),
+    [isError, isInitialLoading, rowDirection, savedCount, t, theme.spacing.md, theme.spacing.sm],
+  );
+
+  const renderEmpty = useCallback(
+    () =>
+      isError ? (
+        <ErrorState
+          error={error}
+          title={t('wishlist.loadError')}
+          retryLabel={t('wishlist.retry')}
+          onRetry={handleRetry}
+        />
+      ) : (
+        <EmptyState
+          layout="open"
+          tone="brand"
+          actionVariant="primary"
+          icon={Heart}
+          title={t('wishlist.emptyTitle')}
+          description={t('wishlist.emptySubtitle')}
+          actionLabel={t('wishlist.browseProducts')}
+          onAction={handleBrowseProducts}
+        />
+      ),
+    [error, handleBrowseProducts, handleRetry, isError, t],
   );
 
   const isGuestView = !isAuthenticated && !isHydrating;
@@ -129,7 +158,6 @@ export function WishlistScreen() {
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={handleToggleLanguage}
         onNotificationPress={handleNotificationPress}
-        notificationBadge={t('home.notificationsSoon')}
       />
 
       {isGuestView ? (
@@ -180,31 +208,11 @@ export function WishlistScreen() {
       ) : (
         <FlatList
           data={isError ? [] : items}
-          keyExtractor={(item) => item._id}
+          keyExtractor={keyExtractor}
           renderItem={renderItem}
           ItemSeparatorComponent={renderSeparator}
           ListHeaderComponent={listHeader}
-          ListEmptyComponent={
-            isError ? (
-              <ErrorState
-                error={error}
-                title={t('wishlist.loadError')}
-                retryLabel={t('wishlist.retry')}
-                onRetry={handleRetry}
-              />
-            ) : (
-              <EmptyState
-                layout="open"
-                tone="brand"
-                actionVariant="primary"
-                icon={Heart}
-                title={t('wishlist.emptyTitle')}
-                description={t('wishlist.emptySubtitle')}
-                actionLabel={t('wishlist.browseProducts')}
-                onAction={handleBrowseProducts}
-              />
-            )
-          }
+          ListEmptyComponent={renderEmpty}
           showsVerticalScrollIndicator={false}
           contentContainerStyle={[
             styles.listContent,

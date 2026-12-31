@@ -25,6 +25,12 @@ export interface FilterBottomSheetProps {
   brands: readonly FilterLookupItem[];
   isCategoriesLoading?: boolean;
   isBrandsLoading?: boolean;
+  hasMoreCategories?: boolean;
+  isFetchingMoreCategories?: boolean;
+  onLoadMoreCategories?: () => void;
+  hasMoreBrands?: boolean;
+  isFetchingMoreBrands?: boolean;
+  onLoadMoreBrands?: () => void;
   onApply: (nextFilters: ProductFiltersState) => void;
   onReset: () => void;
 }
@@ -66,6 +72,12 @@ export function FilterBottomSheet({
   brands,
   isCategoriesLoading = false,
   isBrandsLoading = false,
+  hasMoreCategories = false,
+  isFetchingMoreCategories = false,
+  onLoadMoreCategories,
+  hasMoreBrands = false,
+  isFetchingMoreBrands = false,
+  onLoadMoreBrands,
   onApply,
   onReset,
 }: FilterBottomSheetProps) {
@@ -195,6 +207,16 @@ export function FilterBottomSheet({
                   }
                 />
               ))}
+              {hasMoreCategories && onLoadMoreCategories ? (
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  label={t('products.loadMoreFilters')}
+                  loading={isFetchingMoreCategories}
+                  disabled={isFetchingMoreCategories}
+                  onPress={onLoadMoreCategories}
+                />
+              ) : null}
             </View>
           )}
         </View>
@@ -230,6 +252,16 @@ export function FilterBottomSheet({
                   }
                 />
               ))}
+              {hasMoreBrands && onLoadMoreBrands ? (
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  label={t('products.loadMoreFilters')}
+                  loading={isFetchingMoreBrands}
+                  disabled={isFetchingMoreBrands}
+                  onPress={onLoadMoreBrands}
+                />
+              ) : null}
             </View>
           )}
         </View>

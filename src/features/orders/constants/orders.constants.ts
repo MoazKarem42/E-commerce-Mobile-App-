@@ -1,3 +1,5 @@
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+
 import type { OrderDto, OrderStatus } from '../types';
 
 export const ORDERS_ENDPOINTS = {
@@ -5,7 +7,7 @@ export const ORDERS_ENDPOINTS = {
   ORDER_BY_ID: (orderId: string) => `/orders/${encodeURIComponent(orderId)}`,
 } as const;
 
-export const DEFAULT_ORDERS_LIMIT = 10;
+export const DEFAULT_ORDERS_LIMIT = DEFAULT_PAGE_LIMIT;
 export const ORDERS_STALE_TIME_MS = 30_000;
 export const ORDER_DETAIL_STALE_TIME_MS = 15_000;
 

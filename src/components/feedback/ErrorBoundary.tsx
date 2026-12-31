@@ -67,7 +67,7 @@ function ErrorBoundaryFallback({
       </AppText>
 
       <AppText variant="bodySmall" color="textSecondary" align="center">
-        {errorMessage ?? t('errors.unexpectedMessage')}
+        {__DEV__ && errorMessage ? errorMessage : t('errors.unexpectedMessage')}
       </AppText>
 
       <View style={{ marginTop: theme.spacing.xs }}>

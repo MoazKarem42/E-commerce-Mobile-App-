@@ -60,7 +60,7 @@ export function AppRadio({
           borderRadius: theme.radius.card,
           borderWidth: theme.sizing.borderWidth,
           borderColor: selected ? theme.colors.borderSelected : theme.colors.border,
-          padding: 14,
+          padding: theme.spacing.md + theme.spacing.xxs,
         },
         style,
       ]}
@@ -89,7 +89,7 @@ export function AppRadio({
 
       {leadingIcon ? <View style={styles.iconSlot}>{leadingIcon}</View> : null}
 
-      <View style={styles.textBlock}>
+      <View style={[styles.textBlock, { gap: theme.spacing.xxs }]}>
         <View style={[styles.labelRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
           <AppText
             variant="title"
@@ -138,7 +138,6 @@ const styles = StyleSheet.create({
   },
   textBlock: {
     flex: 1,
-    gap: 2,
   },
   labelRow: {
     alignItems: 'center',

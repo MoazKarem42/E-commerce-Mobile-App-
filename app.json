@@ -1,8 +1,8 @@
 {
   "expo": {
-    "name": "Mobile Ecommerce",
-    "slug": "mobile-ecommerce",
-    "scheme": "mobileecommerce",
+    "name": "Z Line Store",
+    "slug": "z-line-store",
+    "scheme": "zlinestore",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -13,13 +13,13 @@
     },
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.mobileecommerce.app",
+      "bundleIdentifier": "com.zlinestore.app",
       "infoPlist": {
         "CFBundleAllowMixedLocalizations": true
       }
     },
     "android": {
-      "package": "com.mobileecommerce.app",
+      "package": "com.zlinestore.app",
       "adaptiveIcon": {
         "backgroundColor": "#0B0B0D",
         "foregroundImage": "./assets/android-icon-foreground.png",
@@ -39,8 +39,8 @@
         "expo-splash-screen",
         {
           "backgroundColor": "#0B0B0D",
-          "image": "./assets/icon.png",
-          "imageWidth": 160
+          "image": "./assets/splash-icon.png",
+          "imageWidth": 220
         }
       ],
       "expo-image",

@@ -1,10 +1,12 @@
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+
 export const REVIEWS_ENDPOINTS = {
   REVIEWS: '/reviews',
   REVIEW_BY_ID: (reviewId: string) => `/reviews/${encodeURIComponent(reviewId)}`,
 } as const;
 
 export const REVIEWS_LIMITS = {
-  PAGE_LIMIT: 10,
+  PAGE_LIMIT: DEFAULT_PAGE_LIMIT,
   RATING_MIN: 1,
   RATING_MAX: 5,
   COMMENT_MIN: 3,

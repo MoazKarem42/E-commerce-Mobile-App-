@@ -2,9 +2,11 @@ import { WifiOff } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 import { useNetworkStatus } from '@/hooks/useNetworkStatus';
 
 export interface OfflineBannerProps {
@@ -12,6 +14,7 @@ export interface OfflineBannerProps {
   message?: string;
   onRetry?: () => void;
   retryLabel?: string;
+  includeSafeAreaTop?: boolean;
   style?: StyleProp<ViewStyle>;
 }
 
@@ -20,16 +23,21 @@ export function OfflineBanner({
   message,
   onRetry,
   retryLabel,
+  includeSafeAreaTop = false,
   style,
 }: OfflineBannerProps) {
   const { theme } = useAppTheme();
-  const { isConnected } = useNetworkStatus();
+  const { direction, rowDirection } = useDirection();
+  const { isOnline } = useNetworkStatus();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
-  const shouldShow = visible ?? !isConnected;
+  const shouldShow = visible ?? !isOnline;
   if (!shouldShow) {
     return null;
   }
+
+  const topPadding = includeSafeAreaTop ? insets.top + theme.spacing.sm : theme.spacing.sm;
 
   return (
     <View
@@ -38,10 +46,14 @@ export function OfflineBanner({
       style={[
         styles.container,
         {
+          direction,
+          flexDirection: rowDirection,
           backgroundColor: theme.colors.warningSoft,
           borderBottomColor: theme.colors.warningBorder,
+          borderBottomWidth: theme.sizing.borderWidth,
           paddingHorizontal: theme.spacing.screenPadding,
-          paddingVertical: theme.spacing.sm,
+          paddingTop: topPadding,
+          paddingBottom: theme.spacing.sm,
           gap: theme.spacing.sm,
         },
         style,
@@ -57,7 +69,13 @@ export function OfflineBanner({
           accessibilityLabel={retryLabel ?? t('common.retry')}
           hitSlop={theme.sizing.hitSlop.md}
           onPress={onRetry}
-          style={({ pressed }) => [styles.retryButton, { opacity: pressed ? 0.7 : 1 }]}
+          style={({ pressed }) => [
+            styles.retryButton,
+            {
+              paddingHorizontal: theme.spacing.xs,
+              opacity: pressed ? 0.7 : 1,
+            },
+          ]}
         >
           <AppText variant="label" color="warningForeground">
             {retryLabel ?? t('common.retry')}
@@ -70,9 +88,7 @@ export function OfflineBanner({
 
 const styles = StyleSheet.create({
   container: {
-    flexDirection: 'row',
     alignItems: 'center',
-    borderBottomWidth: 1,
     minHeight: 40,
     width: '100%',
   },
@@ -83,6 +99,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 28,
-    paddingHorizontal: 4,
   },
 });

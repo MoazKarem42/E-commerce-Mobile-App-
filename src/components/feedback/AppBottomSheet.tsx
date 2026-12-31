@@ -56,13 +56,14 @@ function SheetHeader({
         styles.header,
         {
           borderBottomColor: theme.colors.border,
+          borderBottomWidth: theme.sizing.borderWidth,
           paddingHorizontal: theme.spacing.screenPadding,
           paddingBottom: theme.spacing.md,
           gap: theme.spacing.sm,
         },
       ]}
     >
-      <View style={styles.headerText}>
+      <View style={[styles.headerText, { gap: theme.spacing.xxs }]}>
         {title ? (
           <AppText variant="sectionTitle" color="textPrimary">
             {title}
@@ -148,8 +149,11 @@ function WebBottomSheet({
             {
               backgroundColor: theme.colors.surfaceCard,
               borderColor: theme.colors.border,
-              borderTopLeftRadius: theme.radius.sheet,
-              borderTopRightRadius: theme.radius.sheet,
+              borderTopWidth: theme.sizing.borderWidth,
+              borderStartWidth: theme.sizing.borderWidth,
+              borderEndWidth: theme.sizing.borderWidth,
+              borderTopStartRadius: theme.radius.sheet,
+              borderTopEndRadius: theme.radius.sheet,
             },
           ]}
         >
@@ -185,6 +189,7 @@ function WebBottomSheet({
                 styles.footer,
                 {
                   borderTopColor: theme.colors.border,
+                  borderTopWidth: theme.sizing.borderWidth,
                   paddingHorizontal: theme.spacing.screenPadding,
                   paddingTop: theme.spacing.md,
                   paddingBottom: Math.max(theme.spacing.md, insets.bottom),
@@ -302,8 +307,8 @@ function NativeBottomSheet({
       backdropComponent={renderBackdrop}
       backgroundStyle={{
         backgroundColor: theme.colors.surfaceCard,
-        borderTopLeftRadius: theme.radius.sheet,
-        borderTopRightRadius: theme.radius.sheet,
+        borderTopStartRadius: theme.radius.sheet,
+        borderTopEndRadius: theme.radius.sheet,
         borderTopWidth: theme.sizing.borderWidth,
         borderColor: theme.colors.border,
       }}
@@ -345,9 +350,6 @@ const styles = StyleSheet.create({
   webSheet: {
     width: '100%',
     maxHeight: '88%',
-    borderTopWidth: 1,
-    borderLeftWidth: 1,
-    borderRightWidth: 1,
     overflow: 'hidden',
   },
   webScroll: {
@@ -374,11 +376,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1,
   },
   headerText: {
     flex: 1,
-    gap: 2,
   },
   closeButton: {
     width: 36,
@@ -388,7 +388,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   footer: {
-    borderTopWidth: 1,
     flexShrink: 0,
   },
 });

@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -10,7 +11,8 @@ import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getProductReviewsRoute, ROUTES } from '@/navigation/routes';
 import { useAuthSession } from '@/navigation/useAuthSession';
-import { flattenPaginatedPages } from '@/services/query/pagination';
+import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
+import { queryKeys } from '@/services/query/query-keys';
 import type { AppLanguage } from '@/types/common';
 import { formatTimestamp } from '@/utils/format';
 
@@ -65,6 +67,7 @@ function formatReviewDate(isoDate: string | undefined, language: AppLanguage): s
 
 export function useProductReviewsScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { language } = useDirection();
   const { notify } = useToast();
@@ -96,7 +99,7 @@ export function useProductReviewsScreen() {
   });
 
   const reviews = useMemo(
-    () => flattenPaginatedPages(reviewsQuery.data?.pages),
+    () => flattenPaginatedPages(reviewsQuery.data?.pages, (review) => review._id),
     [reviewsQuery.data?.pages],
   );
 
@@ -153,11 +156,20 @@ export function useProductReviewsScreen() {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await Promise.allSettled([productQuery.refetch(), reviewsQuery.refetch()]);
+      const trimmedId = productId?.trim() ?? '';
+      await Promise.allSettled([
+        productQuery.refetch(),
+        trimmedId.length > 0
+          ? resetInfiniteQueryToFirstPage(
+              queryClient,
+              queryKeys.reviews.infiniteByProduct(trimmedId, REVIEWS_LIMITS.PAGE_LIMIT),
+            )
+          : reviewsQuery.refetch(),
+      ]);
     } finally {
       setIsRefreshing(false);
     }
-  }, [productQuery, reviewsQuery]);
+  }, [productId, productQuery, queryClient, reviewsQuery]);
 
   const handleRetry = useCallback(() => {
     void handleRefresh();

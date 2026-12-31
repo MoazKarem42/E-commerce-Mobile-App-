@@ -1,33 +1,8 @@
 import { axiosInstance } from '@/api';
-import { toPaginatedResponse } from '@/services/query/pagination';
-import type { ApiPaginatedResponse, ApiSuccessResponse } from '@/types/api';
-import type { PaginatedResponse } from '@/types/common';
+import type { ApiSuccessResponse } from '@/types/api';
 
 import { HOME_ENDPOINTS } from '../constants';
-import type { BlogDto, BlogsListParams, CouponDto, CouponsListParams } from '../types';
-
-function cleanBlogParams(params?: BlogsListParams): BlogsListParams | undefined {
-  if (!params) {
-    return undefined;
-  }
-
-  const cleaned: BlogsListParams = {};
-  if (params.page !== undefined) {
-    cleaned.page = params.page;
-  }
-  if (params.limit !== undefined) {
-    cleaned.limit = params.limit;
-  }
-  const trimmedSearch = params.search?.trim();
-  if (trimmedSearch) {
-    cleaned.search = trimmedSearch;
-  }
-  const trimmedCategory = params.category?.trim();
-  if (trimmedCategory) {
-    cleaned.category = trimmedCategory;
-  }
-  return cleaned;
-}
+import type { CouponDto, CouponsListParams } from '../types';
 
 export const homeService = {
   // Backend GET /coupons returns ApiSuccessResponse<CouponDto[]> without pagination or expiry filter.
@@ -47,12 +22,5 @@ export const homeService = {
       return active.slice(0, params.limit);
     }
     return active;
-  },
-
-  async getBlogs(params?: BlogsListParams): Promise<PaginatedResponse<BlogDto>> {
-    const response = await axiosInstance.get<ApiPaginatedResponse<BlogDto>>(HOME_ENDPOINTS.BLOGS, {
-      params: cleanBlogParams(params),
-    });
-    return toPaginatedResponse(response.data);
   },
 };

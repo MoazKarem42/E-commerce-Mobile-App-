@@ -9,6 +9,7 @@ import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { SectionHeader } from '@/components/layout/SectionHeader';
+import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { BrandsSkeleton } from '@/features/brands';
@@ -29,6 +30,8 @@ export function CategoriesHubScreen() {
     greeting,
     categories,
     subCategories,
+    hasMoreSubCategories,
+    isFetchingMoreSubCategories,
     brands,
     isRefreshing,
     isCategoriesLoading,
@@ -55,7 +58,6 @@ export function CategoriesHubScreen() {
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={handlers.handleToggleLanguage}
         onNotificationPress={handlers.handleNotificationPress}
-        notificationBadge={t('home.notificationsSoon')}
       />
 
       <ScrollView
@@ -87,7 +89,13 @@ export function CategoriesHubScreen() {
           </AppText>
         </View>
 
-        <View>
+        <View style={{ gap: theme.spacing.md }}>
+          <SectionHeader
+            size="lg"
+            title={t('categories.allTitle')}
+            actionLabel={t('categories.seeAll')}
+            onActionPress={handlers.handleBrowseAllCategories}
+          />
           {isCategoriesLoading ? (
             <CategoriesSkeleton count={6} />
           ) : isCategoriesError ? (
@@ -147,6 +155,16 @@ export function CategoriesHubScreen() {
                   onPress={() => handlers.handleSubCategoryPress(subCategory)}
                 />
               ))}
+              {hasMoreSubCategories ? (
+                <AppButton
+                  variant="secondary"
+                  size="sm"
+                  label={t('categories.loadMoreSubCategories')}
+                  loading={isFetchingMoreSubCategories}
+                  disabled={isFetchingMoreSubCategories}
+                  onPress={handlers.handleLoadMoreSubCategories}
+                />
+              ) : null}
             </View>
           </View>
         ) : null}

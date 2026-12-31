@@ -38,6 +38,17 @@ export function AddressesScreen() {
     handlers,
   } = useAddressesScreen();
 
+  const keyExtractor = useCallback((item: AddressCardViewModel) => item.id, []);
+
+  const renderListHeader = useCallback(
+    () => (
+      <AppText variant="bodySmall" color="textSecondary" style={{ marginBottom: theme.spacing.xs }}>
+        {t('addresses.subtitle')}
+      </AppText>
+    ),
+    [t, theme.spacing.xs],
+  );
+
   const renderItem = useCallback<ListRenderItem<AddressCardViewModel>>(
     ({ item }) => (
       <AddressCard
@@ -136,17 +147,9 @@ export function AddressesScreen() {
       ) : (
         <FlatList
           data={addressCards}
-          keyExtractor={(item) => item.id}
+          keyExtractor={keyExtractor}
           renderItem={renderItem}
-          ListHeaderComponent={
-            <AppText
-              variant="bodySmall"
-              color="textSecondary"
-              style={{ marginBottom: theme.spacing.xs }}
-            >
-              {t('addresses.subtitle')}
-            </AppText>
-          }
+          ListHeaderComponent={renderListHeader}
           contentContainerStyle={[
             styles.listContent,
             {

@@ -1,5 +1,6 @@
 import { Check, Copy } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppBadge } from '@/components/ui/AppBadge';
@@ -36,27 +37,34 @@ export function CouponCard({
   description,
   discountLabel,
   expiresSoon = false,
-  expiresSoonLabel = 'Expires soon',
+  expiresSoonLabel,
   variant = 'compact',
   state = 'default',
   onCopy,
   onApply,
   applying = false,
   copyLabel,
-  copiedLabel = 'Copied',
-  applyLabel = 'Apply to cart',
-  appliedLabel = 'Applied',
+  copiedLabel,
+  applyLabel,
+  appliedLabel,
   style,
 }: CouponCardProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
 
   const isFull = variant === 'full';
   const isCopied = state === 'copied';
   const isApplied = state === 'applied';
   const isExpired = state === 'expired';
-  const resolvedCopyLabel = isCopied ? copiedLabel : (copyLabel ?? (isFull ? 'Copy code' : 'Copy'));
-  const resolvedApplyLabel = isApplied ? appliedLabel : applyLabel;
+  const resolvedExpiresSoonLabel = expiresSoonLabel ?? t('components.expiresSoon');
+  const resolvedCopiedLabel = copiedLabel ?? t('components.copied');
+  const resolvedCopyLabel = isCopied
+    ? resolvedCopiedLabel
+    : (copyLabel ?? (isFull ? t('coupons.copyCode') : t('common.copy')));
+  const resolvedApplyLabel = isApplied
+    ? (appliedLabel ?? t('components.applied'))
+    : (applyLabel ?? t('components.applyToCart'));
   const copyIconColor = isCopied ? theme.colors.success : theme.colors.textPrimary;
 
   return (
@@ -78,7 +86,7 @@ export function CouponCard({
               {code}
             </AppText>
             {expiresSoon && !isExpired ? (
-              <AppBadge label={expiresSoonLabel} tone="warning" size="sm" shape="pill" />
+              <AppBadge label={resolvedExpiresSoonLabel} tone="warning" size="sm" shape="pill" />
             ) : null}
           </View>
           {isFull && discountLabel ? (

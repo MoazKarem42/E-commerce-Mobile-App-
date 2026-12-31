@@ -1,10 +1,16 @@
 import {
+  BookOpen,
   ChevronRight,
+  FileText,
   Globe,
   Heart,
+  HelpCircle,
+  Info,
   KeyRound,
   MapPin,
+  MessageSquare,
   Package,
+  ShieldCheck,
   TicketPercent,
   User,
   UserCog,
@@ -35,6 +41,41 @@ export function ProfileScreen() {
   const { rowDirection, iconMirrorStyle } = useDirection();
   const { t } = useTranslation();
   const profile = useProfileScreen();
+
+  const storeSupportGroup = (
+    <ListGroup title={t('profile.storeSupportSection')}>
+      <ListRow
+        leadingIcon={BookOpen}
+        title={t('profile.techJournal')}
+        onPress={profile.handlers.handleOpenBlogs}
+      />
+      <ListRow
+        leadingIcon={Info}
+        title={t('profile.aboutStore')}
+        onPress={profile.handlers.handleOpenAbout}
+      />
+      <ListRow
+        leadingIcon={HelpCircle}
+        title={t('profile.faqs')}
+        onPress={profile.handlers.handleOpenFaqs}
+      />
+      <ListRow
+        leadingIcon={MessageSquare}
+        title={t('profile.contactSupport')}
+        onPress={profile.handlers.handleOpenContactSupport}
+      />
+      <ListRow
+        leadingIcon={ShieldCheck}
+        title={t('profile.privacyPolicy')}
+        onPress={profile.handlers.handleOpenPrivacyPolicy}
+      />
+      <ListRow
+        leadingIcon={FileText}
+        title={t('profile.termsConditions')}
+        onPress={profile.handlers.handleOpenTermsConditions}
+      />
+    </ListGroup>
+  );
 
   if (!profile.isHydrating && !profile.isAuthenticated) {
     return (
@@ -76,6 +117,8 @@ export function ProfileScreen() {
               onPress={profile.handlers.handleToggleLanguage}
             />
           </ListGroup>
+
+          {storeSupportGroup}
         </ScrollView>
       </ScreenContainer>
     );
@@ -199,6 +242,8 @@ export function ProfileScreen() {
             onPress={profile.handlers.handleToggleLanguage}
           />
         </ListGroup>
+
+        {storeSupportGroup}
 
         <View style={[styles.actionsBlock, { gap: theme.spacing.md }]}>
           <AppButton

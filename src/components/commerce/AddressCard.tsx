@@ -1,4 +1,5 @@
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppBadge } from '@/components/ui/AppBadge';
@@ -36,20 +37,25 @@ export function AddressCard({
   addressLine,
   eyebrow,
   isDefault = false,
-  defaultLabel = 'Default',
+  defaultLabel,
   mode = 'manage',
   selected = false,
   disabled = false,
   onSelect,
   onEdit,
   onDelete,
-  editLabel = 'Edit',
-  deleteLabel = 'Delete',
+  editLabel,
+  deleteLabel,
   warningMessage,
   style,
 }: AddressCardProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
+
+  const resolvedDefaultLabel = defaultLabel ?? t('components.default');
+  const resolvedEditLabel = editLabel ?? t('components.edit');
+  const resolvedDeleteLabel = deleteLabel ?? t('components.delete');
 
   const isSelectable = mode === 'selectable';
   const isManage = mode === 'manage';
@@ -57,7 +63,7 @@ export function AddressCard({
   const details = (
     <View style={[styles.details, { gap: theme.spacing.xxs }]}>
       {mode === 'snapshot' && eyebrow ? (
-        <AppText variant="overline" color="textMuted" style={styles.eyebrow}>
+        <AppText variant="overline" color="textMuted" style={{ marginBottom: theme.spacing.xxs }}>
           {eyebrow}
         </AppText>
       ) : null}
@@ -70,7 +76,9 @@ export function AddressCard({
         >
           {label}
         </AppText>
-        {isDefault ? <AppBadge label={defaultLabel} tone="success" size="sm" shape="pill" /> : null}
+        {isDefault ? (
+          <AppBadge label={resolvedDefaultLabel} tone="success" size="sm" shape="pill" />
+        ) : null}
       </View>
 
       {phone ? (
@@ -90,7 +98,7 @@ export function AddressCard({
       </AppText>
 
       {warningMessage ? (
-        <AppText variant="caption" color="warning" style={styles.warningText}>
+        <AppText variant="caption" color="warning" style={{ marginTop: theme.spacing.xxs }}>
           {warningMessage}
         </AppText>
       ) : null}
@@ -121,6 +129,7 @@ export function AddressCard({
             {
               borderRadius: theme.radius.full,
               borderColor: selected ? theme.colors.accentBrand : theme.colors.borderStrong,
+              marginTop: theme.spacing.xxs,
             },
           ]}
         >
@@ -156,7 +165,7 @@ export function AddressCard({
           <View style={[styles.actions, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
             {onEdit ? (
               <AppButton
-                label={editLabel}
+                label={resolvedEditLabel}
                 variant="secondary"
                 size="sm"
                 fullWidth
@@ -167,7 +176,7 @@ export function AddressCard({
             ) : null}
             {onDelete ? (
               <AppButton
-                label={deleteLabel}
+                label={resolvedDeleteLabel}
                 variant="destructive"
                 size="sm"
                 fullWidth
@@ -196,7 +205,6 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderWidth: 1.5,
-    marginTop: 2,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,
@@ -207,9 +215,6 @@ const styles = StyleSheet.create({
   },
   details: {
     flex: 1,
-  },
-  eyebrow: {
-    marginBottom: 2,
   },
   titleRow: {
     alignItems: 'center',
@@ -223,8 +228,5 @@ const styles = StyleSheet.create({
   },
   ltrText: {
     writingDirection: 'ltr',
-  },
-  warningText: {
-    marginTop: 2,
   },
 });

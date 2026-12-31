@@ -25,7 +25,10 @@ function readSingleParam(value: string | string[] | undefined): string | undefin
   return trimmed ? trimmed : undefined;
 }
 
-function formatReviewDate(value: string, language: 'en' | 'ar'): string {
+function formatReviewDate(value: string | undefined, language: 'en' | 'ar'): string {
+  if (!value) {
+    return '—';
+  }
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) {
     return '—';

@@ -1,40 +1,50 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
 import { useCurrentUserQuery } from '@/features/auth';
 import { type BrandDto, useBrandsQuery } from '@/features/brands';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { ROUTES } from '@/navigation/routes';
+import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
 
 import { CATEGORIES_PAGINATION } from '../constants';
 import type { CategoryDto, SubCategoryDto } from '../types';
 import { useCategoriesQuery } from './useCategoriesQuery';
-import { useSubCategoriesQuery } from './useSubCategoriesQuery';
+import {
+  getInfiniteSubCategoriesQueryKey,
+  useInfiniteSubCategoriesQuery,
+} from './useInfiniteSubCategoriesQuery';
 
 export function useCategoriesHubScreen() {
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { language, changeLanguage } = useDirection();
   const { notify } = useToast();
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const subCategoriesParams = useMemo(() => ({ limit: DEFAULT_PAGE_LIMIT }), []);
+
   const currentUserQuery = useCurrentUserQuery();
   const categoriesQuery = useCategoriesQuery({
     page: 1,
-    limit: CATEGORIES_PAGINATION.HUB_CATEGORIES_LIMIT,
+    limit: DEFAULT_PAGE_LIMIT,
   });
-  const subCategoriesQuery = useSubCategoriesQuery({
-    page: 1,
-    limit: CATEGORIES_PAGINATION.HUB_SUBCATEGORIES_LIMIT,
-  });
+  const subCategoriesQuery = useInfiniteSubCategoriesQuery(subCategoriesParams);
   const brandsQuery = useBrandsQuery({
     page: 1,
     limit: CATEGORIES_PAGINATION.HUB_BRANDS_LIMIT,
   });
 
   const { refetch: refetchCategories } = categoriesQuery;
-  const { refetch: refetchSubCategories } = subCategoriesQuery;
+  const {
+    hasNextPage: hasMoreSubCategories,
+    isFetchingNextPage: isFetchingMoreSubCategories,
+    fetchNextPage: fetchMoreSubCategories,
+  } = subCategoriesQuery;
   const { refetch: refetchBrands } = brandsQuery;
 
   const categories = useMemo(
@@ -42,8 +52,8 @@ export function useCategoriesHubScreen() {
     [categoriesQuery.data?.items],
   );
   const subCategories = useMemo(
-    () => subCategoriesQuery.data?.items ?? [],
-    [subCategoriesQuery.data?.items],
+    () => flattenPaginatedPages(subCategoriesQuery.data?.pages, (subCategory) => subCategory._id),
+    [subCategoriesQuery.data?.pages],
   );
   const brands = useMemo(() => brandsQuery.data?.items ?? [], [brandsQuery.data?.items]);
 
@@ -74,11 +84,28 @@ export function useCategoriesHubScreen() {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await Promise.allSettled([refetchCategories(), refetchSubCategories(), refetchBrands()]);
+      await Promise.allSettled([
+        refetchCategories(),
+        resetInfiniteQueryToFirstPage(
+          queryClient,
+          getInfiniteSubCategoriesQueryKey(subCategoriesParams),
+        ),
+        refetchBrands(),
+      ]);
     } finally {
       setIsRefreshing(false);
     }
-  }, [refetchBrands, refetchCategories, refetchSubCategories]);
+  }, [queryClient, refetchBrands, refetchCategories, subCategoriesParams]);
+
+  const handleLoadMoreSubCategories = useCallback(() => {
+    if (hasMoreSubCategories && !isFetchingMoreSubCategories) {
+      void fetchMoreSubCategories();
+    }
+  }, [fetchMoreSubCategories, hasMoreSubCategories, isFetchingMoreSubCategories]);
+
+  const handleBrowseAllCategories = useCallback(() => {
+    router.push(ROUTES.CATEGORIES);
+  }, []);
 
   const handleRetryCategories = useCallback(() => {
     void refetchCategories();
@@ -129,6 +156,8 @@ export function useCategoriesHubScreen() {
     greeting,
     categories,
     subCategories,
+    hasMoreSubCategories: Boolean(hasMoreSubCategories),
+    isFetchingMoreSubCategories,
     brands,
     isRefreshing,
     isCategoriesLoading,
@@ -145,6 +174,8 @@ export function useCategoriesHubScreen() {
       handleRetryBrands,
       handleCategoryPress,
       handleSubCategoryPress,
+      handleLoadMoreSubCategories,
+      handleBrowseAllCategories,
       handleBrandPress,
       handleBrowseAllBrands,
     },

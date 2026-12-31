@@ -34,7 +34,7 @@ export function AppField({
   const hasLabelRow = Boolean(label || labelAction);
 
   return (
-    <View style={[styles.container, style]}>
+    <View style={[styles.container, { gap: theme.spacing.xs + theme.spacing.xxs }, style]}>
       {hasLabelRow ? (
         <View style={[styles.labelRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
           {label ? (
@@ -69,7 +69,6 @@ export function AppField({
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    gap: 6,
   },
   labelRow: {
     alignItems: 'center',

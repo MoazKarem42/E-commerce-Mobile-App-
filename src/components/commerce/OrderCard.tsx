@@ -1,5 +1,6 @@
 import type { ImageSource } from 'expo-image';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppImage } from '@/components/common/AppImage';
@@ -50,19 +51,22 @@ export function OrderCard({
   extraItemsLabel,
   total,
   currency = 'EGP',
-  totalLabel = 'Total',
+  totalLabel,
   canCancel = false,
-  cancelLabel = 'Cancel order',
+  cancelLabel,
   onPress,
   onCancel,
   style,
 }: OrderCardProps) {
   const { theme } = useAppTheme();
   const { language, rowDirection } = useDirection();
+  const { t } = useTranslation();
 
   const metaLine = paymentLabel ? `${date} · ${paymentLabel}` : date;
+  const resolvedTotalLabel = totalLabel ?? t('components.total');
+  const resolvedCancelLabel = cancelLabel ?? t('components.cancelOrder');
   const resolvedExtraLabel =
-    extraItemsLabel ?? `+${extraItemsCount} more item${extraItemsCount === 1 ? '' : 's'}`;
+    extraItemsLabel ?? t('components.moreItems', { count: extraItemsCount });
 
   const body = (
     <View style={[styles.content, { gap: theme.spacing.md }]}>
@@ -120,7 +124,7 @@ export function OrderCard({
 
       <View style={[styles.totalRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
         <AppText variant="body" color="textSecondary">
-          {totalLabel}
+          {resolvedTotalLabel}
         </AppText>
         <AppText variant="subheading" color="textPrimary" tabularNums>
           {formatCurrency(total, currency, language)}
@@ -151,7 +155,7 @@ export function OrderCard({
 
       {canCancel && onCancel ? (
         <AppButton
-          label={cancelLabel}
+          label={resolvedCancelLabel}
           variant="destructive"
           size="sm"
           fullWidth

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCurrentUserQuery } from '@/features/auth';
+import { type BlogDto, useBlogsQuery } from '@/features/blogs';
 import { type BrandDto, useBrandsQuery } from '@/features/brands';
 import { type CategoryDto, useCategoriesQuery } from '@/features/categories';
 import {
@@ -14,14 +15,13 @@ import {
 import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
-import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
+import { getBlogDetailRoute, getProductDetailRoute, ROUTES } from '@/navigation/routes';
 import { useAuthSession } from '@/navigation/useAuthSession';
 import type { AppLanguage } from '@/types/common';
 import { formatTimestamp } from '@/utils/format';
 
 import { HOME_LIMITS } from '../constants';
 import type { CouponDto } from '../types';
-import { useBlogsQuery } from './useBlogsQuery';
 import { useCouponsQuery } from './useCouponsQuery';
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -293,9 +293,13 @@ export function useHomeScreen() {
     [notify, t],
   );
 
-  const handleJournalPress = useCallback(() => {
-    notify(t('home.journalComingSoon'));
-  }, [notify, t]);
+  const handleSeeAllBlogs = useCallback(() => {
+    router.push(ROUTES.BLOGS as Href);
+  }, []);
+
+  const handleBlogPress = useCallback((blog: BlogDto) => {
+    router.push(getBlogDetailRoute(blog.slug || blog._id) as Href);
+  }, []);
 
   const formatDate = useCallback(
     (isoDate: string) => formatLocalizedDate(isoDate, language),
@@ -352,6 +356,7 @@ export function useHomeScreen() {
     handleBrandPress,
     handleSeeAllCoupons,
     handleCopyCoupon,
-    handleJournalPress,
+    handleSeeAllBlogs,
+    handleBlogPress,
   };
 }

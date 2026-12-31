@@ -78,7 +78,7 @@ export function CategoryCard({
         )}
       </View>
 
-      <View style={isRow ? styles.rowText : styles.tileText}>
+      <View style={[isRow ? styles.rowText : styles.tileText, { gap: theme.spacing.xxs }]}>
         <AppText
           variant={isRow ? 'title' : 'caption'}
           color="textPrimary"
@@ -127,10 +127,8 @@ const styles = StyleSheet.create({
   },
   tileText: {
     alignItems: 'center',
-    gap: 2,
   },
   rowText: {
     flex: 1,
-    gap: 2,
   },
 });

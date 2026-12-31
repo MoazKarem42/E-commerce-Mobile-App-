@@ -1,8 +1,9 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { type Href, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { BackHandler } from 'react-native';
 
 import type { OrderSummaryRow } from '@/components/commerce/OrderSummaryCard';
 import type { AddressDto } from '@/features/addresses';
@@ -53,6 +54,14 @@ export function useCheckoutScreen() {
   // Synchronous submission lock and order id ref prevent duplicate POST /orders calls.
   const isSubmittingRef = useRef(false);
   const pendingOrderIdRef = useRef<string | null>(null);
+
+  useEffect(() => {
+    const subscription = BackHandler.addEventListener(
+      'hardwareBackPress',
+      () => isSubmittingRef.current,
+    );
+    return () => subscription.remove();
+  }, []);
 
   const cart = cartQuery.data ?? EMPTY_CART;
   const addresses = useMemo(() => addressesQuery.data ?? [], [addressesQuery.data]);
@@ -229,7 +238,7 @@ export function useCheckoutScreen() {
         const order = await createOrderMutation.mutateAsync({
           address_id: parsed.data.addressId,
         });
-        router.replace(checkoutConfirmationRoute(order._id) as unknown as Href);
+        router.replace(checkoutConfirmationRoute(order._id));
         return;
       }
 
@@ -250,7 +259,7 @@ export function useCheckoutScreen() {
         notify(mapped.message, { tone: 'error' });
       }
 
-      router.replace(checkoutPaymentReturnRoute(orderId) as unknown as Href);
+      router.replace(checkoutPaymentReturnRoute(orderId));
     } catch (error) {
       const mapped = mapCheckoutError(error, t);
       setSubmitError(mapped.message);

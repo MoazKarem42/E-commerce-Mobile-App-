@@ -107,6 +107,7 @@ export function ToastHost() {
           {
             backgroundColor: theme.colors.surfaceCard,
             borderColor: palette.border,
+            borderWidth: theme.sizing.borderWidth,
             borderRadius: theme.radius.card,
             padding: theme.spacing.md,
             gap: theme.spacing.sm,
@@ -125,7 +126,7 @@ export function ToastHost() {
           <Icon size={theme.sizing.iconSize.sm} color={palette.iconColor} />
         </View>
 
-        <View style={styles.textContainer}>
+        <View style={[styles.textContainer, { gap: theme.spacing.xxs }]}>
           {toast.title ? (
             <AppText variant="label" color="textPrimary">
               {toast.title}
@@ -142,7 +143,10 @@ export function ToastHost() {
             accessibilityLabel={toast.actionLabel}
             hitSlop={theme.sizing.hitSlop.md}
             onPress={handleAction}
-            style={({ pressed }) => [styles.actionButton, { opacity: pressed ? 0.7 : 1 }]}
+            style={({ pressed }) => [
+              styles.actionButton,
+              { paddingHorizontal: theme.spacing.sm, opacity: pressed ? 0.7 : 1 },
+            ]}
           >
             <AppText variant="label" color="accentText">
               {toast.actionLabel}
@@ -174,7 +178,6 @@ const styles = StyleSheet.create({
   toast: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderWidth: 1,
     minHeight: 52,
   },
   iconBadge: {
@@ -185,13 +188,11 @@ const styles = StyleSheet.create({
   },
   textContainer: {
     flex: 1,
-    gap: 2,
   },
   actionButton: {
     alignItems: 'center',
     justifyContent: 'center',
     minHeight: 32,
-    paddingHorizontal: 8,
   },
   dismissButton: {
     alignItems: 'center',

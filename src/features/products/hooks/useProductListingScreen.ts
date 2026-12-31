@@ -1,22 +1,24 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { useBrandsQuery } from '@/features/brands';
-import { useCategoriesQuery } from '@/features/categories';
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+import { useInfiniteBrandsQuery } from '@/features/brands';
+import { useInfiniteCategoriesQuery } from '@/features/categories';
 import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getProductDetailRoute, ROUTES } from '@/navigation/routes';
 import { useAuthSession } from '@/navigation/useAuthSession';
-import { flattenPaginatedPages } from '@/services/query/pagination';
+import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
 import { formatCurrency } from '@/utils/format';
 
 import { PRODUCTS_DEFAULTS } from '../constants';
 import type { ProductFiltersState, ProductListItemDto } from '../types';
 import { mapProductsApiError } from './products-error-mapper';
-import { useInfiniteProductsQuery } from './useInfiniteProductsQuery';
+import { getInfiniteProductsQueryKey, useInfiniteProductsQuery } from './useInfiniteProductsQuery';
 import { useProductQuickView } from './useProductQuickView';
 
 export interface ActiveFilterChipItem {
@@ -63,6 +65,7 @@ function buildProductsReturnTo(search: string, filters: ProductFiltersState): st
 
 export function useProductListingScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { language } = useDirection();
   const { notify } = useToast();
@@ -156,30 +159,38 @@ export function useProductListingScreen() {
 
   const debouncedSearch = useDebounce(searchInput, PRODUCTS_DEFAULTS.SEARCH_DEBOUNCE_MS);
 
-  const productsQuery = useInfiniteProductsQuery({
-    limit: PRODUCTS_DEFAULTS.PAGE_LIMIT,
-    search: debouncedSearch,
-    category: filters.category,
-    brand: filters.brand,
-    minPrice: filters.minPrice,
-    maxPrice: filters.maxPrice,
-  });
+  const productsParams = useMemo(
+    () => ({
+      limit: PRODUCTS_DEFAULTS.PAGE_LIMIT,
+      search: debouncedSearch,
+      category: filters.category,
+      brand: filters.brand,
+      minPrice: filters.minPrice,
+      maxPrice: filters.maxPrice,
+    }),
+    [debouncedSearch, filters.brand, filters.category, filters.maxPrice, filters.minPrice],
+  );
 
-  const categoriesQuery = useCategoriesQuery({ limit: PRODUCTS_DEFAULTS.FILTER_LOOKUP_LIMIT });
-  const brandsQuery = useBrandsQuery({ limit: PRODUCTS_DEFAULTS.FILTER_LOOKUP_LIMIT });
+  const productsQuery = useInfiniteProductsQuery(productsParams);
+
+  const categoriesQuery = useInfiniteCategoriesQuery({ limit: DEFAULT_PAGE_LIMIT });
+  const brandsQuery = useInfiniteBrandsQuery({ limit: DEFAULT_PAGE_LIMIT });
 
   const items = useMemo<ProductListItemDto[]>(
-    () => flattenPaginatedPages(productsQuery.data?.pages),
+    () => flattenPaginatedPages(productsQuery.data?.pages, (item) => item._id),
     [productsQuery.data?.pages],
   );
 
   const totalCount = productsQuery.data?.pages[0]?.meta.totalItems ?? items.length;
 
   const categories = useMemo(
-    () => categoriesQuery.data?.items ?? [],
-    [categoriesQuery.data?.items],
+    () => flattenPaginatedPages(categoriesQuery.data?.pages, (category) => category._id),
+    [categoriesQuery.data?.pages],
   );
-  const brands = useMemo(() => brandsQuery.data?.items ?? [], [brandsQuery.data?.items]);
+  const brands = useMemo(
+    () => flattenPaginatedPages(brandsQuery.data?.pages, (brand) => brand._id),
+    [brandsQuery.data?.pages],
+  );
 
   const removeCategoryFilter = useCallback(() => {
     updateLocalFilters((prev) => ({ ...prev, category: undefined }));
@@ -341,11 +352,23 @@ export function useProductListingScreen() {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await productsQuery.refetch();
+      await resetInfiniteQueryToFirstPage(queryClient, getInfiniteProductsQueryKey(productsParams));
     } finally {
       setIsRefreshing(false);
     }
-  }, [productsQuery]);
+  }, [productsParams, queryClient]);
+
+  const handleLoadMoreCategories = useCallback(() => {
+    if (categoriesQuery.hasNextPage && !categoriesQuery.isFetchingNextPage) {
+      void categoriesQuery.fetchNextPage();
+    }
+  }, [categoriesQuery]);
+
+  const handleLoadMoreBrands = useCallback(() => {
+    if (brandsQuery.hasNextPage && !brandsQuery.isFetchingNextPage) {
+      void brandsQuery.fetchNextPage();
+    }
+  }, [brandsQuery]);
 
   const handleLoadMore = useCallback(() => {
     if (productsQuery.hasNextPage && !productsQuery.isFetchingNextPage) {
@@ -432,8 +455,14 @@ export function useProductListingScreen() {
     totalCount,
     categories,
     brands,
-    isCategoriesLoading: categoriesQuery.isPending,
-    isBrandsLoading: brandsQuery.isPending,
+    isCategoriesLoading: categoriesQuery.isPending && categories.length === 0,
+    isBrandsLoading: brandsQuery.isPending && brands.length === 0,
+    hasMoreCategories: Boolean(categoriesQuery.hasNextPage),
+    isFetchingMoreCategories: categoriesQuery.isFetchingNextPage,
+    onLoadMoreCategories: handleLoadMoreCategories,
+    hasMoreBrands: Boolean(brandsQuery.hasNextPage),
+    isFetchingMoreBrands: brandsQuery.isFetchingNextPage,
+    onLoadMoreBrands: handleLoadMoreBrands,
     activeFilters,
     activeFilterCount,
     hasSearchOrFilters,

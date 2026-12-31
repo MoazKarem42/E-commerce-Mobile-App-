@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { ErrorState } from '@/components/feedback/ErrorState';
@@ -162,9 +162,17 @@ export function PaymentReturnScreen() {
           ) : null}
         </View>
 
-        <AppText variant="caption" color="textMuted" align="center">
-          {t('checkout.contactSupportHint')}
-        </AppText>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel={t('checkout.contactSupportHint')}
+          hitSlop={theme.sizing.hitSlop.md}
+          onPress={handlers.handleContactSupport}
+          style={({ pressed }) => [styles.supportLink, { opacity: pressed ? 0.7 : 1 }]}
+        >
+          <AppText variant="caption" color="accentText" align="center">
+            {t('checkout.contactSupportHint')}
+          </AppText>
+        </Pressable>
       </ScrollView>
 
       <ConfirmationDialog
@@ -194,5 +202,10 @@ const styles = StyleSheet.create({
   },
   ltrText: {
     writingDirection: 'ltr',
+  },
+  supportLink: {
+    alignSelf: 'center',
+    minHeight: 44,
+    justifyContent: 'center',
   },
 });

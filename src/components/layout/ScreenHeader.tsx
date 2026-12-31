@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,8 @@ import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'rea
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
+
+import brandMark from '../../../assets/brand-mark.png';
 
 export type ScreenHeaderVariant = 'stack' | 'auth' | 'minimal' | 'onboarding';
 
@@ -50,6 +53,7 @@ export function ScreenHeader({
         {
           backgroundColor: theme.colors.surfaceControl,
           borderColor: theme.colors.border,
+          borderWidth: theme.sizing.borderWidth,
           borderRadius: theme.radius.pill,
           opacity: pressed ? 0.75 : 1,
         },
@@ -63,14 +67,11 @@ export function ScreenHeader({
 
   const brandBlock = (
     <View style={[styles.brandRow, { gap: theme.spacing.sm }]}>
-      <View
-        style={[
-          styles.brandDot,
-          {
-            backgroundColor: theme.colors.accentBrand,
-            borderRadius: theme.radius.pill,
-          },
-        ]}
+      <Image
+        source={brandMark}
+        contentFit="contain"
+        style={[styles.brandMark, { borderRadius: theme.radius.sm }]}
+        accessible={false}
       />
       <AppText variant="sectionTitle" color="textPrimary" numberOfLines={1}>
         {brandName ?? t('app.name')}
@@ -93,7 +94,12 @@ export function ScreenHeader({
       ]}
     >
       {variant === 'stack' ? (
-        <View style={[styles.bar, { minHeight: theme.sizing.headerHeight - 8 }]}>
+        <View
+          style={[
+            styles.bar,
+            { minHeight: theme.sizing.headerHeight - theme.spacing.sm, gap: theme.spacing.sm },
+          ]}
+        >
           <View style={styles.sideSlot}>{backButton}</View>
 
           <View style={styles.centerSlot}>
@@ -114,14 +120,24 @@ export function ScreenHeader({
       ) : null}
 
       {variant === 'minimal' ? (
-        <View style={[styles.bar, { minHeight: theme.sizing.headerHeight - 8 }]}>
+        <View
+          style={[
+            styles.bar,
+            { minHeight: theme.sizing.headerHeight - theme.spacing.sm, gap: theme.spacing.sm },
+          ]}
+        >
           <View style={styles.sideSlot}>{backButton}</View>
           <View style={[styles.sideSlot, styles.endSlot]}>{rightSlot}</View>
         </View>
       ) : null}
 
       {variant === 'onboarding' ? (
-        <View style={[styles.bar, { minHeight: theme.sizing.headerHeight - 8 }]}>
+        <View
+          style={[
+            styles.bar,
+            { minHeight: theme.sizing.headerHeight - theme.spacing.sm, gap: theme.spacing.sm },
+          ]}
+        >
           {hasBackButton ? backButton : brandBlock}
           <View style={[styles.sideSlot, styles.endSlot]}>{rightSlot}</View>
         </View>
@@ -129,7 +145,12 @@ export function ScreenHeader({
 
       {variant === 'auth' ? (
         <View style={{ gap: theme.spacing.md }}>
-          <View style={[styles.bar, { minHeight: theme.sizing.headerHeight - 8 }]}>
+          <View
+            style={[
+              styles.bar,
+              { minHeight: theme.sizing.headerHeight - theme.spacing.sm, gap: theme.spacing.sm },
+            ]}
+          >
             <View style={styles.authLeft}>
               {backButton}
               {!hasBackButton ? brandBlock : null}
@@ -166,7 +187,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    gap: 8,
   },
   sideSlot: {
     minWidth: 44,
@@ -189,7 +209,6 @@ const styles = StyleSheet.create({
   backButton: {
     width: 40,
     height: 40,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -197,8 +216,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  brandDot: {
-    width: 8,
-    height: 8,
+  brandMark: {
+    width: 24,
+    height: 24,
   },
 });

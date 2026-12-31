@@ -21,6 +21,12 @@ export const ROUTES = {
   ADDRESSES: '/addresses',
   PROFILE_EDIT: '/profile/edit',
   PROFILE_CHANGE_PASSWORD: '/profile/change-password',
+  BLOGS: '/blogs',
+  ABOUT: '/content/about',
+  FAQS: '/content/faqs',
+  CONTACT_SUPPORT: '/content/contact',
+  PRIVACY_POLICY: '/content/privacy',
+  TERMS_CONDITIONS: '/content/terms',
   DESIGN_SYSTEM: '/design-system',
 } as const;
 
@@ -34,6 +40,10 @@ export function getOrderDetailRoute(id: string): `/orders/${string}` {
 
 export function getProductReviewsRoute(productId: string): `/reviews/${string}` {
   return `/reviews/${encodeURIComponent(productId)}`;
+}
+
+export function getBlogDetailRoute(idOrSlug: string): `/blogs/${string}` {
+  return `/blogs/${encodeURIComponent(idOrSlug)}`;
 }
 
 export function checkoutConfirmationRoute(orderId: string) {

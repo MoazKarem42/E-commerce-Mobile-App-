@@ -52,7 +52,7 @@ export function DesignSystemPlaygroundScreen() {
     <ScreenContainer scroll={false} padded={false} backgroundVariant="primary">
       <ScreenHeader
         variant="stack"
-        title={isAr ? 'نظام تصميم فولت إيدج' : 'VoltEdge Design System'}
+        title={isAr ? 'نظام تصميم زد لاين ستور' : 'Z Line Store Design System'}
         subtitle={isAr ? 'معرض التطوير فقط' : 'Dev-only playground'}
         showBack
         onBackPress={handleBack}

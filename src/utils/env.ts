@@ -30,8 +30,10 @@ export const env: AppEnvConfig = {
   apiBaseUrl: (process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim(),
   apiTimeoutMs: parseTimeout(process.env.EXPO_PUBLIC_API_TIMEOUT_MS),
   appEnv: parseAppEnv(process.env.EXPO_PUBLIC_APP_ENV),
-  enableDevApiMock: parseBoolean(
-    process.env.EXPO_PUBLIC_ENABLE_DEV_API_MOCK,
-    __DEV__ && !(process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim(),
-  ),
+  enableDevApiMock:
+    __DEV__ &&
+    parseBoolean(
+      process.env.EXPO_PUBLIC_ENABLE_DEV_API_MOCK,
+      !(process.env.EXPO_PUBLIC_API_BASE_URL ?? '').trim(),
+    ),
 };

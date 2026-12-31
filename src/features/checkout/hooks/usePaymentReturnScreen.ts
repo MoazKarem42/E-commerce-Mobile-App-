@@ -1,5 +1,5 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useRouter } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -73,7 +73,7 @@ export function usePaymentReturnScreen() {
     didConfirmRef.current = true;
     void queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
     notify(t('checkout.paymentConfirmedToast'), { tone: 'success' });
-    router.replace(checkoutConfirmationRoute(order._id) as unknown as Href);
+    router.replace(checkoutConfirmationRoute(order._id));
   }, [notify, order, queryClient, router, t]);
 
   const reference = orderId ? formatOrderReference(orderId) : '';
@@ -167,6 +167,17 @@ export function usePaymentReturnScreen() {
     router.replace(ROUTES.ORDERS);
   }, [router]);
 
+  const handleContactSupport = useCallback(() => {
+    if (reference) {
+      router.push({
+        pathname: ROUTES.CONTACT_SUPPORT,
+        params: { subject: `${t('checkout.orderReference')} #${reference}` },
+      });
+      return;
+    }
+    router.push(ROUTES.CONTACT_SUPPORT);
+  }, [reference, router, t]);
+
   const handleRetryLoad = useCallback(() => {
     void orderQuery.refetch();
   }, [orderQuery]);
@@ -191,6 +202,7 @@ export function usePaymentReturnScreen() {
       handleCloseCancelDialog,
       handleConfirmCancelOrder,
       handleViewOrders,
+      handleContactSupport,
       handleRetryLoad,
     },
   };

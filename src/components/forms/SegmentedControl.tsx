@@ -38,7 +38,10 @@ export function SegmentedControl<T extends string>({
           flexDirection: rowDirection,
           backgroundColor: theme.colors.surfaceCard,
           borderColor: theme.colors.border,
+          borderWidth: theme.sizing.borderWidth,
           borderRadius: theme.radius.control,
+          padding: theme.spacing.xxs,
+          gap: theme.spacing.xxs,
           opacity: disabled ? 0.5 : 1,
         },
         style,
@@ -60,7 +63,8 @@ export function SegmentedControl<T extends string>({
             style={({ pressed }) => [
               styles.segment,
               {
-                borderRadius: theme.radius.control - 2,
+                borderRadius: theme.radius.control - theme.spacing.xxs,
+                paddingHorizontal: theme.spacing.sm + theme.spacing.xxs,
                 backgroundColor: isSelected
                   ? theme.colors.surfaceControl
                   : theme.colors.transparent,
@@ -86,14 +90,10 @@ export function SegmentedControl<T extends string>({
 const styles = StyleSheet.create({
   track: {
     width: '100%',
-    padding: 2,
-    borderWidth: 1,
-    gap: 2,
   },
   segment: {
     flex: 1,
     minHeight: 40,
-    paddingHorizontal: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },

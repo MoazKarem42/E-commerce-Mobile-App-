@@ -12,6 +12,7 @@ import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';
+import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -112,6 +113,10 @@ export function CategoriesScreen() {
     );
   }, [handlers.handleClearSearch, isSearching, t]);
 
+  const handleRefresh = useCallback(() => {
+    void handlers.handleRefresh();
+  }, [handlers]);
+
   return (
     <ScreenContainer
       scroll={false}
@@ -179,7 +184,7 @@ export function CategoriesScreen() {
           keyExtractor={keyExtractor}
           numColumns={NUM_COLUMNS}
           onEndReached={handlers.handleEndReached}
-          onEndReachedThreshold={0.4}
+          onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
@@ -189,9 +194,7 @@ export function CategoriesScreen() {
           refreshControl={
             <RefreshControl
               refreshing={isRefreshing}
-              onRefresh={() => {
-                void handlers.handleRefresh();
-              }}
+              onRefresh={handleRefresh}
               tintColor={theme.colors.accentBrand}
               colors={[theme.colors.accentBrand]}
             />

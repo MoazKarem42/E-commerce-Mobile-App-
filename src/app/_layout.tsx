@@ -42,6 +42,8 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
         <Stack.Screen name="brands" options={{ headerShown: false }} />
         <Stack.Screen name="coupons" options={{ headerShown: false }} />
         <Stack.Screen name="reviews" options={{ headerShown: false }} />
+        <Stack.Screen name="blogs" options={{ headerShown: false }} />
+        <Stack.Screen name="content" options={{ headerShown: false }} />
 
         <Stack.Protected guard={isAuthenticated} redirectTo={ROUTES.AUTH_LOGIN}>
           <Stack.Screen name="checkout" options={{ headerShown: false }} />

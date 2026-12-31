@@ -1,4 +1,4 @@
-# Mobile Ecommerce — React Native (Expo) Foundation
+# Z Line Store — React Native (Expo) Foundation
 
 Production-ready mobile foundation for a large-scale e-commerce application built with **Expo SDK 58**, **React Native**, **TypeScript**, and **Expo Router**, structured with **Layer-Based Architecture + Feature-Based Organization**.
 

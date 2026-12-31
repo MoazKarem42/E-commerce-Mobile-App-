@@ -30,7 +30,7 @@ export function FormsSection() {
 
   const [email, setEmail] = useState('');
   const [filledName, setFilledName] = useState(isAr ? 'عمر عادل' : 'Omar Adel');
-  const [password, setPassword] = useState('VoltEdge#2026');
+  const [password, setPassword] = useState('ZLine#2026');
   const [searchQuery, setSearchQuery] = useState('Pixel 9');
   const [phone, setPhone] = useState('+20 100 555 0199');
   const [notes, setNotes] = useState(
@@ -55,7 +55,7 @@ export function FormsSection() {
         <AppSurface variant="card" padding="md" style={{ gap: theme.spacing.md }}>
           <AppInput
             label={isAr ? 'البريد الإلكتروني (افتراضي / نشط)' : 'Email (Default / Focus)'}
-            placeholder={isAr ? 'name@voltedge.com' : 'name@voltedge.com'}
+            placeholder={isAr ? 'name@zlinestore.com' : 'name@zlinestore.com'}
             value={email}
             onChangeText={setEmail}
             startIcon={Mail}

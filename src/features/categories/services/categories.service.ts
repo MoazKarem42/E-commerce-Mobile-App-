@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/api';
-import { toPaginatedResponse } from '@/services/query/pagination';
+import { buildPaginationParams, toPaginatedResponse } from '@/services/query/pagination';
 import type { ApiPaginatedResponse, ApiSuccessResponse } from '@/types/api';
 import type { PaginatedResponse } from '@/types/common';
 
@@ -14,13 +14,8 @@ import type {
 function buildListParams(
   params?: CategoriesListParams | SubCategoriesListParams,
 ): Record<string, string | number> {
-  const query: Record<string, string | number> = {};
-  if (params?.page !== undefined) {
-    query.page = params.page;
-  }
-  if (params?.limit !== undefined) {
-    query.limit = params.limit;
-  }
+  const { page, limit } = buildPaginationParams(params);
+  const query: Record<string, string | number> = { page, limit };
   const search = params?.search?.trim();
   if (search) {
     query.search = search;

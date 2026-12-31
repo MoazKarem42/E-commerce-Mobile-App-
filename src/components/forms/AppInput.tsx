@@ -133,6 +133,7 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
             flexDirection: forceLTR ? 'row' : rowDirection,
             backgroundColor,
             borderColor,
+            borderWidth: theme.sizing.borderWidth,
             borderRadius: theme.radius.input,
             paddingHorizontal: theme.spacing.md,
             gap: theme.spacing.sm,
@@ -167,6 +168,7 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
               fontFamily: inputTextStyle.fontFamily,
               fontSize: inputTextStyle.fontSize,
               letterSpacing: inputTextStyle.letterSpacing,
+              paddingVertical: theme.spacing.sm + theme.spacing.xxs,
               textAlign: forceLTR ? 'left' : textAlign,
               writingDirection: forceLTR ? 'ltr' : writingDirection,
             },
@@ -184,13 +186,11 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
 const styles = StyleSheet.create({
   wrapper: {
     width: '100%',
-    borderWidth: 1,
     alignItems: 'center',
   },
   input: {
     flex: 1,
     minHeight: 44,
-    paddingVertical: 10,
   },
   adornment: {
     alignItems: 'center',

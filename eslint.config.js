@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const eslintPluginPrettierRecommended = require('eslint-plugin-prettier/recommended');
 
 module.exports = defineConfig([
-  globalIgnores(['dist/*', '.expo/*', 'web-build/*', 'ios/*', 'android/*']),
+  globalIgnores(['dist/*', '.expo/*', 'web-build/*', 'ios/*', 'android/*', 'expo-env.d.ts']),
   expoConfig,
   eslintPluginPrettierRecommended,
   {

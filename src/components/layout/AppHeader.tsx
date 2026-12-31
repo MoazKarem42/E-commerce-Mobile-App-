@@ -1,3 +1,4 @@
+import { Image } from 'expo-image';
 import { Bell, Globe } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
@@ -5,6 +6,8 @@ import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'rea
 
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
+
+import brandMark from '../../../assets/brand-mark.png';
 
 export interface AppHeaderProps {
   greeting?: string;
@@ -39,6 +42,7 @@ export function AppHeader({
         {
           backgroundColor: theme.colors.surface,
           borderBottomColor: theme.colors.border,
+          borderBottomWidth: theme.sizing.borderWidth,
           paddingHorizontal: theme.spacing.screenPadding,
           paddingVertical: theme.spacing.sm,
           minHeight: theme.sizing.headerHeight,
@@ -49,14 +53,11 @@ export function AppHeader({
     >
       <View style={styles.brandBlock}>
         <View style={[styles.brandRow, { gap: theme.spacing.sm }]}>
-          <View
-            style={[
-              styles.brandDot,
-              {
-                backgroundColor: theme.colors.accentBrand,
-                borderRadius: theme.radius.pill,
-              },
-            ]}
+          <Image
+            source={brandMark}
+            contentFit="contain"
+            style={[styles.brandMark, { borderRadius: theme.radius.sm }]}
+            accessible={false}
           />
           <AppText variant="sectionTitle" color="textPrimary" numberOfLines={1}>
             {resolvedBrand}
@@ -100,7 +101,9 @@ export function AppHeader({
             <Pressable
               accessibilityRole="button"
               accessibilityLabel={
-                notificationBadge ? `${notificationBadge} notifications` : 'Notifications'
+                notificationBadge
+                  ? t('home.a11y.notificationsWithCount', { count: notificationBadge })
+                  : t('home.a11y.notifications')
               }
               hitSlop={theme.sizing.hitSlop.sm}
               onPress={onNotificationPress}
@@ -122,6 +125,8 @@ export function AppHeader({
                 style={[
                   styles.badge,
                   {
+                    top: -theme.spacing.xs,
+                    end: -theme.spacing.xs,
                     backgroundColor: theme.colors.accent,
                     borderColor: theme.colors.surface,
                     borderRadius: theme.radius.pill,
@@ -129,12 +134,7 @@ export function AppHeader({
                   },
                 ]}
               >
-                <AppText
-                  variant="overline"
-                  color="accentForeground"
-                  tabularNums
-                  style={styles.badgeText}
-                >
+                <AppText variant="overline" color="accentForeground" tabularNums>
                   {notificationBadge}
                 </AppText>
               </View>
@@ -153,7 +153,6 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderBottomWidth: 1,
     width: '100%',
   },
   brandBlock: {
@@ -164,9 +163,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  brandDot: {
-    width: 8,
-    height: 8,
+  brandMark: {
+    width: 24,
+    height: 24,
   },
   actions: {
     flexDirection: 'row',
@@ -191,16 +190,10 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -4,
-    end: -4,
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  badgeText: {
-    fontSize: 10,
-    lineHeight: 12,
   },
 });

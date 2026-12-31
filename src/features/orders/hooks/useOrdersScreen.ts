@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import type { ImageSource } from 'expo-image';
 import { type Href, useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
@@ -7,7 +8,8 @@ import type { AppBadgeTone } from '@/components/ui/AppBadge';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { getOrderDetailRoute, ROUTES } from '@/navigation/routes';
-import { flattenPaginatedPages } from '@/services/query/pagination';
+import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
+import { queryKeys } from '@/services/query/query-keys';
 
 import {
   canCancelOrder,
@@ -46,6 +48,7 @@ export interface OrderCardViewModel {
 
 export function useOrdersScreen(limit = DEFAULT_ORDERS_LIMIT) {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { language } = useDirection();
   const { notify } = useToast();
@@ -57,7 +60,7 @@ export function useOrdersScreen(limit = DEFAULT_ORDERS_LIMIT) {
   const [orderToCancelId, setOrderToCancelId] = useState<string | null>(null);
 
   const orders = useMemo(
-    () => flattenPaginatedPages<OrderDto>(ordersQuery.data?.pages),
+    () => flattenPaginatedPages<OrderDto>(ordersQuery.data?.pages, (order) => order._id),
     [ordersQuery.data?.pages],
   );
 
@@ -130,11 +133,11 @@ export function useOrdersScreen(limit = DEFAULT_ORDERS_LIMIT) {
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await ordersQuery.refetch();
+      await resetInfiniteQueryToFirstPage(queryClient, queryKeys.orders.infinite(limit));
     } finally {
       setIsRefreshing(false);
     }
-  }, [ordersQuery]);
+  }, [limit, queryClient]);
 
   const handleRetry = useCallback(() => {
     void ordersQuery.refetch();

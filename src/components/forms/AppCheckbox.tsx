@@ -65,7 +65,7 @@ export function AppCheckbox({
   }));
 
   return (
-    <View style={[styles.root, style]}>
+    <View style={[styles.root, { gap: theme.spacing.xs }, style]}>
       <Pressable
         accessibilityRole="checkbox"
         accessibilityLabel={accessibilityLabel ?? label}
@@ -92,12 +92,16 @@ export function AppCheckbox({
           ]}
         >
           <Animated.View style={checkAnimatedStyle}>
-            <Check size={14} color={theme.colors.accentForeground} strokeWidth={2.6} />
+            <Check
+              size={theme.sizing.iconSize.xs}
+              color={theme.colors.accentForeground}
+              strokeWidth={2.6}
+            />
           </Animated.View>
         </Animated.View>
 
         {label || description ? (
-          <View style={styles.textBlock}>
+          <View style={[styles.textBlock, { gap: theme.spacing.xxs }]}>
             {label ? (
               <AppText variant="body" color="textPrimary">
                 {label}
@@ -120,7 +124,6 @@ export function AppCheckbox({
 const styles = StyleSheet.create({
   root: {
     width: '100%',
-    gap: 4,
   },
   row: {
     alignItems: 'center',
@@ -134,6 +137,5 @@ const styles = StyleSheet.create({
   },
   textBlock: {
     flex: 1,
-    gap: 2,
   },
 });

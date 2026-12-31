@@ -31,7 +31,7 @@ export default function TabsLayout() {
           borderTopColor: theme.colors.border,
           borderTopWidth: theme.sizing.borderWidth,
           height: theme.sizing.tabBarHeight + bottomPadding - theme.spacing.sm,
-          paddingTop: theme.spacing.xs + 2,
+          paddingTop: theme.spacing.xs + theme.spacing.xxs,
           paddingBottom: bottomPadding,
         },
         tabBarLabelStyle: {
@@ -64,7 +64,7 @@ export default function TabsLayout() {
           tabBarBadgeStyle: {
             backgroundColor: theme.colors.accent,
             color: theme.colors.accentForeground,
-            fontSize: 10,
+            fontSize: labelStyle.fontSize,
             fontFamily: labelStyle.fontFamily,
           },
           tabBarIcon: ({ color }) => <ShoppingBag size={theme.sizing.iconSize.xl} color={color} />,

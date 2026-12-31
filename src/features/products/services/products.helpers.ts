@@ -1,3 +1,5 @@
+import { buildPaginationParams } from '@/services/query/pagination';
+
 import { COLOR_HEX_MAP } from '../constants';
 import type {
   BrandRef,
@@ -39,17 +41,11 @@ export function getEffectivePrice(
 }
 
 export function normalizeProductListParams(params?: ProductListParams): ProductListParams {
+  const { page, limit } = buildPaginationParams(params);
+  const normalized: ProductListParams = { page, limit };
+
   if (!params) {
-    return {};
-  }
-
-  const normalized: ProductListParams = {};
-
-  if (typeof params.page === 'number' && Number.isFinite(params.page) && params.page >= 1) {
-    normalized.page = Math.floor(params.page);
-  }
-  if (typeof params.limit === 'number' && Number.isFinite(params.limit) && params.limit >= 1) {
-    normalized.limit = Math.floor(params.limit);
+    return normalized;
   }
 
   const trimmedSearch = params.search?.trim();

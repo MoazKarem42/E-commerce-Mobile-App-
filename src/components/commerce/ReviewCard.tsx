@@ -1,5 +1,6 @@
 import type { ImageSource } from 'expo-image';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppAvatar } from '@/components/ui/AppAvatar';
@@ -33,14 +34,18 @@ export function ReviewCard({
   rating,
   body,
   editable = false,
-  editLabel = 'Edit',
-  deleteLabel = 'Delete',
+  editLabel,
+  deleteLabel,
   onEdit,
   onDelete,
   style,
 }: ReviewCardProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
+
+  const resolvedEditLabel = editLabel ?? t('components.edit');
+  const resolvedDeleteLabel = deleteLabel ?? t('components.delete');
 
   return (
     <AppSurface
@@ -49,7 +54,12 @@ export function ReviewCard({
       padding="lg"
       style={[styles.card, { gap: theme.spacing.md }, style]}
     >
-      <View style={[styles.header, { flexDirection: rowDirection, gap: theme.spacing.sm + 2 }]}>
+      <View
+        style={[
+          styles.header,
+          { flexDirection: rowDirection, gap: theme.spacing.sm + theme.spacing.xxs },
+        ]}
+      >
         <AppAvatar source={authorAvatarSource} name={authorName} size="sm" />
         <View style={[styles.authorMeta, { gap: theme.spacing.xxs }]}>
           <AppText variant="body" color="textPrimary" weight="semibold" numberOfLines={1}>
@@ -72,7 +82,7 @@ export function ReviewCard({
           <View style={[styles.actions, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
             {onEdit ? (
               <AppButton
-                label={editLabel}
+                label={resolvedEditLabel}
                 variant="secondary"
                 size="sm"
                 fullWidth
@@ -82,7 +92,7 @@ export function ReviewCard({
             ) : null}
             {onDelete ? (
               <AppButton
-                label={deleteLabel}
+                label={resolvedDeleteLabel}
                 variant="destructive"
                 size="sm"
                 fullWidth

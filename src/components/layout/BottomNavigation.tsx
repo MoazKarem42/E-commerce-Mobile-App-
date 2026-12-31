@@ -72,7 +72,10 @@ export function BottomNavigation({
             style={({ pressed }) => [
               styles.tab,
               {
-                minHeight: Math.max(theme.sizing.minTouchTarget, theme.sizing.tabBarHeight - 8),
+                minHeight: Math.max(
+                  theme.sizing.minTouchTarget,
+                  theme.sizing.tabBarHeight - theme.spacing.sm,
+                ),
                 gap: theme.spacing.xxs,
                 opacity: pressed ? 0.75 : 1,
               },
@@ -86,6 +89,8 @@ export function BottomNavigation({
                   style={[
                     styles.badge,
                     {
+                      top: -(theme.spacing.xs + theme.spacing.xxs),
+                      end: -(theme.spacing.sm + theme.spacing.xxs),
                       backgroundColor: theme.colors.accent,
                       borderColor: theme.colors.surface,
                       borderRadius: theme.radius.pill,
@@ -93,12 +98,7 @@ export function BottomNavigation({
                     },
                   ]}
                 >
-                  <AppText
-                    variant="overline"
-                    color="accentForeground"
-                    tabularNums
-                    style={styles.badgeText}
-                  >
+                  <AppText variant="overline" color="accentForeground" tabularNums>
                     {badgeLabel}
                   </AppText>
                 </View>
@@ -138,16 +138,10 @@ const styles = StyleSheet.create({
   },
   badge: {
     position: 'absolute',
-    top: -6,
-    end: -10,
     minWidth: 18,
-    height: 18,
+    minHeight: 18,
     borderWidth: 1.5,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  badgeText: {
-    fontSize: 10,
-    lineHeight: 12,
   },
 });

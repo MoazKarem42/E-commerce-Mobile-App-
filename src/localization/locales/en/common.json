@@ -1,6 +1,6 @@
 {
   "app": {
-    "name": "VoltEdge",
+    "name": "Z Line Store",
     "tagline": "Consumer Electronics Commerce"
   },
   "tabs": {
@@ -23,6 +23,13 @@
     "changePassword": "Change Password",
     "productReviews": "Customer Reviews",
     "products": "Products",
+    "blogs": "Tech Journal",
+    "blogDetails": "Article",
+    "about": "About Z Line Store",
+    "faqs": "FAQs",
+    "contactSupport": "Contact Support",
+    "privacyPolicy": "Privacy Policy",
+    "termsConditions": "Terms & Conditions",
     "designSystem": "Design System"
   },
   "common": {
@@ -91,7 +98,7 @@
     "deactivatedBannerBody": "This account is deactivated and requires support intervention before signing in again.",
     "continueAsGuest": "Continue as Guest",
     "signOut": "Clear Local Session",
-    "brandName": "VoltEdge",
+    "brandName": "Z Line Store",
     "languageToggle": "AR",
     "a11y": {
       "switchLanguage": "Switch language to Arabic",
@@ -135,7 +142,7 @@
       "submitting": "Signing in...",
       "continueAsGuest": "Continue as guest",
       "guestNotice": "Guests can browse products, reviews, and coupons. Sign in to manage your cart, wishlist, and orders.",
-      "noAccount": "New to VoltEdge?",
+      "noAccount": "New to Z Line Store?",
       "createAccountLink": "Create account"
     },
     "register": {
@@ -173,7 +180,7 @@
     "resetPassword": {
       "headerTitle": "New password",
       "title": "Create new password",
-      "subtitle": "Choose a new password between 8 and 20 characters for your VoltEdge account.",
+      "subtitle": "Choose a new password between 8 and 20 characters for your Z Line Store account.",
       "submit": "Save new password",
       "submitting": "Saving...",
       "backToSignIn": "Back to sign in"
@@ -208,7 +215,7 @@
       "generic": "Unable to complete your request. Please try again."
     },
     "toasts": {
-      "loginSuccess": "Welcome back to VoltEdge.",
+      "loginSuccess": "Welcome back to Z Line Store.",
       "registerSuccess": "Account created successfully. Please sign in.",
       "otpSent": "A 6-digit reset code has been sent to your email.",
       "otpResent": "A new reset code has been sent to your email.",
@@ -227,7 +234,7 @@
     "protectedRouteBody": "This route group is guarded by Expo Router Stack.Protected and redirects guests to sign in."
   },
   "playground": {
-    "badge": "VOLTEDGE DESIGN SYSTEM",
+    "badge": "Z LINE STORE DESIGN SYSTEM",
     "title": "Design System Playground",
     "subtitle": "Interactive catalog of tokens, typography, RTL/LTR behavior, core primitives, commerce components, and overlays.",
     "toggleTheme": "Switch Theme",
@@ -296,7 +303,7 @@
     "loadingDiagnostic": "Running Axios request through interceptors..."
   },
   "home": {
-    "greetingGuest": "Welcome to VoltEdge",
+    "greetingGuest": "Welcome to Z Line Store",
     "greetingUser": "Welcome back, {{name}}",
     "notificationsSoon": "Soon",
     "notificationsToast": "Notifications will be available in a future update.",
@@ -328,6 +335,7 @@
     "a11y": {
       "switchLanguage": "Switch language to Arabic",
       "notifications": "Notifications",
+      "notificationsWithCount": "{{count}} notifications",
       "search": "Search products"
     }
   },
@@ -346,7 +354,9 @@
     "clearSearch": "Clear search",
     "errorTitle": "Couldn't load categories",
     "loadingMore": "Loading more categories...",
-    "endOfList": "You've reached the end"
+    "endOfList": "You've reached the end",
+    "seeAll": "See all",
+    "loadMoreSubCategories": "Load more sub-categories"
   },
   "brands": {
     "title": "All Brands",
@@ -395,6 +405,7 @@
     "errorTitle": "Couldn't load products",
     "loadingMore": "Loading more products...",
     "endOfList": "You've seen all products",
+    "loadMoreFilters": "Load more",
     "wishlistComingSoon": "Wishlist will be enabled in the next phase.",
     "a11y": {
       "filter": "Open product filters",
@@ -616,6 +627,8 @@
     "errorTitle": "Couldn't load your orders",
     "retry": "Retry",
     "loadMore": "Load more orders",
+    "loadingMore": "Loading more orders...",
+    "endOfList": "You've seen all orders",
     "orderNumber": "Order #{{id}}",
     "status": {
       "pending": "Pending",
@@ -663,6 +676,13 @@
     "memberSince": "Member since {{date}}",
     "accountSection": "Account",
     "preferencesSection": "Preferences",
+    "storeSupportSection": "Store & Support",
+    "techJournal": "Tech Journal",
+    "aboutStore": "About Z Line Store",
+    "faqs": "FAQs",
+    "contactSupport": "Contact Support",
+    "privacyPolicy": "Privacy Policy",
+    "termsConditions": "Terms & Conditions",
     "myOrders": "My Orders",
     "savedAddresses": "Saved Addresses",
     "wishlist": "Wishlist",
@@ -805,6 +825,175 @@
       "ratingRequired": "Please select a star rating.",
       "reviewRequired": "Please write a short review comment.",
       "reviewMin": "Review must be at least 3 characters."
+    },
+    "loadingMore": "Loading more reviews...",
+    "endOfList": "You've seen all reviews"
+  },
+  "components": {
+    "default": "Default",
+    "edit": "Edit",
+    "delete": "Delete",
+    "removeItem": "Remove item",
+    "expiresSoon": "Expires soon",
+    "copied": "Copied",
+    "applyToCart": "Apply to cart",
+    "applied": "Applied",
+    "total": "Total",
+    "cancelOrder": "Cancel order",
+    "moreItems": "+{{count}} more items",
+    "decreaseQuantity": "Decrease quantity",
+    "increaseQuantity": "Increase quantity",
+    "clearSearch": "Clear search",
+    "searchPlaceholder": "Search...",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "addToCart": "Add to cart",
+    "outOfStock": "Out of stock",
+    "addToWishlist": "Add to wishlist",
+    "removeFromWishlist": "Remove from wishlist",
+    "verifiedPurchase": "Verified purchase",
+    "helpful": "Helpful"
+  },
+  "blogs": {
+    "title": "Tech Journal",
+    "detailTitle": "Article",
+    "searchPlaceholder": "Search articles...",
+    "allCategories": "All",
+    "emptyTitle": "No articles yet",
+    "emptySubtitle": "New guides, reviews, and Z Line Store stories will appear here soon.",
+    "emptySearchTitle": "No matching articles",
+    "emptySearchSubtitle": "Try a different keyword or clear your filters.",
+    "clearFilters": "Clear filters",
+    "errorTitle": "Couldn't load articles",
+    "notFoundTitle": "Article not found",
+    "notFoundSubtitle": "This article may have been moved or is no longer available.",
+    "backToBlogs": "Back to Tech Journal",
+    "loadingMore": "Loading more articles...",
+    "endOfList": "You've reached the end of the journal",
+    "byAuthor": "By {{name}}",
+    "readArticle": "Read article",
+    "retry": "Retry"
+  },
+  "content": {
+    "about": {
+      "title": "About Z Line Store",
+      "heroTagline": "Precision electronics, curated for everyday performance.",
+      "storeInfoTitle": "Store Information",
+      "emptyTitle": "About information unavailable",
+      "emptySubtitle": "We're updating our story. Please check back shortly.",
+      "errorTitle": "Couldn't load store story",
+      "needHelpTitle": "Need help?",
+      "needHelpSubtitle": "Browse quick answers or reach our support team directly.",
+      "viewFaqsCta": "View FAQs",
+      "contactSupportCta": "Contact Support"
+    },
+    "faqs": {
+      "title": "FAQs",
+      "subtitle": "Quick answers about orders, payments, shipping, and warranties.",
+      "searchPlaceholder": "Search questions...",
+      "emptyTitle": "No FAQs available yet",
+      "emptySubtitle": "Helpful answers will appear here soon.",
+      "emptySearchTitle": "No matching questions",
+      "emptySearchSubtitle": "Try a different keyword or contact our support team.",
+      "clearSearch": "Clear search",
+      "errorTitle": "Couldn't load FAQs",
+      "stillNeedHelpTitle": "Still need help?",
+      "stillNeedHelpSubtitle": "Our support team is happy to assist you with any question.",
+      "contactSupportCta": "Contact Support",
+      "a11y": {
+        "expand": "Expand answer",
+        "collapse": "Collapse answer"
+      }
+    },
+    "contact": {
+      "title": "Contact Support",
+      "subtitle": "Send us a message and our team will respond as soon as possible.",
+      "storeInfoTitle": "Store Contact Details",
+      "emailLabel": "Email",
+      "phoneLabel": "Phone",
+      "addressLabel": "Address",
+      "storeDaysLabel": "Store days",
+      "workingHoursLabel": "Working hours",
+      "formTitle": "Send a message",
+      "formSubtitle": "Tell us how we can help with your order, account, or product inquiry.",
+      "fields": {
+        "nameLabel": "Full name",
+        "namePlaceholder": "Enter your full name",
+        "emailLabel": "Email address",
+        "emailPlaceholder": "Enter your email address",
+        "phoneLabel": "Phone number",
+        "phonePlaceholder": "Enter your phone number",
+        "phoneOptional": "Optional",
+        "subjectLabel": "Subject",
+        "subjectPlaceholder": "What is this about?",
+        "subjectDefault": "General Inquiry",
+        "messageLabel": "Message",
+        "messagePlaceholder": "Write your message here..."
+      },
+      "submit": "Send message",
+      "submitting": "Sending message...",
+      "successTitle": "Message received",
+      "successToast": "Thanks for reaching out. Our support team will contact you soon.",
+      "sendAnother": "Send another message",
+      "settingsError": "Couldn't load store contact details.",
+      "submitError": "Couldn't send your message. Please try again.",
+      "validation": {
+        "nameRequired": "Full name is required.",
+        "nameMin": "Full name must be at least 2 characters.",
+        "nameMax": "Full name must be at most 100 characters.",
+        "emailRequired": "Email address is required.",
+        "emailInvalid": "Enter a valid email address.",
+        "subjectMax": "Subject must be at most 150 characters.",
+        "messageRequired": "Message is required.",
+        "messageMin": "Message must be at least 5 characters."
+      }
+    },
+    "legal": {
+      "lastUpdated": "Last updated: December 2026",
+      "privacyTitle": "Privacy Policy",
+      "termsTitle": "Terms & Conditions",
+      "privacySections": {
+        "collection": {
+          "title": "1. Information We Collect",
+          "body": "When you create a Z Line Store account, place an order, or contact support, we collect details such as your name, email address, phone number, shipping addresses, and order history. Payment card details are processed securely through Paymob and are never stored on Z Line Store servers."
+        },
+        "usage": {
+          "title": "2. How We Use Your Information",
+          "body": "We use your information to process and deliver orders, verify payments, send essential account and security updates, manage your saved cart and wishlist, apply eligible coupons, and respond to customer support inquiries."
+        },
+        "security": {
+          "title": "3. Data Storage & Security",
+          "body": "Authentication tokens are stored on your device using encrypted platform storage. All API traffic between the Z Line Store app and our servers is transmitted over HTTPS, and access to personal records is strictly restricted."
+        },
+        "rights": {
+          "title": "4. Your Choices & Rights",
+          "body": "You may review or update your profile details and saved addresses directly inside the app at any time. You can also deactivate your account or contact Z Line Store support to request assistance regarding your personal data."
+        }
+      },
+      "termsSections": {
+        "orders": {
+          "title": "1. Orders & Acceptance",
+          "body": "Placing an order through Z Line Store constitutes an offer to purchase the selected products subject to stock availability and verification. We reserve the right to cancel or adjust orders if an item becomes unavailable or contains a pricing error."
+        },
+        "pricing": {
+          "title": "2. Pricing, Coupons & Payments",
+          "body": "All prices are displayed in Egyptian Pounds (EGP) unless stated otherwise and include applicable fees shown at checkout. Only valid, unexpired coupons may be applied. You may pay via Cash on Delivery or securely by card through Paymob."
+        },
+        "shipping": {
+          "title": "3. Shipping & Delivery",
+          "body": "Orders are shipped to the address you select during checkout, which must include a valid postal code and reachable phone number. Estimated delivery timeframes depend on your city and courier availability."
+        },
+        "cancellations": {
+          "title": "4. Cancellations & Refunds",
+          "body": "Pending orders can be cancelled from the My Orders screen before dispatch, restoring product stock automatically. For delivered items or card payment refunds, please reach out to our support team with your order reference."
+        },
+        "warranty": {
+          "title": "5. Product Warranty & Support",
+          "body": "Z Line Store sells genuine consumer electronics covered by applicable manufacturer or distributor warranties. Proof of purchase via your order reference is required for warranty service or technical assistance."
+        }
+      },
+      "questionsFooter": "Questions about these policies? Our support team is ready to help.",
+      "contactUsCta": "Contact Support"
     }
   }
 }

@@ -1,25 +1,20 @@
 import { MessageSquare } from 'lucide-react-native';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
-import {
-  ActivityIndicator,
-  FlatList,
-  type ListRenderItemInfo,
-  RefreshControl,
-  StyleSheet,
-  View,
-} from 'react-native';
+import { FlatList, type ListRenderItemInfo, RefreshControl, StyleSheet, View } from 'react-native';
 
 import { RatingDisplay } from '@/components/commerce/RatingDisplay';
 import { ReviewCard } from '@/components/commerce/ReviewCard';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
+import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { ListRowSkeleton } from '@/components/feedback/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
+import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
@@ -37,6 +32,8 @@ export function ProductReviewsScreen() {
   const screen = useProductReviewsScreen();
 
   const headerActionLabel = screen.myReview ? t('reviews.editReview') : t('reviews.writeReview');
+
+  const keyExtractor = useCallback((item: ReviewDto) => item._id, []);
 
   const renderItem = useCallback(
     ({ item }: ListRenderItemInfo<ReviewDto>) => {
@@ -58,42 +55,92 @@ export function ProductReviewsScreen() {
     [screen, t],
   );
 
-  const renderSummaryHeader = () => (
-    <AppSurface variant="card" padding="lg" style={{ marginBottom: theme.spacing.md }}>
-      <View
-        style={[
-          styles.summaryRow,
-          {
-            flexDirection: rowDirection,
-            gap: theme.spacing.md,
-          },
-        ]}
-      >
-        <View style={[styles.summaryMeta, { gap: theme.spacing.xxs }]}>
-          {screen.productTitle ? (
-            <AppText variant="subheading" color="textPrimary" numberOfLines={2}>
-              {screen.productTitle}
+  const renderSummaryHeader = useCallback(
+    () => (
+      <AppSurface variant="card" padding="lg" style={{ marginBottom: theme.spacing.md }}>
+        <View
+          style={[
+            styles.summaryRow,
+            {
+              flexDirection: rowDirection,
+              gap: theme.spacing.md,
+            },
+          ]}
+        >
+          <View style={[styles.summaryMeta, { gap: theme.spacing.xxs }]}>
+            {screen.productTitle ? (
+              <AppText variant="subheading" color="textPrimary" numberOfLines={2}>
+                {screen.productTitle}
+              </AppText>
+            ) : null}
+            <AppText variant="bodySmall" color="textSecondary">
+              {t('reviews.reviewsCount', { count: screen.totalReviews })}
             </AppText>
-          ) : null}
-          <AppText variant="bodySmall" color="textSecondary">
-            {t('reviews.reviewsCount', { count: screen.totalReviews })}
-          </AppText>
+          </View>
+          <RatingDisplay rating={screen.averageRating} variant="chip" size="md" />
         </View>
-        <RatingDisplay rating={screen.averageRating} variant="chip" size="md" />
-      </View>
-    </AppSurface>
+      </AppSurface>
+    ),
+    [
+      rowDirection,
+      screen.averageRating,
+      screen.productTitle,
+      screen.totalReviews,
+      t,
+      theme.spacing.md,
+      theme.spacing.xxs,
+    ],
   );
 
-  const renderFooter = () => {
-    if (!screen.isFetchingNextPage) {
-      return null;
+  const renderEmpty = useCallback(
+    () => (
+      <EmptyState
+        layout="card"
+        icon={MessageSquare}
+        title={t('reviews.emptyTitle')}
+        description={t('reviews.emptyDescription')}
+        actionLabel={screen.isAuthenticated ? t('reviews.emptyCta') : t('reviews.signInToReview')}
+        actionVariant="primary"
+        onAction={screen.handlers.handleHeaderAction}
+      />
+    ),
+    [screen.handlers.handleHeaderAction, screen.isAuthenticated, t],
+  );
+
+  const renderFooter = useCallback(() => {
+    if (screen.isFetchingNextPage) {
+      return (
+        <View style={[styles.footerLoader, { paddingVertical: theme.spacing.lg }]}>
+          <LoadingIndicator size="sm" label={t('reviews.loadingMore')} />
+        </View>
+      );
     }
-    return (
-      <View style={[styles.footerLoader, { paddingVertical: theme.spacing.lg }]}>
-        <ActivityIndicator color={theme.colors.accent} />
-      </View>
-    );
-  };
+
+    if (!screen.hasNextPage && screen.reviews.length > 0) {
+      return (
+        <View style={[styles.footerLoader, { paddingVertical: theme.spacing.lg }]}>
+          <AppText variant="caption" color="textMuted" align="center">
+            {t('reviews.endOfList')}
+          </AppText>
+        </View>
+      );
+    }
+
+    return null;
+  }, [screen.hasNextPage, screen.isFetchingNextPage, screen.reviews.length, t, theme.spacing.lg]);
+
+  const renderSeparator = useCallback(
+    () => <View style={{ height: theme.spacing.listGap }} />,
+    [theme.spacing.listGap],
+  );
+
+  const handleRefresh = useCallback(() => {
+    void screen.handlers.handleRefresh();
+  }, [screen.handlers]);
+
+  const handleConfirmDelete = useCallback(() => {
+    void screen.handlers.handleConfirmDelete();
+  }, [screen.handlers]);
 
   return (
     <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
@@ -140,24 +187,12 @@ export function ProductReviewsScreen() {
       ) : (
         <FlatList
           data={screen.reviews}
-          keyExtractor={(item) => item._id}
+          keyExtractor={keyExtractor}
           renderItem={renderItem}
           ListHeaderComponent={renderSummaryHeader}
-          ListEmptyComponent={
-            <EmptyState
-              layout="card"
-              icon={MessageSquare}
-              title={t('reviews.emptyTitle')}
-              description={t('reviews.emptyDescription')}
-              actionLabel={
-                screen.isAuthenticated ? t('reviews.emptyCta') : t('reviews.signInToReview')
-              }
-              actionVariant="primary"
-              onAction={screen.handlers.handleHeaderAction}
-            />
-          }
+          ListEmptyComponent={renderEmpty}
           ListFooterComponent={renderFooter}
-          ItemSeparatorComponent={() => <View style={{ height: theme.spacing.listGap }} />}
+          ItemSeparatorComponent={renderSeparator}
           contentContainerStyle={[
             styles.listContent,
             {
@@ -169,15 +204,13 @@ export function ProductReviewsScreen() {
           refreshControl={
             <RefreshControl
               refreshing={screen.isRefreshing}
-              onRefresh={() => {
-                void screen.handlers.handleRefresh();
-              }}
+              onRefresh={handleRefresh}
               tintColor={theme.colors.accent}
               colors={[theme.colors.accent]}
             />
           }
           onEndReached={screen.handlers.handleLoadMore}
-          onEndReachedThreshold={0.4}
+          onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
           showsVerticalScrollIndicator={false}
         />
       )}
@@ -201,9 +234,7 @@ export function ProductReviewsScreen() {
         confirmLabel={t('reviews.deleteConfirm')}
         cancelLabel={t('common.cancel')}
         loading={screen.isDeleting}
-        onConfirm={() => {
-          void screen.handlers.handleConfirmDelete();
-        }}
+        onConfirm={handleConfirmDelete}
         onCancel={screen.handlers.handleCancelDelete}
       />
     </ScreenContainer>

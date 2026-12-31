@@ -1,5 +1,5 @@
 import { axiosInstance } from '@/api';
-import { toPaginatedResponse } from '@/services/query/pagination';
+import { buildPaginationParams, toPaginatedResponse } from '@/services/query/pagination';
 import type { ApiMessageData, ApiPaginatedResponse, ApiSuccessResponse } from '@/types/api';
 import type { PaginatedResponse } from '@/types/common';
 
@@ -16,13 +16,14 @@ export const reviewsService = {
     productId: string,
     params?: ProductReviewsParams,
   ): Promise<PaginatedResponse<ReviewDto>> {
+    const { page, limit } = buildPaginationParams(params);
     const response = await axiosInstance.get<ApiPaginatedResponse<ReviewDto>>(
       REVIEWS_ENDPOINTS.REVIEWS,
       {
         params: {
           product: productId,
-          ...(params?.page !== undefined ? { page: params.page } : {}),
-          ...(params?.limit !== undefined ? { limit: params.limit } : {}),
+          page,
+          limit,
         },
       },
     );

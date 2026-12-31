@@ -1,5 +1,6 @@
 import { Eye, EyeOff } from 'lucide-react-native';
 import React, { type ComponentRef, forwardRef, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, type TextInput } from 'react-native';
 
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -14,8 +15,8 @@ export interface PasswordInputProps extends Omit<AppInputProps, 'secureTextEntry
 export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, PasswordInputProps>(
   function PasswordInput(
     {
-      showPasswordLabel = 'Show password',
-      hidePasswordLabel = 'Hide password',
+      showPasswordLabel,
+      hidePasswordLabel,
       disabled = false,
       autoCapitalize = 'none',
       autoCorrect = false,
@@ -24,8 +25,11 @@ export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, Password
     ref,
   ) {
     const { theme } = useAppTheme();
+    const { t } = useTranslation();
     const [visible, setVisible] = useState(false);
 
+    const resolvedShowLabel = showPasswordLabel ?? t('components.showPassword');
+    const resolvedHideLabel = hidePasswordLabel ?? t('components.hidePassword');
     const ToggleIcon = visible ? EyeOff : Eye;
 
     return (
@@ -38,7 +42,7 @@ export const PasswordInput = forwardRef<ComponentRef<typeof TextInput>, Password
         endIcon={
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel={visible ? hidePasswordLabel : showPasswordLabel}
+            accessibilityLabel={visible ? resolvedHideLabel : resolvedShowLabel}
             disabled={disabled}
             hitSlop={theme.sizing.hitSlop.md}
             onPress={() => setVisible((prev) => !prev)}
