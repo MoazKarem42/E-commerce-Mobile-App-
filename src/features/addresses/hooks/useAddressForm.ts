@@ -1,24 +1,14 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { type Href, useLocalSearchParams, useRouter } from 'expo-router';
-import {
-  type ComponentRef,
-  type RefObject,
-  useCallback,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react';
+import { type ComponentRef, type RefObject, useCallback, useEffect, useRef, useState } from 'react';
 import { type Control, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import type { TextInput } from 'react-native';
 
 import { useToast } from '@/hooks/useToast';
-import { ROUTES } from '@/navigation/routes';
 
 import { type AddressFormValues, addressSchema } from '../schemas';
 import { mapAddressesError } from '../services';
-import { useAddressesQuery } from './useAddressesQuery';
+import type { AddressDto } from '../types';
 import { useCreateAddressMutation, useUpdateAddressMutation } from './useAddressMutations';
 
 type AddressServerField = 'alias' | 'details' | 'phone' | 'city' | 'postalCode';
@@ -30,19 +20,16 @@ const ADDRESS_FIELD_NAMES = new Set<AddressServerField>([
   'postalCode',
 ]);
 
-function readSingleParam(value: string | string[] | undefined): string | undefined {
-  const raw = Array.isArray(value) ? value[0] : value;
-  const trimmed = raw?.trim();
-  return trimmed ? trimmed : undefined;
+export interface UseAddressFormOptions {
+  visible: boolean;
+  address: AddressDto | null;
+  onClose: () => void;
+  onSaved?: (saved: AddressDto) => void;
 }
 
 export interface UseAddressFormResult {
   control: Control<AddressFormValues>;
   isEditMode: boolean;
-  isInitialLoading: boolean;
-  isNotFound: boolean;
-  isError: boolean;
-  loadError: unknown;
   isSubmitting: boolean;
   serverError: string | null;
   refs: {
@@ -53,22 +40,39 @@ export interface UseAddressFormResult {
   };
   handlers: {
     clearServerError: () => void;
-    handleBack: () => void;
-    handleRetry: () => void;
+    handleClose: () => void;
     submitForm: () => void;
   };
 }
 
-export function useAddressForm(): UseAddressFormResult {
-  const router = useRouter();
+function toFormValues(address: AddressDto | null): AddressFormValues {
+  if (!address) {
+    return {
+      alias: '',
+      details: '',
+      phone: '',
+      city: '',
+      postalCode: '',
+    };
+  }
+  return {
+    alias: address.alias,
+    details: address.details,
+    phone: address.phone,
+    city: address.city,
+    postalCode: address.postalCode ?? '',
+  };
+}
+
+export function useAddressForm({
+  visible,
+  address,
+  onClose,
+  onSaved,
+}: UseAddressFormOptions): UseAddressFormResult {
   const { t } = useTranslation();
   const { notify } = useToast();
 
-  const params = useLocalSearchParams<{ addressId?: string | string[] }>();
-  const addressId = readSingleParam(params.addressId);
-  const isEditMode = Boolean(addressId);
-
-  const addressesQuery = useAddressesQuery({ enabled: isEditMode });
   const createMutation = useCreateAddressMutation();
   const updateMutation = useUpdateAddressMutation();
 
@@ -76,83 +80,62 @@ export function useAddressForm(): UseAddressFormResult {
   const postalCodeRef = useRef<ComponentRef<typeof TextInput>>(null);
   const detailsRef = useRef<ComponentRef<typeof TextInput>>(null);
   const phoneRef = useRef<ComponentRef<typeof TextInput>>(null);
-  const syncedAddressIdRef = useRef<string | null>(null);
 
-  const [serverError, setServerError] = useState<string | null>(null);
+  const sessionKey = visible ? `open:${address?._id ?? 'new'}` : 'closed';
+  const [serverErrorState, setServerErrorState] = useState<{
+    sessionKey: string;
+    message: string;
+  } | null>(null);
+  const serverError =
+    serverErrorState && serverErrorState.sessionKey === sessionKey
+      ? serverErrorState.message
+      : null;
 
-  const existingAddress = useMemo(() => {
-    if (!isEditMode || !addressId || !addressesQuery.data) {
-      return undefined;
-    }
-    return addressesQuery.data.find((item) => item._id === addressId);
-  }, [addressId, addressesQuery.data, isEditMode]);
+  const isEditMode = Boolean(address);
+  const isSubmitting = createMutation.isPending || updateMutation.isPending;
 
   const { control, handleSubmit, reset, setError } = useForm<AddressFormValues>({
     resolver: zodResolver(addressSchema),
-    defaultValues: {
-      alias: '',
-      details: '',
-      phone: '',
-      city: '',
-      postalCode: '',
-    },
+    defaultValues: toFormValues(address),
   });
 
   useEffect(() => {
-    if (!isEditMode || !existingAddress) {
+    if (!visible) {
       return;
     }
-    if (syncedAddressIdRef.current === existingAddress._id) {
-      return;
-    }
-    syncedAddressIdRef.current = existingAddress._id;
-    reset({
-      alias: existingAddress.alias,
-      details: existingAddress.details,
-      phone: existingAddress.phone,
-      city: existingAddress.city,
-      postalCode: existingAddress.postalCode ?? '',
-    });
-  }, [existingAddress, isEditMode, reset]);
-
-  const isInitialLoading = isEditMode && addressesQuery.isPending && !addressesQuery.data;
-  const isError = isEditMode && addressesQuery.isError && !addressesQuery.data;
-  const isNotFound =
-    isEditMode && !isInitialLoading && !isError && Boolean(addressesQuery.data) && !existingAddress;
-  const isSubmitting = createMutation.isPending || updateMutation.isPending;
+    reset(toFormValues(address));
+  }, [address, reset, visible]);
 
   const clearServerError = useCallback(() => {
-    setServerError((current) => (current ? null : current));
+    setServerErrorState((current) => (current ? null : current));
   }, []);
 
-  const handleBack = useCallback(() => {
-    if (router.canGoBack()) {
-      router.back();
+  const handleClose = useCallback(() => {
+    if (isSubmitting) {
       return;
     }
-    router.replace(ROUTES.ADDRESSES as unknown as Href);
-  }, [router]);
-
-  const handleRetry = useCallback(() => {
-    void addressesQuery.refetch();
-  }, [addressesQuery]);
+    setServerErrorState(null);
+    onClose();
+  }, [isSubmitting, onClose]);
 
   const onSubmit = useCallback(
     async (values: AddressFormValues) => {
-      setServerError(null);
+      setServerErrorState(null);
 
       try {
-        if (isEditMode && addressId) {
-          await updateMutation.mutateAsync({
-            addressId,
+        let saved: AddressDto;
+        if (address) {
+          saved = await updateMutation.mutateAsync({
+            addressId: address._id,
             payload: values,
           });
           notify(t('addresses.form.updateSuccess'), { tone: 'success' });
         } else {
-          await createMutation.mutateAsync(values);
+          saved = await createMutation.mutateAsync(values);
           notify(t('addresses.form.createSuccess'), { tone: 'success' });
         }
-        handleBack();
+        onSaved?.(saved);
+        onClose();
       } catch (error) {
         const mapped = mapAddressesError(error, t);
         let appliedFieldError = false;
@@ -170,11 +153,11 @@ export function useAddressForm(): UseAddressFormResult {
         }
 
         if (!appliedFieldError) {
-          setServerError(mapped.message);
+          setServerErrorState({ sessionKey, message: mapped.message });
         }
       }
     },
-    [addressId, createMutation, handleBack, isEditMode, notify, setError, t, updateMutation],
+    [address, createMutation, notify, onClose, onSaved, sessionKey, setError, t, updateMutation],
   );
 
   const submitForm = useCallback(() => {
@@ -184,10 +167,6 @@ export function useAddressForm(): UseAddressFormResult {
   return {
     control,
     isEditMode,
-    isInitialLoading,
-    isNotFound,
-    isError,
-    loadError: addressesQuery.error,
     isSubmitting,
     serverError,
     refs: {
@@ -198,8 +177,7 @@ export function useAddressForm(): UseAddressFormResult {
     },
     handlers: {
       clearServerError,
-      handleBack,
-      handleRetry,
+      handleClose,
       submitForm,
     },
   };

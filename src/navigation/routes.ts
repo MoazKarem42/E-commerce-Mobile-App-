@@ -19,7 +19,6 @@ export const ROUTES = {
   CHECKOUT_PAYMENT_RETURN: '/checkout/payment-return',
   ORDERS: '/orders',
   ADDRESSES: '/addresses',
-  ADDRESSES_FORM: '/addresses/form',
   PROFILE_EDIT: '/profile/edit',
   PROFILE_CHANGE_PASSWORD: '/profile/change-password',
   DESIGN_SYSTEM: '/design-system',
@@ -35,13 +34,6 @@ export function getOrderDetailRoute(id: string): `/orders/${string}` {
 
 export function getProductReviewsRoute(productId: string): `/reviews/${string}` {
   return `/reviews/${encodeURIComponent(productId)}`;
-}
-
-export function addressFormRoute(addressId?: string) {
-  return {
-    pathname: ROUTES.ADDRESSES_FORM,
-    params: addressId ? { addressId } : {},
-  } as const;
 }
 
 export function checkoutConfirmationRoute(orderId: string) {

@@ -5,15 +5,11 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { OrderSummaryRow } from '@/components/commerce/OrderSummaryCard';
+import type { AddressDto } from '@/features/addresses';
 import { EMPTY_CART, useCartQuery } from '@/features/cart';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
-import {
-  addressFormRoute,
-  checkoutConfirmationRoute,
-  checkoutPaymentReturnRoute,
-  ROUTES,
-} from '@/navigation/routes';
+import { checkoutConfirmationRoute, checkoutPaymentReturnRoute, ROUTES } from '@/navigation/routes';
 import { queryKeys } from '@/services/query/query-keys';
 import { formatCurrency } from '@/utils/format';
 
@@ -52,6 +48,7 @@ export function useCheckoutScreen() {
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAddressSheetVisible, setIsAddressSheetVisible] = useState(false);
 
   // Synchronous submission lock and order id ref prevent duplicate POST /orders calls.
   const isSubmittingRef = useRef(false);
@@ -170,8 +167,18 @@ export function useCheckoutScreen() {
   }, [addressesQuery]);
 
   const handleAddAddress = useCallback(() => {
-    router.push(addressFormRoute() as unknown as Href);
-  }, [router]);
+    setIsAddressSheetVisible(true);
+  }, []);
+
+  const handleCloseAddressSheet = useCallback(() => {
+    setIsAddressSheetVisible(false);
+  }, []);
+
+  const handleAddressSaved = useCallback((saved: AddressDto) => {
+    setSubmitError(null);
+    setManualAddressId(saved._id);
+    setIsAddressSheetVisible(false);
+  }, []);
 
   const handleRetryLoad = useCallback(() => {
     void Promise.allSettled([cartQuery.refetch(), addressesQuery.refetch()]);
@@ -289,6 +296,7 @@ export function useCheckoutScreen() {
     isCartEmpty,
     isRefreshing,
     isSubmitting,
+    isAddressSheetVisible,
     canPlaceOrder,
     handlers: {
       handleBack,
@@ -296,6 +304,8 @@ export function useCheckoutScreen() {
       handleRefresh,
       handleRefreshAddresses,
       handleAddAddress,
+      handleCloseAddressSheet,
+      handleAddressSaved,
       handleRetryLoad,
       handleSelectAddress,
       handleSelectPaymentMethod,

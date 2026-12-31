@@ -8,10 +8,13 @@ import { InlineBanner } from '@/components/feedback/InlineBanner';
 import { AppTextArea } from '@/components/forms/AppTextArea';
 import { AppButton } from '@/components/ui/AppButton';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 
 import { REVIEWS_LIMITS } from '../constants';
 import { type ReviewFormValues, translateReviewValidationMessage } from '../schemas';
 import { RatingPicker } from './RatingPicker';
+
+const REVIEW_SHEET_SNAP_POINTS = ['70%', '90%'];
 
 export interface ReviewFormSheetProps {
   visible: boolean;
@@ -35,6 +38,7 @@ export function ReviewFormSheet({
   onSubmit,
 }: ReviewFormSheetProps) {
   const { theme } = useAppTheme();
+  const { rowDirection } = useDirection();
   const { t } = useTranslation();
 
   return (
@@ -42,16 +46,31 @@ export function ReviewFormSheet({
       visible={visible}
       onClose={onClose}
       title={isEditing ? t('reviews.sheetEditTitle') : t('reviews.sheetCreateTitle')}
+      snapPoints={REVIEW_SHEET_SNAP_POINTS}
       scrollable
       footer={
-        <AppButton
-          label={isEditing ? t('reviews.submitEdit') : t('reviews.submitCreate')}
-          variant="primary"
-          size="lg"
-          fullWidth
-          loading={isSubmitting}
-          onPress={onSubmit}
-        />
+        <View style={[styles.footerRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
+          <View style={styles.footerItem}>
+            <AppButton
+              label={t('common.cancel')}
+              variant="secondary"
+              size="md"
+              fullWidth
+              disabled={isSubmitting}
+              onPress={onClose}
+            />
+          </View>
+          <View style={styles.footerItem}>
+            <AppButton
+              label={isEditing ? t('reviews.submitEdit') : t('reviews.submitCreate')}
+              variant="primary"
+              size="md"
+              fullWidth
+              loading={isSubmitting}
+              onPress={onSubmit}
+            />
+          </View>
+        </View>
       }
     >
       <View style={[styles.body, { gap: theme.spacing.lg }]}>
@@ -104,5 +123,12 @@ export function ReviewFormSheet({
 const styles = StyleSheet.create({
   body: {
     width: '100%',
+  },
+  footerRow: {
+    alignItems: 'center',
+    width: '100%',
+  },
+  footerItem: {
+    flex: 1,
   },
 });

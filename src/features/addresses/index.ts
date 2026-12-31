@@ -1,4 +1,4 @@
-export { AddressesScreen, AddressFormScreen } from './components';
+export { AddressesScreen, AddressFormSheet, type AddressFormSheetProps } from './components';
 export * from './constants';
 export * from './hooks';
 export * from './schemas';

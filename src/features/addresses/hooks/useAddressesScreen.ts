@@ -1,12 +1,13 @@
-import { type Href, useRouter } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useToast } from '@/hooks/useToast';
-import { addressFormRoute, ROUTES } from '@/navigation/routes';
+import { ROUTES } from '@/navigation/routes';
 
 import { formatAddressLine } from '../constants';
 import { mapAddressesError } from '../services';
+import type { AddressDto } from '../types';
 import { useAddressesQuery } from './useAddressesQuery';
 import { useDeleteAddressMutation } from './useAddressMutations';
 
@@ -27,6 +28,8 @@ export function useAddressesScreen() {
 
   const [isRefreshing, setIsRefreshing] = useState(false);
   const [addressToDeleteId, setAddressToDeleteId] = useState<string | null>(null);
+  const [isFormSheetVisible, setIsFormSheetVisible] = useState(false);
+  const [editingAddress, setEditingAddress] = useState<AddressDto | null>(null);
 
   const addresses = useMemo(() => addressesQuery.data ?? [], [addressesQuery.data]);
 
@@ -59,15 +62,25 @@ export function useAddressesScreen() {
   }, [router]);
 
   const handleAdd = useCallback(() => {
-    router.push(addressFormRoute() as unknown as Href);
-  }, [router]);
+    setEditingAddress(null);
+    setIsFormSheetVisible(true);
+  }, []);
 
   const handleEdit = useCallback(
     (addressId: string) => {
-      router.push(addressFormRoute(addressId) as unknown as Href);
+      const target = addresses.find((item) => item._id === addressId) ?? null;
+      if (!target) {
+        return;
+      }
+      setEditingAddress(target);
+      setIsFormSheetVisible(true);
     },
-    [router],
+    [addresses],
   );
+
+  const handleCloseFormSheet = useCallback(() => {
+    setIsFormSheetVisible(false);
+  }, []);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -115,12 +128,15 @@ export function useAddressesScreen() {
     error: addressesQuery.error,
     errorMessage,
     isRefreshing,
+    isFormSheetVisible,
+    editingAddress,
     isDeleteDialogVisible: Boolean(addressToDeleteId),
     isDeleting: deleteMutation.isPending,
     handlers: {
       handleBack,
       handleAdd,
       handleEdit,
+      handleCloseFormSheet,
       handleRefresh,
       handleRetry,
       handleOpenDelete,

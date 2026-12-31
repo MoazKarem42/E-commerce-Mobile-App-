@@ -13,6 +13,7 @@ import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { AppButton } from '@/components/ui/AppButton';
+import { AddressFormSheet } from '@/features/addresses';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -39,6 +40,7 @@ export function CheckoutScreen() {
     isCartEmpty,
     isRefreshing,
     isSubmitting,
+    isAddressSheetVisible,
     canPlaceOrder,
     handlers,
   } = useCheckoutScreen();
@@ -146,7 +148,12 @@ export function CheckoutScreen() {
         {submitError ? <InlineBanner tone="danger" message={submitError} /> : null}
 
         <View style={{ gap: theme.spacing.md }}>
-          <SectionHeader title={t('checkout.deliveryAddress')} size="md" />
+          <SectionHeader
+            title={t('checkout.deliveryAddress')}
+            size="md"
+            actionLabel={addresses.length > 0 ? t('addresses.addButton') : undefined}
+            onActionPress={addresses.length > 0 ? handlers.handleAddAddress : undefined}
+          />
 
           {hasMissingPostalCodeAddresses ? (
             <InlineBanner tone="warning" message={t('checkout.missingPostalCodeBanner')} />
@@ -223,6 +230,13 @@ export function CheckoutScreen() {
           totalValue={formattedTotal}
         />
       </ScrollView>
+
+      <AddressFormSheet
+        visible={isAddressSheetVisible}
+        address={null}
+        onClose={handlers.handleCloseAddressSheet}
+        onSaved={handlers.handleAddressSaved}
+      />
     </ScreenContainer>
   );
 }

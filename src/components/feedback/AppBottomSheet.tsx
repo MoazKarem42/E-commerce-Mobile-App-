@@ -6,9 +6,17 @@ import {
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import { X } from 'lucide-react-native';
-import React, { useCallback, useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Modal, Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  Modal,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
@@ -115,7 +123,7 @@ function WebBottomSheet({
   );
 
   return (
-    <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+    <Modal visible={visible} transparent animationType="slide" onRequestClose={onClose}>
       <View
         style={[
           styles.webBackdrop,
@@ -160,7 +168,11 @@ function WebBottomSheet({
           <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
 
           {scrollable ? (
-            <ScrollView showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+            <ScrollView
+              style={styles.webScroll}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+            >
               {innerContent}
             </ScrollView>
           ) : (
@@ -209,8 +221,17 @@ function NativeBottomSheet({
   const { theme } = useAppTheme();
   const { direction } = useDirection();
   const insets = useSafeAreaInsets();
+  const { height: windowHeight } = useWindowDimensions();
   const modalRef = useRef<BottomSheetModal>(null);
   const isPresentedRef = useRef(false);
+
+  const hasExplicitSnapPoints = Boolean(snapPoints && snapPoints.length > 0);
+  const resolvedSnapPoints = useMemo(
+    () => (hasExplicitSnapPoints ? snapPoints : scrollable ? ['75%'] : undefined),
+    [hasExplicitSnapPoints, scrollable, snapPoints],
+  );
+  const useDynamicSizing = !resolvedSnapPoints;
+  const maxDynamicContentSize = useMemo(() => Math.round(windowHeight * 0.88), [windowHeight]);
 
   useEffect(() => {
     if (visible && !isPresentedRef.current) {
@@ -248,11 +269,34 @@ function NativeBottomSheet({
     paddingBottom: footer ? theme.spacing.md : Math.max(theme.spacing.xl, insets.bottom),
   };
 
+  const footerNode = footer ? (
+    <View
+      style={[
+        styles.footer,
+        {
+          backgroundColor: theme.colors.surfaceCard,
+          borderTopColor: theme.colors.border,
+          borderTopWidth: theme.sizing.borderWidth,
+          paddingHorizontal: theme.spacing.screenPadding,
+          paddingTop: theme.spacing.md,
+          paddingBottom: Math.max(theme.spacing.md, insets.bottom),
+        },
+      ]}
+    >
+      {footer}
+    </View>
+  ) : null;
+
   return (
     <BottomSheetModal
       ref={modalRef}
-      snapPoints={snapPoints}
-      enableDynamicSizing={!snapPoints}
+      snapPoints={resolvedSnapPoints}
+      enableDynamicSizing={useDynamicSizing}
+      maxDynamicContentSize={useDynamicSizing ? maxDynamicContentSize : undefined}
+      topInset={insets.top}
+      keyboardBehavior="interactive"
+      keyboardBlurBehavior="restore"
+      android_keyboardInputMode="adjustResize"
       enablePanDownToClose
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
@@ -260,7 +304,7 @@ function NativeBottomSheet({
         backgroundColor: theme.colors.surfaceCard,
         borderTopLeftRadius: theme.radius.sheet,
         borderTopRightRadius: theme.radius.sheet,
-        borderTopWidth: 1,
+        borderTopWidth: theme.sizing.borderWidth,
         borderColor: theme.colors.border,
       }}
       handleIndicatorStyle={{
@@ -269,37 +313,26 @@ function NativeBottomSheet({
         height: 4,
       }}
     >
-      <View style={[styles.nativeContent, { direction }]}>
-        <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
-
-        {scrollable ? (
+      {scrollable ? (
+        <View style={[styles.nativeContent, { direction }]}>
+          <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
           <BottomSheetScrollView
+            style={styles.scrollView}
             showsVerticalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
             contentContainerStyle={bodyPaddingStyle}
           >
             {children}
           </BottomSheetScrollView>
-        ) : (
-          <BottomSheetView style={bodyPaddingStyle}>{children}</BottomSheetView>
-        )}
-
-        {footer ? (
-          <View
-            style={[
-              styles.footer,
-              {
-                borderTopColor: theme.colors.border,
-                paddingHorizontal: theme.spacing.screenPadding,
-                paddingTop: theme.spacing.md,
-                paddingBottom: Math.max(theme.spacing.md, insets.bottom),
-              },
-            ]}
-          >
-            {footer}
-          </View>
-        ) : null}
-      </View>
+          {footerNode}
+        </View>
+      ) : (
+        <BottomSheetView style={[styles.dynamicContent, { direction }]}>
+          <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
+          <View style={bodyPaddingStyle}>{children}</View>
+          {footerNode}
+        </BottomSheetView>
+      )}
     </BottomSheetModal>
   );
 }
@@ -311,14 +344,23 @@ const styles = StyleSheet.create({
   },
   webSheet: {
     width: '100%',
-    maxHeight: '85%',
+    maxHeight: '88%',
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderRightWidth: 1,
     overflow: 'hidden',
   },
+  webScroll: {
+    flexShrink: 1,
+  },
   nativeContent: {
     flex: 1,
+  },
+  scrollView: {
+    flex: 1,
+  },
+  dynamicContent: {
+    width: '100%',
   },
   handleRow: {
     alignItems: 'center',
@@ -347,5 +389,6 @@ const styles = StyleSheet.create({
   },
   footer: {
     borderTopWidth: 1,
+    flexShrink: 0,
   },
 });

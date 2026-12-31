@@ -12,7 +12,6 @@ export default function AddressesStackLayout() {
   return (
     <Stack screenOptions={{ ...createStackScreenOptions(theme, language), headerShown: false }}>
       <Stack.Screen name="index" options={{ headerShown: false }} />
-      <Stack.Screen name="form" options={{ headerShown: false }} />
     </Stack>
   );
 }

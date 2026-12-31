@@ -15,6 +15,7 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { type AddressCardViewModel, useAddressesScreen } from '../hooks/useAddressesScreen';
+import { AddressFormSheet } from './AddressFormSheet';
 
 const SKELETON_ROWS = [0, 1, 2];
 
@@ -30,6 +31,8 @@ export function AddressesScreen() {
     error,
     errorMessage,
     isRefreshing,
+    isFormSheetVisible,
+    editingAddress,
     isDeleteDialogVisible,
     isDeleting,
     handlers,
@@ -69,10 +72,11 @@ export function AddressesScreen() {
     />
   );
 
-  if (isInitialLoading) {
-    return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
+  return (
+    <ScreenContainer scroll={false} padded={false}>
+      {header}
+
+      {isInitialLoading ? (
         <View
           style={[
             styles.skeletonList,
@@ -100,14 +104,7 @@ export function AddressesScreen() {
             </View>
           ))}
         </View>
-      </ScreenContainer>
-    );
-  }
-
-  if (isError) {
-    return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
+      ) : isError ? (
         <View
           style={[
             styles.stateContainer,
@@ -125,14 +122,7 @@ export function AddressesScreen() {
             onRetry={handlers.handleRetry}
           />
         </View>
-      </ScreenContainer>
-    );
-  }
-
-  if (isEmpty) {
-    return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
+      ) : isEmpty ? (
         <View style={[styles.centeredState, { paddingHorizontal: theme.spacing.screenPadding }]}>
           <EmptyState
             icon={MapPin}
@@ -143,43 +133,44 @@ export function AddressesScreen() {
             onAction={handlers.handleAdd}
           />
         </View>
-      </ScreenContainer>
-    );
-  }
+      ) : (
+        <FlatList
+          data={addressCards}
+          keyExtractor={(item) => item.id}
+          renderItem={renderItem}
+          ListHeaderComponent={
+            <AppText
+              variant="bodySmall"
+              color="textSecondary"
+              style={{ marginBottom: theme.spacing.xs }}
+            >
+              {t('addresses.subtitle')}
+            </AppText>
+          }
+          contentContainerStyle={[
+            styles.listContent,
+            {
+              paddingHorizontal: theme.spacing.screenPadding,
+              paddingTop: theme.spacing.lg,
+              paddingBottom: theme.spacing.xxxl,
+              gap: theme.spacing.listGap,
+            },
+          ]}
+          showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={() => void handlers.handleRefresh()}
+              tintColor={theme.colors.accent}
+            />
+          }
+        />
+      )}
 
-  return (
-    <ScreenContainer scroll={false} padded={false}>
-      {header}
-      <FlatList
-        data={addressCards}
-        keyExtractor={(item) => item.id}
-        renderItem={renderItem}
-        ListHeaderComponent={
-          <AppText
-            variant="bodySmall"
-            color="textSecondary"
-            style={{ marginBottom: theme.spacing.xs }}
-          >
-            {t('addresses.subtitle')}
-          </AppText>
-        }
-        contentContainerStyle={[
-          styles.listContent,
-          {
-            paddingHorizontal: theme.spacing.screenPadding,
-            paddingTop: theme.spacing.lg,
-            paddingBottom: theme.spacing.xxxl,
-            gap: theme.spacing.listGap,
-          },
-        ]}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isRefreshing}
-            onRefresh={() => void handlers.handleRefresh()}
-            tintColor={theme.colors.accent}
-          />
-        }
+      <AddressFormSheet
+        visible={isFormSheetVisible}
+        address={editingAddress}
+        onClose={handlers.handleCloseFormSheet}
       />
 
       <ConfirmationDialog
