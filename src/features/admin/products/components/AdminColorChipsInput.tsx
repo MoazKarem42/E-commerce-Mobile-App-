@@ -80,7 +80,6 @@ export function AdminColorChipsInput({
               autoCapitalize="words"
               returnKeyType="done"
               onSubmitEditing={handleAdd}
-              forceLTR
             />
           </View>
           <AppButton

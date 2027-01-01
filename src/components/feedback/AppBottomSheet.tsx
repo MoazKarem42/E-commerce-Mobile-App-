@@ -6,7 +6,7 @@ import {
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import { X } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo, useRef } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
   Modal,
@@ -22,6 +22,12 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
+
+const BottomSheetInputContext = createContext(false);
+
+export function useIsInsideBottomSheet(): boolean {
+  return useContext(BottomSheetInputContext);
+}
 
 export interface AppBottomSheetProps {
   visible: boolean;
@@ -147,7 +153,7 @@ function WebBottomSheet({
             styles.webSheet,
             theme.elevation.floating,
             {
-              backgroundColor: theme.colors.surfaceCard,
+              backgroundColor: theme.colors.surfaceElevated,
               borderColor: theme.colors.border,
               borderTopWidth: theme.sizing.borderWidth,
               borderStartWidth: theme.sizing.borderWidth,
@@ -262,10 +268,10 @@ function NativeBottomSheet({
         appearsOnIndex={0}
         disappearsOnIndex={-1}
         pressBehavior="close"
-        opacity={0.68}
+        opacity={theme.isDark ? 0.68 : 0.45}
       />
     ),
-    [],
+    [theme.isDark],
   );
 
   const bodyPaddingStyle = {
@@ -279,7 +285,7 @@ function NativeBottomSheet({
       style={[
         styles.footer,
         {
-          backgroundColor: theme.colors.surfaceCard,
+          backgroundColor: theme.colors.surfaceElevated,
           borderTopColor: theme.colors.border,
           borderTopWidth: theme.sizing.borderWidth,
           paddingHorizontal: theme.spacing.screenPadding,
@@ -306,7 +312,7 @@ function NativeBottomSheet({
       onDismiss={handleDismiss}
       backdropComponent={renderBackdrop}
       backgroundStyle={{
-        backgroundColor: theme.colors.surfaceCard,
+        backgroundColor: theme.colors.surfaceElevated,
         borderTopStartRadius: theme.radius.sheet,
         borderTopEndRadius: theme.radius.sheet,
         borderTopWidth: theme.sizing.borderWidth,
@@ -318,26 +324,28 @@ function NativeBottomSheet({
         height: 4,
       }}
     >
-      {scrollable ? (
-        <View style={[styles.nativeContent, { direction }]}>
-          <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
-          <BottomSheetScrollView
-            style={styles.scrollView}
-            showsVerticalScrollIndicator={false}
-            keyboardShouldPersistTaps="handled"
-            contentContainerStyle={bodyPaddingStyle}
-          >
-            {children}
-          </BottomSheetScrollView>
-          {footerNode}
-        </View>
-      ) : (
-        <BottomSheetView style={[styles.dynamicContent, { direction }]}>
-          <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
-          <View style={bodyPaddingStyle}>{children}</View>
-          {footerNode}
-        </BottomSheetView>
-      )}
+      <BottomSheetInputContext.Provider value>
+        {scrollable ? (
+          <View style={[styles.nativeContent, { direction }]}>
+            <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
+            <BottomSheetScrollView
+              style={styles.scrollView}
+              showsVerticalScrollIndicator={false}
+              keyboardShouldPersistTaps="handled"
+              contentContainerStyle={bodyPaddingStyle}
+            >
+              {children}
+            </BottomSheetScrollView>
+            {footerNode}
+          </View>
+        ) : (
+          <BottomSheetView style={[styles.dynamicContent, { direction }]}>
+            <SheetHeader title={title} subtitle={subtitle} onClose={onClose} />
+            <View style={bodyPaddingStyle}>{children}</View>
+            {footerNode}
+          </BottomSheetView>
+        )}
+      </BottomSheetInputContext.Provider>
     </BottomSheetModal>
   );
 }

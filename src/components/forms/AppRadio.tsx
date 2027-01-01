@@ -60,7 +60,7 @@ export function AppRadio({
           borderRadius: theme.radius.card,
           borderWidth: theme.sizing.borderWidth,
           borderColor: selected ? theme.colors.borderSelected : theme.colors.border,
-          padding: theme.spacing.md + theme.spacing.xxs,
+          padding: theme.spacing.cardPaddingCompact,
         },
         style,
       ]}

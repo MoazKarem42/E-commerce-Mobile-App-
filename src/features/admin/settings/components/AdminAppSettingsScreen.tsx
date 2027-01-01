@@ -1,6 +1,6 @@
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { SegmentedControl } from '@/components/forms/SegmentedControl';
 import { ListGroup } from '@/components/layout/ListGroup';
@@ -11,12 +11,14 @@ import { AppText } from '@/components/ui/AppText';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AdminHeader } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { useAdminAppSettingsScreen } from '../hooks';
 
 export function AdminAppSettingsScreen() {
   const { theme } = useAppTheme();
+  const { textAlignEnd } = useDirection();
   const { t } = useTranslation();
   const {
     themeMode,
@@ -44,12 +46,11 @@ export function AdminAppSettingsScreen() {
         onBackPress={handlers.onBack}
       />
 
-      <ScreenContainer
-        scroll
-        padded
-        backgroundVariant="primary"
-        edges={[]}
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          paddingHorizontal: theme.spacing.screenPadding,
           gap: theme.spacing.section,
           paddingTop: theme.spacing.lg,
           paddingBottom: theme.spacing.xxxl,
@@ -111,7 +112,7 @@ export function AdminAppSettingsScreen() {
                 variant="bodySmall"
                 color="textSecondary"
                 numberOfLines={1}
-                style={styles.ltrValue}
+                style={[styles.ltrValue, { textAlign: textAlignEnd }]}
               >
                 {environmentValue}
               </AppText>
@@ -133,15 +134,17 @@ export function AdminAppSettingsScreen() {
           fullWidth
           onPress={handlers.onSwitchToStore}
         />
-      </ScreenContainer>
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
   ltrValue: {
     writingDirection: 'ltr',
-    textAlign: 'right',
     flexShrink: 1,
     maxWidth: '62%',
   },

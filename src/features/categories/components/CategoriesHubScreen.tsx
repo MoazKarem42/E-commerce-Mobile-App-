@@ -10,7 +10,6 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { AppButton } from '@/components/ui/AppButton';
-import { AppText } from '@/components/ui/AppText';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { BrandsSkeleton } from '@/features/brands';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -27,7 +26,6 @@ export function CategoriesHubScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
   const {
-    greeting,
     categories,
     subCategories,
     hasMoreSubCategories,
@@ -50,14 +48,13 @@ export function CategoriesHubScreen() {
     <ScreenContainer
       scroll={false}
       padded={false}
-      backgroundVariant="secondary"
+      backgroundVariant="primary"
       edges={['top', 'left', 'right']}
     >
       <AppHeader
-        greeting={greeting}
+        brandName={t('categories.hubTitle')}
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={handlers.handleToggleLanguage}
-        onNotificationPress={handlers.handleNotificationPress}
       />
 
       <ScrollView
@@ -80,15 +77,6 @@ export function CategoriesHubScreen() {
           />
         }
       >
-        <View style={{ gap: theme.spacing.xs }}>
-          <AppText variant="display" color="textPrimary">
-            {t('categories.hubTitle')}
-          </AppText>
-          <AppText variant="body" color="textSecondary">
-            {t('categories.hubSubtitle')}
-          </AppText>
-        </View>
-
         <View style={{ gap: theme.spacing.md }}>
           <SectionHeader
             size="lg"

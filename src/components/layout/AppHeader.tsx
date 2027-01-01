@@ -1,13 +1,11 @@
-import { Image } from 'expo-image';
 import { Bell, Globe } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { BrandMark } from '@/components/common/BrandMark';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
-
-import brandMark from '../../../assets/brand-mark.png';
 
 export interface AppHeaderProps {
   greeting?: string;
@@ -53,12 +51,7 @@ export function AppHeader({
     >
       <View style={styles.brandBlock}>
         <View style={[styles.brandRow, { gap: theme.spacing.sm }]}>
-          <Image
-            source={brandMark}
-            contentFit="contain"
-            style={[styles.brandMark, { borderRadius: theme.radius.sm }]}
-            accessible={false}
-          />
+          <BrandMark size={24} />
           <AppText variant="sectionTitle" color="textPrimary" numberOfLines={1}>
             {resolvedBrand}
           </AppText>
@@ -134,7 +127,7 @@ export function AppHeader({
                   },
                 ]}
               >
-                <AppText variant="overline" color="accentForeground" tabularNums>
+                <AppText variant="caption" weight="bold" color="accentForeground" tabularNums>
                   {notificationBadge}
                 </AppText>
               </View>
@@ -162,10 +155,6 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  brandMark: {
-    width: 24,
-    height: 24,
   },
   actions: {
     flexDirection: 'row',

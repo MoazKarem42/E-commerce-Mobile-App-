@@ -49,7 +49,7 @@ export function BrandCard({
     <AppSurface
       variant="card"
       radius="card"
-      padding="md"
+      padding={isIcon ? 'md' : 'sm'}
       onPress={onPress}
       accessibilityLabel={subtitle ? `${name}, ${subtitle}` : name}
       style={[
@@ -65,10 +65,8 @@ export function BrandCard({
           style={[
             styles.iconWell,
             {
-              backgroundColor: theme.colors.surfaceControl,
+              backgroundColor: imageSource ? theme.colors.background : theme.colors.surfaceControl,
               borderRadius: theme.radius.full,
-              borderColor: theme.colors.border,
-              borderWidth: theme.sizing.borderWidth,
             },
           ]}
         >
@@ -78,7 +76,7 @@ export function BrandCard({
             <Icon
               size={theme.sizing.iconSize.lg}
               color={theme.colors.textPrimary}
-              strokeWidth={1.75}
+              strokeWidth={theme.sizing.iconStroke.regular}
             />
           ) : (
             <AppText variant="label" color="textPrimary" weight="semibold" align="center">
@@ -89,10 +87,12 @@ export function BrandCard({
       ) : null}
 
       <AppText
-        variant={isIcon ? 'caption' : 'title'}
+        variant={isIcon ? 'caption' : 'bodyMedium'}
         color="textPrimary"
         align="center"
         numberOfLines={1}
+        adjustsFontSizeToFit
+        minimumFontScale={0.8}
       >
         {name}
       </AppText>

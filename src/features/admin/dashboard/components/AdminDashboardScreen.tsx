@@ -159,6 +159,16 @@ export function AdminDashboardScreen() {
               )}
             </View>
 
+            <DashboardRecentOrders
+              orders={recentOrders}
+              isLoading={isOrdersLoading}
+              isError={isOrdersError}
+              error={ordersError}
+              onRetry={handlers.retryOrders}
+              onOrderPress={handlers.openOrderDetail}
+              onViewAll={handlers.openOrders}
+            />
+
             <DashboardQuickActions
               onAddProduct={handlers.openAddProduct}
               onAddCategory={handlers.openAddCategory}
@@ -167,58 +177,8 @@ export function AdminDashboardScreen() {
             />
 
             <View style={{ gap: theme.spacing.md }}>
-              <SectionHeader title={t('admin.dashboard.modules.title')} size="md" />
-              <ListGroup>
-                <ListRow
-                  title={t('admin.nav.products')}
-                  subtitle={t('admin.dashboard.modules.productsDesc')}
-                  leadingIcon={Package}
-                  trailing={
-                    <AppText variant="bodySmall" color="textMuted" tabularNums>
-                      {formatCountValue(counts?.productsCount)}
-                    </AppText>
-                  }
-                  onPress={handlers.openProducts}
-                />
-                <ListRow
-                  title={t('admin.nav.categories')}
-                  subtitle={t('admin.dashboard.modules.categoriesDesc')}
-                  leadingIcon={FolderTree}
-                  trailing={
-                    <AppText variant="bodySmall" color="textMuted" tabularNums>
-                      {categoriesModuleTrailing}
-                    </AppText>
-                  }
-                  onPress={handlers.openCategories}
-                />
-                <ListRow
-                  title={t('admin.nav.brands')}
-                  subtitle={t('admin.dashboard.modules.brandsDesc')}
-                  leadingIcon={Tag}
-                  trailing={
-                    <AppText variant="bodySmall" color="textMuted" tabularNums>
-                      {formatCountValue(counts?.brandsCount)}
-                    </AppText>
-                  }
-                  onPress={handlers.openBrands}
-                />
-              </ListGroup>
-            </View>
-
-            <View style={{ gap: theme.spacing.md }}>
               <SectionHeader title={t('admin.dashboard.modules.commerceTitle')} size="md" />
               <ListGroup>
-                <ListRow
-                  title={t('admin.nav.orders')}
-                  subtitle={t('admin.dashboard.modules.ordersDesc')}
-                  leadingIcon={ShoppingBag}
-                  trailing={
-                    <AppText variant="bodySmall" color="textMuted" tabularNums>
-                      {formatCountValue(counts?.ordersCount)}
-                    </AppText>
-                  }
-                  onPress={handlers.openOrders}
-                />
                 <ListRow
                   title={t('admin.nav.coupons')}
                   subtitle={t('admin.dashboard.modules.couponsDesc')}
@@ -247,15 +207,6 @@ export function AdminDashboardScreen() {
                   }
                   onPress={handlers.openReviews}
                 />
-              </ListGroup>
-            </View>
-
-            <View style={{ gap: theme.spacing.md }}>
-              <SectionHeader
-                title={t('admin.dashboard.modules.contentAndSettingsTitle')}
-                size="md"
-              />
-              <ListGroup>
                 <ListRow
                   title={t('admin.nav.blogs')}
                   subtitle={t('admin.dashboard.modules.blogsDesc')}
@@ -281,6 +232,28 @@ export function AdminDashboardScreen() {
                   onPress={handlers.openContent}
                 />
                 <ListRow
+                  title={t('admin.nav.categories')}
+                  subtitle={t('admin.dashboard.modules.categoriesDesc')}
+                  leadingIcon={FolderTree}
+                  trailing={
+                    <AppText variant="bodySmall" color="textMuted" tabularNums>
+                      {categoriesModuleTrailing}
+                    </AppText>
+                  }
+                  onPress={handlers.openCategories}
+                />
+                <ListRow
+                  title={t('admin.nav.brands')}
+                  subtitle={t('admin.dashboard.modules.brandsDesc')}
+                  leadingIcon={Tag}
+                  trailing={
+                    <AppText variant="bodySmall" color="textMuted" tabularNums>
+                      {formatCountValue(counts?.brandsCount)}
+                    </AppText>
+                  }
+                  onPress={handlers.openBrands}
+                />
+                <ListRow
                   title={t('admin.nav.settings')}
                   subtitle={t('admin.dashboard.modules.settingsDesc')}
                   leadingIcon={Settings}
@@ -288,16 +261,6 @@ export function AdminDashboardScreen() {
                 />
               </ListGroup>
             </View>
-
-            <DashboardRecentOrders
-              orders={recentOrders}
-              isLoading={isOrdersLoading}
-              isError={isOrdersError}
-              error={ordersError}
-              onRetry={handlers.retryOrders}
-              onOrderPress={handlers.openOrderDetail}
-              onViewAll={handlers.openOrders}
-            />
           </>
         )}
       </ScrollView>

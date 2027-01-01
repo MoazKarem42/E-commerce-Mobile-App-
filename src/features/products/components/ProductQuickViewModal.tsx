@@ -28,7 +28,6 @@ export interface ProductQuickViewModalProps {
 }
 
 const THUMB_SIZE = 104;
-const QUICK_VIEW_SNAP_POINTS = ['75%', '90%'];
 
 export function ProductQuickViewModal({ product, onClose }: ProductQuickViewModalProps) {
   const { theme } = useAppTheme();
@@ -94,8 +93,7 @@ export function ProductQuickViewModal({ product, onClose }: ProductQuickViewModa
       visible={vm.visible}
       onClose={onClose}
       title={t('quickView.title')}
-      snapPoints={QUICK_VIEW_SNAP_POINTS}
-      scrollable
+      scrollable={false}
       footer={footer}
     >
       {vm.hasProduct ? (

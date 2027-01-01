@@ -169,8 +169,6 @@ export function AddressFormSheet({ visible, address, onClose, onSaved }: Address
               error={translateAddressValidationMessage(error?.message, t)}
               required
               disabled={isSubmitting}
-              returnKeyType="next"
-              onSubmitEditing={() => refs.phoneRef.current?.focus()}
             />
           )}
         />

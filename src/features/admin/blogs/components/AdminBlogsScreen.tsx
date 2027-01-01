@@ -193,7 +193,7 @@ export function AdminBlogsScreen() {
         )}
       </View>
 
-      {!isInitialLoading && !isErrorState && articles.length > 0 ? (
+      {!isInitialLoading && !isErrorState && (articles.length > 0 || page > 1) ? (
         <Pagination
           page={page}
           pageSize={pageSize}

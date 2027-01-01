@@ -5,6 +5,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 
 export interface BottomNavItem {
   key: string;
@@ -30,6 +31,7 @@ export function BottomNavigation({
   style,
 }: BottomNavigationProps) {
   const { theme } = useAppTheme();
+  const { direction } = useDirection();
   const insets = useSafeAreaInsets();
 
   const bottomPadding = includeSafeAreaBottom
@@ -46,6 +48,7 @@ export function BottomNavigation({
           borderTopColor: theme.colors.border,
           paddingTop: theme.spacing.xs,
           paddingBottom: bottomPadding,
+          direction,
         },
         style,
       ]}
@@ -89,7 +92,7 @@ export function BottomNavigation({
                   style={[
                     styles.badge,
                     {
-                      top: -(theme.spacing.xs + theme.spacing.xxs),
+                      top: -theme.spacing.xs2,
                       end: -(theme.spacing.sm + theme.spacing.xxs),
                       backgroundColor: theme.colors.accent,
                       borderColor: theme.colors.surface,
@@ -98,7 +101,7 @@ export function BottomNavigation({
                     },
                   ]}
                 >
-                  <AppText variant="overline" color="accentForeground" tabularNums>
+                  <AppText variant="caption" weight="bold" color="accentForeground" tabularNums>
                     {badgeLabel}
                   </AppText>
                 </View>

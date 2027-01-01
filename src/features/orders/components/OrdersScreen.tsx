@@ -8,7 +8,7 @@ import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
-import { ListRowSkeleton } from '@/components/feedback/Skeleton';
+import { OrderCardSkeleton } from '@/components/feedback/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';
 import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
@@ -115,7 +115,7 @@ export function OrdersScreen() {
 
   if (isInitialLoading) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
         {header}
         <View
           style={[
@@ -128,20 +128,7 @@ export function OrdersScreen() {
           ]}
         >
           {SKELETON_ROWS.map((index) => (
-            <View
-              key={index}
-              style={[
-                styles.skeletonCard,
-                {
-                  backgroundColor: theme.colors.surfaceCard,
-                  borderColor: theme.colors.border,
-                  borderWidth: theme.sizing.borderWidth,
-                  borderRadius: theme.radius.card,
-                },
-              ]}
-            >
-              <ListRowSkeleton showAvatar showTrailing />
-            </View>
+            <OrderCardSkeleton key={index} />
           ))}
         </View>
       </ScreenContainer>
@@ -150,7 +137,7 @@ export function OrdersScreen() {
 
   if (isError) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
         {header}
         <View
           style={[
@@ -175,7 +162,7 @@ export function OrdersScreen() {
 
   if (isEmpty) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
         {header}
         <View style={[styles.centeredState, { paddingHorizontal: theme.spacing.screenPadding }]}>
           <EmptyState
@@ -192,7 +179,7 @@ export function OrdersScreen() {
   }
 
   return (
-    <ScreenContainer scroll={false} padded={false}>
+    <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
       {header}
       <FlatList
         data={orderCards}

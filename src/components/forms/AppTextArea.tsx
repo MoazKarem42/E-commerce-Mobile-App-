@@ -1,5 +1,7 @@
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import React, { type ComponentRef, forwardRef, useState } from 'react';
 import {
+  Platform,
   type StyleProp,
   StyleSheet,
   TextInput,
@@ -8,6 +10,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { useIsInsideBottomSheet } from '@/components/feedback/AppBottomSheet';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
@@ -53,7 +56,13 @@ export const AppTextArea = forwardRef<ComponentRef<typeof TextInput>, AppTextAre
   ) {
     const { theme } = useAppTheme();
     const { language, textAlign, writingDirection } = useDirection();
+    const isInsideSheet = useIsInsideBottomSheet();
     const [isFocused, setIsFocused] = useState(false);
+
+    const InputComponent =
+      Platform.OS !== 'web' && isInsideSheet
+        ? (BottomSheetTextInput as unknown as typeof TextInput)
+        : TextInput;
 
     const hasError = Boolean(error);
     const isEditable = !disabled && !readOnly && (editable ?? true);
@@ -88,14 +97,14 @@ export const AppTextArea = forwardRef<ComponentRef<typeof TextInput>, AppTextAre
                 ? theme.colors.borderError
                 : isFocused && isEditable
                   ? theme.colors.borderFocus
-                  : theme.colors.border,
+                  : theme.colors.borderStrong,
               borderRadius: theme.radius.input,
               padding: theme.spacing.md,
               opacity: disabled ? 0.55 : 1,
             },
           ]}
         >
-          <TextInput
+          <InputComponent
             ref={ref}
             multiline
             textAlignVertical="top"

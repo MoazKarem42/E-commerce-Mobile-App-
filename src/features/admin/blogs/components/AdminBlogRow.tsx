@@ -98,7 +98,7 @@ export function AdminBlogRow({
               borderTopColor: theme.colors.borderSubtle,
               borderTopWidth: theme.sizing.borderWidth,
               paddingTop: theme.spacing.sm,
-              gap: theme.spacing.sm,
+              gap: theme.spacing.md,
             },
           ]}
         >

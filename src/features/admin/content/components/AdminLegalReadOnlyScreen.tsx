@@ -1,7 +1,7 @@
 import { ExternalLink } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { InlineBanner } from '@/components/feedback/InlineBanner';
 import { StickyActionBar } from '@/components/layout/StickyActionBar';
@@ -12,6 +12,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AdminHeader } from '@/features/admin/shared';
 import type { LegalDocumentType } from '@/features/content';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { useAdminLegalReadOnlyScreen } from '../hooks';
@@ -22,16 +23,16 @@ export interface AdminLegalReadOnlyScreenProps {
 
 export function AdminLegalReadOnlyScreen({ documentType }: AdminLegalReadOnlyScreenProps) {
   const { theme } = useAppTheme();
+  const { iconMirrorStyle } = useDirection();
   const { t } = useTranslation();
   const { title, lastUpdated, sections, handlers } = useAdminLegalReadOnlyScreen(documentType);
 
   return (
     <ScreenContainer
-      scroll
+      scroll={false}
       padded={false}
       backgroundVariant="primary"
       edges={['bottom', 'left', 'right']}
-      contentContainerStyle={{ gap: 0 }}
       stickyFooter={
         <StickyActionBar includeSafeAreaBottom={false}>
           <AppButton
@@ -40,7 +41,9 @@ export function AdminLegalReadOnlyScreen({ documentType }: AdminLegalReadOnlyScr
             size="lg"
             fullWidth
             startIcon={
-              <ExternalLink size={theme.sizing.iconSize.sm} color={theme.colors.textPrimary} />
+              <View style={iconMirrorStyle}>
+                <ExternalLink size={theme.sizing.iconSize.sm} color={theme.colors.textPrimary} />
+              </View>
             }
             onPress={handlers.onOpenCustomerPage}
           />
@@ -54,8 +57,10 @@ export function AdminLegalReadOnlyScreen({ documentType }: AdminLegalReadOnlyScr
         rightSlot={<StatusBadge label={t('admin.content.hub.readOnlyBadge')} tone="neutral" />}
       />
 
-      <View
-        style={[
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
           styles.body,
           {
             paddingHorizontal: theme.spacing.screenPadding,
@@ -96,13 +101,17 @@ export function AdminLegalReadOnlyScreen({ documentType }: AdminLegalReadOnlyScr
             </AppSurface>
           ))}
         </View>
-      </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
   body: {
+    flexGrow: 1,
     width: '100%',
   },
   card: {

@@ -1,11 +1,9 @@
 import type { ImageSource } from 'expo-image';
-import { ChevronRight, Headphones, Percent } from 'lucide-react-native';
+import { ChevronRight } from 'lucide-react-native';
 import React from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppImage } from '@/components/common/AppImage';
-import { AppBadge } from '@/components/ui/AppBadge';
-import { AppButton } from '@/components/ui/AppButton';
 import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -43,39 +41,20 @@ export function HomePromoBanner({
 
   const isPromo = variant === 'promo';
   const tileSize = isPromo ? HOME_LAYOUT.PROMO_TILE_SIZE : HOME_LAYOUT.SPOTLIGHT_TILE_SIZE;
-
-  const visualContent = imageSource ? (
-    <AppImage source={imageSource} contentFit="cover" style={styles.fillImage} />
-  ) : icon ? (
-    icon
-  ) : isPromo ? (
-    <Percent size={theme.sizing.iconSize.hero} color={theme.colors.accentText} strokeWidth={1.75} />
-  ) : (
-    <Headphones
-      size={theme.sizing.iconSize.hero}
-      color={theme.colors.textMuted}
-      strokeWidth={1.75}
-    />
-  );
+  const hasVisual = Boolean(imageSource || icon);
 
   return (
     <AppSurface
-      variant={isPromo ? 'card' : 'elevated'}
+      variant="elevated"
       radius="card"
       padding="lg"
       onPress={onPress}
       accessibilityLabel={`${title}. ${ctaLabel}`}
       style={[
         styles.banner,
-        isPromo
-          ? {
-              borderColor: theme.colors.border,
-              borderStartWidth: HOME_LAYOUT.PROMO_RAIL_WIDTH,
-              borderStartColor: theme.colors.accentBrand,
-            }
-          : {
-              borderColor: theme.colors.borderStrong,
-            },
+        {
+          borderColor: theme.colors.border,
+        },
         style,
       ]}
     >
@@ -84,18 +63,14 @@ export function HomePromoBanner({
           styles.row,
           {
             flexDirection: rowDirection,
-            gap: theme.spacing.md,
+            gap: theme.spacing.lg,
           },
         ]}
       >
-        <View style={[styles.copyColumn, { gap: isPromo ? theme.spacing.sm : theme.spacing.xs }]}>
-          {isPromo ? (
-            <AppBadge label={eyebrow} tone="brandSubtle" size="sm" shape="pill" />
-          ) : (
-            <AppText variant="overline" color="accentText" numberOfLines={1}>
-              {eyebrow}
-            </AppText>
-          )}
+        <View style={[styles.copyColumn, { gap: theme.spacing.xs }]}>
+          <AppText variant="overline" color="accentText" numberOfLines={1}>
+            {eyebrow}
+          </AppText>
 
           <AppText variant={isPromo ? 'sectionTitle' : 'h3'} color="textPrimary" numberOfLines={2}>
             {title}
@@ -105,70 +80,50 @@ export function HomePromoBanner({
             {subtitle}
           </AppText>
 
-          {isPromo ? (
-            <View
-              accessible={false}
-              importantForAccessibility="no-hide-descendants"
-              pointerEvents="none"
-              style={styles.ctaWrap}
-            >
-              <AppButton
-                variant="primary"
-                size="sm"
-                label={ctaLabel}
-                endIcon={
-                  <View style={iconMirrorStyle}>
-                    <ChevronRight
-                      size={theme.sizing.iconSize.sm}
-                      color={theme.colors.accentForeground}
-                      strokeWidth={2}
-                    />
-                  </View>
-                }
+          <View
+            accessible={false}
+            importantForAccessibility="no-hide-descendants"
+            style={[
+              styles.inlineCta,
+              {
+                flexDirection: rowDirection,
+                gap: theme.spacing.xxs,
+                marginTop: theme.spacing.xs,
+              },
+            ]}
+          >
+            <AppText variant="label" color="accentText">
+              {ctaLabel}
+            </AppText>
+            <View style={iconMirrorStyle}>
+              <ChevronRight
+                size={theme.sizing.iconSize.sm}
+                color={theme.colors.accentText}
+                strokeWidth={theme.sizing.iconStroke.emphasis}
               />
             </View>
-          ) : (
-            <View
-              accessible={false}
-              importantForAccessibility="no-hide-descendants"
-              style={[
-                styles.inlineCta,
-                {
-                  flexDirection: rowDirection,
-                  gap: theme.spacing.xxs,
-                  marginTop: theme.spacing.xs,
-                },
-              ]}
-            >
-              <AppText variant="label" color="accentText">
-                {ctaLabel}
-              </AppText>
-              <View style={iconMirrorStyle}>
-                <ChevronRight
-                  size={theme.sizing.iconSize.sm}
-                  color={theme.colors.accentText}
-                  strokeWidth={2}
-                />
-              </View>
-            </View>
-          )}
+          </View>
         </View>
 
-        <View
-          style={[
-            styles.visualTile,
-            {
-              width: tileSize,
-              height: tileSize,
-              borderRadius: theme.radius.sm,
-              backgroundColor: theme.colors.surfaceControl,
-              borderColor: theme.colors.borderSubtle,
-              borderWidth: theme.sizing.borderWidth,
-            },
-          ]}
-        >
-          {visualContent}
-        </View>
+        {hasVisual ? (
+          <View
+            style={[
+              styles.visualTile,
+              {
+                width: tileSize,
+                height: tileSize,
+                borderRadius: theme.radius.sm,
+                backgroundColor: theme.colors.surfaceMedia,
+              },
+            ]}
+          >
+            {imageSource ? (
+              <AppImage source={imageSource} contentFit="cover" style={styles.fillImage} />
+            ) : (
+              icon
+            )}
+          </View>
+        ) : null}
       </View>
     </AppSurface>
   );
@@ -185,9 +140,6 @@ const styles = StyleSheet.create({
   copyColumn: {
     flex: 1,
     alignItems: 'flex-start',
-  },
-  ctaWrap: {
-    alignSelf: 'flex-start',
   },
   inlineCta: {
     alignItems: 'center',

@@ -1,14 +1,12 @@
-import { Image } from 'expo-image';
 import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
+import { BrandMark } from '@/components/common/BrandMark';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
-
-import brandMark from '../../../assets/brand-mark.png';
 
 export type ScreenHeaderVariant = 'stack' | 'auth' | 'minimal' | 'onboarding';
 
@@ -67,12 +65,7 @@ export function ScreenHeader({
 
   const brandBlock = (
     <View style={[styles.brandRow, { gap: theme.spacing.sm }]}>
-      <Image
-        source={brandMark}
-        contentFit="contain"
-        style={[styles.brandMark, { borderRadius: theme.radius.sm }]}
-        accessible={false}
-      />
+      <BrandMark size={24} />
       <AppText variant="sectionTitle" color="textPrimary" numberOfLines={1}>
         {brandName ?? t('app.name')}
       </AppText>
@@ -215,9 +208,5 @@ const styles = StyleSheet.create({
   brandRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  brandMark: {
-    width: 24,
-    height: 24,
   },
 });

@@ -32,7 +32,7 @@ export function DiscountBadge({
       label={displayLabel}
       tone={variant === 'subtle' ? 'brandSubtle' : 'brand'}
       size={size}
-      shape="pill"
+      shape="tag"
       style={style}
     />
   );

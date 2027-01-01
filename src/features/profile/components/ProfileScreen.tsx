@@ -3,7 +3,6 @@ import {
   ChevronRight,
   FileText,
   Globe,
-  Heart,
   HelpCircle,
   Info,
   KeyRound,
@@ -65,7 +64,6 @@ export function ProfileScreen() {
             accessibilityLabel={t('profile.appearance')}
           />
         }
-        onPress={profile.handlers.handleToggleTheme}
       />
     </ListGroup>
   );
@@ -107,12 +105,8 @@ export function ProfileScreen() {
 
   if (!profile.isHydrating && !profile.isAuthenticated) {
     return (
-      <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
-        <AppHeader
-          brandName={t('app.name')}
-          languageLabel={t('auth.languageToggle')}
-          onToggleLanguage={profile.handlers.handleToggleLanguage}
-        />
+      <ScreenContainer scroll={false} padded={false} backgroundVariant="primary">
+        <AppHeader brandName={t('profile.title')} />
         <ScrollView
           contentContainerStyle={[
             styles.guestContent,
@@ -146,12 +140,8 @@ export function ProfileScreen() {
   }
 
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
-      <AppHeader
-        brandName={t('app.name')}
-        languageLabel={t('auth.languageToggle')}
-        onToggleLanguage={profile.handlers.handleToggleLanguage}
-      />
+    <ScreenContainer scroll={false} padded={false} backgroundVariant="primary">
+      <AppHeader brandName={t('profile.title')} />
 
       <ScrollView
         contentContainerStyle={[
@@ -201,11 +191,21 @@ export function ProfileScreen() {
                 <AppText variant="subheading" color="textPrimary" numberOfLines={1}>
                   {profile.user.name}
                 </AppText>
-                <AppText variant="bodySmall" color="textSecondary" numberOfLines={1}>
+                <AppText
+                  variant="bodySmall"
+                  color="textSecondary"
+                  numberOfLines={1}
+                  style={styles.ltrText}
+                >
                   {profile.user.email}
                 </AppText>
                 {profile.user.phone ? (
-                  <AppText variant="caption" color="textMuted" numberOfLines={1}>
+                  <AppText
+                    variant="caption"
+                    color="textMuted"
+                    numberOfLines={1}
+                    style={styles.ltrText}
+                  >
                     {profile.user.phone}
                   </AppText>
                 ) : null}
@@ -232,11 +232,6 @@ export function ProfileScreen() {
             leadingIcon={MapPin}
             title={t('profile.savedAddresses')}
             onPress={profile.handlers.handleOpenAddresses}
-          />
-          <ListRow
-            leadingIcon={Heart}
-            title={t('profile.wishlist')}
-            onPress={profile.handlers.handleOpenWishlist}
           />
           <ListRow
             leadingIcon={TicketPercent}
@@ -290,7 +285,7 @@ export function ProfileScreen() {
 
       <ConfirmationDialog
         visible={profile.isSignOutDialogVisible}
-        tone="danger"
+        tone="default"
         title={t('profile.signOutDialogTitle')}
         description={t('profile.signOutDialogDescription')}
         confirmLabel={t('profile.signOutConfirm')}
@@ -340,5 +335,8 @@ const styles = StyleSheet.create({
   deactivateLink: {
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  ltrText: {
+    writingDirection: 'ltr',
   },
 });

@@ -64,12 +64,13 @@ export function CartCouponSection({
         <Pressable
           accessibilityRole="button"
           accessibilityLabel={t('cart.browseCoupons')}
-          hitSlop={theme.sizing.hitSlop.sm}
+          hitSlop={theme.sizing.hitSlop.lg}
           onPress={onBrowseCoupons}
           style={({ pressed }) => [
             styles.browseLink,
             {
               flexDirection: rowDirection,
+              minHeight: theme.sizing.minTouchTarget,
               gap: theme.spacing.xs,
               opacity: pressed ? 0.72 : 1,
             },

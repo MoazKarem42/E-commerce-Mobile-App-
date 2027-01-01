@@ -163,9 +163,10 @@ export function AdminSelectField({
               </AppText>
             </View>
           ) : (
-            <View style={{ gap: theme.spacing.xs }}>
-              {filteredOptions.map((option) => {
+            <View>
+              {filteredOptions.map((option, index) => {
                 const isSelected = option.value === value;
+                const isLast = index === filteredOptions.length - 1;
                 return (
                   <Pressable
                     key={option.value}
@@ -175,17 +176,17 @@ export function AdminSelectField({
                     style={({ pressed }) => [
                       styles.optionRow,
                       {
-                        minHeight: theme.sizing.minTouchTarget,
+                        minHeight: theme.sizing.minTouchTarget + theme.spacing.xs,
                         paddingHorizontal: theme.spacing.md,
                         paddingVertical: theme.spacing.sm,
                         borderRadius: theme.radius.control,
-                        borderWidth: theme.sizing.borderWidth,
-                        borderColor: isSelected ? theme.colors.borderSelected : theme.colors.border,
+                        borderBottomWidth: isLast || isSelected ? 0 : theme.sizing.borderWidth,
+                        borderBottomColor: theme.colors.borderSubtle,
                         backgroundColor: isSelected
                           ? theme.colors.selectedSoft
                           : pressed
-                            ? theme.colors.surfaceElevated
-                            : theme.colors.surfaceControl,
+                            ? theme.colors.surfaceControl
+                            : theme.colors.transparent,
                         gap: theme.spacing.sm,
                       },
                     ]}

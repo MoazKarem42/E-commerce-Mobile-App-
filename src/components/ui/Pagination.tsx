@@ -130,20 +130,15 @@ export function Pagination({
 
         <View
           style={[
-            styles.pagePill,
+            styles.pageCounter,
             {
-              backgroundColor: theme.colors.surfaceControl,
-              borderColor: theme.colors.border,
-              borderWidth: theme.sizing.borderWidth,
-              borderRadius: theme.radius.pill,
-              paddingHorizontal: theme.spacing.md,
-              paddingVertical: theme.spacing.xs,
+              paddingHorizontal: theme.spacing.sm,
               minHeight: theme.sizing.buttonHeight.sm,
               opacity: isLoading ? 0.6 : 1,
             },
           ]}
         >
-          <AppText variant="label" color="textPrimary" tabularNums numberOfLines={1}>
+          <AppText variant="label" color="textSecondary" tabularNums numberOfLines={1}>
             {compactLabel}
           </AppText>
         </View>
@@ -186,7 +181,7 @@ const styles = StyleSheet.create({
   navButton: {
     flexShrink: 0,
   },
-  pagePill: {
+  pageCounter: {
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -2,6 +2,7 @@ export const spacing = {
   none: 0,
   xxs: 2,
   xs: 4,
+  xs2: 6,
   sm: 8,
   md: 12,
   lg: 16,

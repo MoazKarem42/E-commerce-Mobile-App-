@@ -97,7 +97,7 @@ export function AdminFaqRow({
       <AppDivider style={{ marginVertical: theme.spacing.md }} />
 
       <View style={[styles.actionsRow, { gap: theme.spacing.sm }]}>
-        <View style={[styles.reorderGroup, { gap: theme.spacing.xs }]}>
+        <View style={[styles.reorderGroup, { gap: theme.spacing.sm }]}>
           <IconButton
             icon={ArrowUp}
             variant="surface"
@@ -116,7 +116,7 @@ export function AdminFaqRow({
           />
         </View>
 
-        <View style={[styles.crudGroup, { gap: theme.spacing.xs }]}>
+        <View style={[styles.crudGroup, { gap: theme.spacing.md }]}>
           <AppButton
             label={t('admin.common.edit')}
             variant="secondary"

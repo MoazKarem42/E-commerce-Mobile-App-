@@ -1,4 +1,4 @@
-import { Heart, PackageX, ShoppingBag } from 'lucide-react-native';
+import { ChevronRight, Heart, PackageX, ShoppingBag } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -37,7 +37,7 @@ import { ProductGallery } from './ProductGallery';
 export function ProductDetailsScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
-  const { language } = useDirection();
+  const { language, iconMirrorStyle } = useDirection();
 
   const {
     product,
@@ -91,7 +91,16 @@ export function ProductDetailsScreen() {
 
   if (isInitialLoading) {
     return (
-      <ScreenContainer scroll={false} padded={false} backgroundVariant="primary">
+      <ScreenContainer
+        scroll={false}
+        padded={false}
+        backgroundVariant="primary"
+        stickyFooter={
+          <StickyActionBar>
+            <Skeleton width="100%" height={theme.sizing.buttonHeight.lg} radius="button" />
+          </StickyActionBar>
+        }
+      >
         {header}
         <ProductDetailSkeleton />
       </ScreenContainer>
@@ -242,13 +251,30 @@ export function ProductDetailsScreen() {
             </AppText>
 
             {product.ratingsAverage !== undefined ? (
-              <RatingDisplay
-                rating={product.ratingsAverage}
-                reviewLabel={t('productDetails.reviewsSummary', {
-                  count: product.ratingsQuantity ?? 0,
-                })}
-                size="md"
-              />
+              <Pressable
+                accessibilityRole="button"
+                hitSlop={theme.sizing.hitSlop.sm}
+                onPress={handlers.handleSeeAllReviews}
+                style={({ pressed }) => [
+                  styles.ratingLink,
+                  {
+                    minHeight: theme.sizing.minTouchTarget,
+                    gap: theme.spacing.xs,
+                    opacity: pressed ? 0.72 : 1,
+                  },
+                ]}
+              >
+                <RatingDisplay
+                  rating={product.ratingsAverage}
+                  reviewLabel={t('productDetails.reviewsSummary', {
+                    count: product.ratingsQuantity ?? 0,
+                  })}
+                  size="md"
+                />
+                <View style={iconMirrorStyle}>
+                  <ChevronRight size={theme.sizing.iconSize.sm} color={theme.colors.textMuted} />
+                </View>
+              </Pressable>
             ) : null}
           </View>
 
@@ -316,9 +342,12 @@ export function ProductDetailsScreen() {
                 {shouldTruncateDescription ? (
                   <Pressable
                     accessibilityRole="button"
-                    hitSlop={theme.sizing.hitSlop.sm}
+                    hitSlop={theme.sizing.hitSlop.lg}
                     onPress={handlers.handleToggleDescription}
-                    style={styles.readMoreButton}
+                    style={[
+                      styles.readMoreButton,
+                      { minHeight: theme.sizing.minTouchTarget, justifyContent: 'center' },
+                    ]}
                   >
                     <AppText variant="label" color="accentText">
                       {isDescriptionExpanded
@@ -477,6 +506,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
   },
   readMoreButton: {
+    alignSelf: 'flex-start',
+  },
+  ratingLink: {
+    flexDirection: 'row',
+    alignItems: 'center',
     alignSelf: 'flex-start',
   },
 });

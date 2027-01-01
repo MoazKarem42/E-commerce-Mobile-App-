@@ -116,8 +116,8 @@ export function CartItem({
               accessibilityLabel={resolvedRemoveLabel}
               onPress={onRemove}
               style={{
-                marginTop: -(theme.spacing.xs + theme.spacing.xxs),
-                marginEnd: -(theme.spacing.xs + theme.spacing.xxs),
+                marginTop: -theme.spacing.xs2,
+                marginEnd: -theme.spacing.xs2,
               }}
             />
           </View>
@@ -129,7 +129,7 @@ export function CartItem({
           ) : null}
 
           {priceChangedMessage ? (
-            <AppBadge label={priceChangedMessage} tone="warning" size="sm" shape="pill" />
+            <AppBadge label={priceChangedMessage} tone="warning" size="sm" />
           ) : null}
 
           <View

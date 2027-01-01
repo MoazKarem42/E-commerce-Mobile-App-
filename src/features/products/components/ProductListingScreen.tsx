@@ -3,6 +3,7 @@ import { PackageSearch, SlidersHorizontal } from 'lucide-react-native';
 import React, { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, RefreshControl, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { ProductCard } from '@/components/commerce/ProductCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
@@ -25,6 +26,7 @@ import { ProductGridSkeleton } from './ProductGridSkeleton';
 export function ProductListingScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   const {
     searchInput,
@@ -62,7 +64,13 @@ export function ProductListingScreen() {
     ({ item }: { item: ProductListItemDto }) => {
       const { currentPrice, originalPrice, discountPercent } = getEffectivePrice(item);
       const colors = item.availableColors ?? [];
-      const subtitle = colors.length > 0 ? colors.join(', ') : undefined;
+      const subtitle =
+        colors.length > 0
+          ? t('products.colorsCount', {
+              count: colors.length,
+              defaultValue: `${colors.length} colors`,
+            })
+          : undefined;
       const isWishlisted = wishlistIds.has(item._id);
 
       return (
@@ -102,11 +110,12 @@ export function ProductListingScreen() {
 
   const keyExtractor = useCallback((item: ProductListItemDto) => item._id, []);
 
-  const listHeaderContent = (
+  const stickySearchControls = (
     <View
       style={{
         gap: theme.spacing.md,
-        paddingBottom: theme.spacing.md,
+        paddingTop: theme.spacing.md,
+        paddingBottom: theme.spacing.sm,
       }}
     >
       <View style={{ paddingHorizontal: theme.spacing.screenPadding }}>
@@ -138,63 +147,6 @@ export function ProductListingScreen() {
         onClearAll={handlers.handleClearAllFiltersAndSearch}
       />
     </View>
-  );
-
-  const renderListHeader = useCallback(
-    () => (
-      <View style={{ marginHorizontal: -(theme.spacing.screenPadding - halfGutter) }}>
-        <View
-          style={{
-            gap: theme.spacing.md,
-            paddingBottom: theme.spacing.md,
-          }}
-        >
-          <View style={{ paddingHorizontal: theme.spacing.screenPadding }}>
-            <SearchInput
-              value={searchInput}
-              onChangeText={handlers.handleSearchChange}
-              onClear={handlers.handleClearSearch}
-              placeholder={t('products.searchPlaceholder')}
-              clearAccessibilityLabel={t('common.clear')}
-              loading={isFetching && !isInitialLoading && !isRefreshing}
-            />
-          </View>
-
-          <View
-            style={[
-              styles.metaRow,
-              {
-                paddingHorizontal: theme.spacing.screenPadding,
-              },
-            ]}
-          >
-            <AppText variant="bodySmall" color="textSecondary" tabularNums>
-              {t('products.resultsCount', { count: totalCount })}
-            </AppText>
-          </View>
-
-          <ActiveFilterBar
-            filters={activeFilters}
-            onClearAll={handlers.handleClearAllFiltersAndSearch}
-          />
-        </View>
-      </View>
-    ),
-    [
-      activeFilters,
-      halfGutter,
-      handlers.handleClearAllFiltersAndSearch,
-      handlers.handleClearSearch,
-      handlers.handleSearchChange,
-      isFetching,
-      isInitialLoading,
-      isRefreshing,
-      searchInput,
-      t,
-      theme.spacing.md,
-      theme.spacing.screenPadding,
-      totalCount,
-    ],
   );
 
   const renderListFooter = useCallback(() => {
@@ -300,8 +252,8 @@ export function ProductListingScreen() {
       />
 
       {isInitialLoading ? (
-        <View style={[styles.flexOne, { paddingTop: theme.spacing.md }]}>
-          {listHeaderContent}
+        <View style={styles.flexOne}>
+          {stickySearchControls}
           <ProductGridSkeleton count={6} />
         </View>
       ) : isErrorState ? (
@@ -321,31 +273,33 @@ export function ProductListingScreen() {
           />
         </View>
       ) : (
-        <FlashList
-          data={items}
-          numColumns={2}
-          keyExtractor={keyExtractor}
-          renderItem={renderProduct}
-          ListHeaderComponent={renderListHeader}
-          ListFooterComponent={renderListFooter}
-          ListEmptyComponent={renderListEmpty}
-          contentContainerStyle={{
-            paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.xxxl,
-            paddingHorizontal: theme.spacing.screenPadding - halfGutter,
-          }}
-          onEndReached={handlers.handleLoadMore}
-          onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
-          showsVerticalScrollIndicator={false}
-          refreshControl={
-            <RefreshControl
-              refreshing={isRefreshing}
-              onRefresh={handlers.handleRefresh}
-              tintColor={theme.colors.accentBrand}
-              colors={[theme.colors.accentBrand]}
-            />
-          }
-        />
+        <View style={styles.flexOne}>
+          {stickySearchControls}
+          <FlashList
+            data={items}
+            numColumns={2}
+            keyExtractor={keyExtractor}
+            renderItem={renderProduct}
+            ListFooterComponent={renderListFooter}
+            ListEmptyComponent={renderListEmpty}
+            contentContainerStyle={{
+              paddingTop: theme.spacing.xs,
+              paddingBottom: theme.spacing.xxxl + insets.bottom,
+              paddingHorizontal: theme.spacing.screenPadding - halfGutter,
+            }}
+            onEndReached={handlers.handleLoadMore}
+            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefreshing}
+                onRefresh={handlers.handleRefresh}
+                tintColor={theme.colors.accentBrand}
+                colors={[theme.colors.accentBrand]}
+              />
+            }
+          />
+        </View>
       )}
 
       <FilterBottomSheet

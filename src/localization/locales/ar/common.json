@@ -41,7 +41,7 @@
     "continue": "متابعة",
     "clear": "مسح",
     "close": "إغلاق",
-    "copy": "نسخ الكود",
+    "copy": "نسخ",
     "copied": "تم النسخ",
     "search": "بحث",
     "seeAll": "عرض الكل",
@@ -333,7 +333,7 @@
     "couponsTitle": "القسائم الفعّالة",
     "couponsViewAll": "عرض الكل",
     "couponExpiresSoon": "ينتهي قريباً",
-    "couponDiscount": "خصم {{percent}}٪",
+    "couponDiscount": "خصم {{percent}}%",
     "couponValidUntil": "صالح حتى {{date}}",
     "couponCopiedToast": "كود الخصم {{code}} جاهز للاستخدام عند إتمام الطلب.",
     "reviewsTitle": "آراء العملاء",
@@ -422,11 +422,12 @@
     "a11y": {
       "filter": "فتح فلاتر المنتجات",
       "removeFilter": "إزالة الفلتر {{label}}"
-    }
+    },
+    "colorsCount": "{{count}} ألوان"
   },
   "productDetails": {
     "headerTitle": "تفاصيل المنتج",
-    "discountOff": "خصم {{percent}}٪",
+    "discountOff": "خصم {{percent}}%",
     "lowStockCount": "كمية محدودة · متبقي {{count}}",
     "reviewsSummary": "({{count}} تقييم)",
     "colorTitle": "اللون",
@@ -501,7 +502,8 @@
     "clearError": "تعذر إفراغ السلة. يرجى المحاولة مرة أخرى.",
     "loadError": "تعذر تحميل سلة التسوق.",
     "retry": "إعادة المحاولة",
-    "quantityUpdated": "تم تحديث الكمية."
+    "quantityUpdated": "تم تحديث الكمية.",
+    "disabledCtaHint": "راجع تنبيهات الكمية أو المخزون أعلاه للمتابعة."
   },
   "wishlist": {
     "title": "المفضلة",
@@ -531,7 +533,7 @@
     "availableCount": "{{count}} متاحة",
     "introSubtitle": "انسخ أي كود فعّال أو طبّقه مباشرة على سلتك عند إتمام الطلب. تُخفى القسائم المنتهية تلقائياً.",
     "expiresSoon": "ينتهي قريباً",
-    "discountOff": "خصم {{discount}}٪",
+    "discountOff": "خصم {{discount}}%",
     "validUntil": "صالح حتى {{date}}",
     "copyCode": "نسخ الكود",
     "copied": "تم النسخ",
@@ -557,11 +559,11 @@
     "deliveryAddress": "عنوان التوصيل",
     "selectAddress": "اختر عنوان الشحن",
     "noAddressTitle": "لا توجد عناوين محفوظة",
-    "noAddressSubtitle": "أضف عنوان شحن من إعدادات حسابك ثم حدّث القائمة للمتابعة.",
+    "noAddressSubtitle": "أضف عنوان شحن للمتابعة في إتمام طلبك.",
     "addAddress": "إضافة عنوان",
     "refreshAddresses": "تحديث العناوين",
     "missingPostalCodeWarning": "الرمز البريدي مطلوب لإتمام الطلب",
-    "missingPostalCodeBanner": "العنوان المحدد ينقصه الرمز البريدي. يرجى اختيار عنوان آخر أو تحديثه من حسابك.",
+    "missingPostalCodeBanner": "أحد العناوين المحفوظة يفتقد الرمز البريدي. اختر عنواناً مكتمل البيانات للمتابعة.",
     "paymentMethod": "طريقة الدفع",
     "codTitle": "الدفع عند الاستلام",
     "codDescription": "ادفع نقداً عند استلام طلبك",
@@ -614,7 +616,8 @@
     "orderCancelled": "تم إلغاء الطلب.",
     "paymentConfirmedToast": "تم تأكيد الدفع!",
     "paymentStillPendingToast": "الدفع لا يزال قيد الانتظار. يرجى المحاولة مجدداً بعد لحظة.",
-    "contactSupportHint": "تواجه مشكلة؟ تواصل مع الدعم"
+    "contactSupportHint": "تواجه مشكلة؟ تواصل مع الدعم",
+    "disabledCtaHint": "اختر عنوان توصيل صالحاً لإتمام طلبك."
   },
   "quickView": {
     "title": "نظرة سريعة",
@@ -702,8 +705,8 @@
     "editProfile": "تعديل الملف الشخصي",
     "changePassword": "تغيير كلمة المرور",
     "language": "اللغة",
-    "languageEn": "English (LTR)",
-    "languageAr": "العربية (RTL)",
+    "languageEn": "English",
+    "languageAr": "العربية",
     "appearance": "المظهر",
     "darkMode": "داكن",
     "lightMode": "فاتح",
@@ -867,7 +870,10 @@
     "addToWishlist": "أضف إلى المفضلة",
     "removeFromWishlist": "إزالة من المفضلة",
     "verifiedPurchase": "عملية شراء موثّقة",
-    "helpful": "مفيد"
+    "helpful": "مفيد",
+    "removeFilter": "إزالة {{label}}",
+    "ratingStars": "{{rating}} نجوم",
+    "ratingStarsWithCount": "{{rating}} نجوم، {{count}} تقييم"
   },
   "blogs": {
     "title": "المجلة التقنية",
@@ -1058,7 +1064,7 @@
       "noResultsSubtitle": "جرّب تعديل كلمة البحث أو مسح الفلاتر المفعّلة.",
       "loadMore": "تحميل المزيد",
       "loadingMore": "جاري تحميل المزيد...",
-      "totalCount": "{{count}} إجمالي",
+      "totalCount": "الإجمالي: {{count}}",
       "slug": "الرابط المختصر",
       "selectOption": "اختر عنصراً",
       "searchOptions": "ابحث في الخيارات...",
@@ -1446,7 +1452,7 @@
         "roleHelper": "تغيير دور المستخدم يحدّث صلاحياته في لوحة الإدارة فوراً.",
         "ownRoleLocked": "لا يمكنك تغيير دور حسابك الشخصي.",
         "dangerZone": "حذف الحساب",
-        "deleteAccountHint": "يؤدي هذا الإجراء إلى حذف حساب المستخدم نهائياً من قاعدة البيانات ولا يمكن التراجع عنه.",
+        "deleteAccountHint": "يؤدي هذا الإجراء إلى حذف حساب المستخدم بشكل نهائي ولا يمكن التراجع عنه.",
         "ownAccountDeleteLocked": "لا يمكنك حذف حسابك الشخصي من هنا.",
         "statusLabel": "حالة الحساب",
         "joinedLabel": "تاريخ الانضمام",
@@ -1494,7 +1500,7 @@
         "allProducts": "كل المنتجات",
         "clearFilter": "مسح"
       },
-      "ownerOnlyBanner": "إدارة التقييمات للعرض فقط وفق قواعد الخادم الحالية. يمكنك فقط حذف التقييمات التي أضفتها بحسابك.",
+      "ownerOnlyBanner": "تقييمات العملاء للعرض فقط. يمكنك حذف التقييمات التي أضفتها فقط.",
       "card": {
         "productPrefix": "منتج #{{id}}",
         "unknownAuthor": "عميل غير معروف",
@@ -1568,9 +1574,9 @@
         "contactTitle": "رسائل التواصل",
         "contactSubtitle": "مراجعة رسائل العملاء والرد عليها وإدارتها",
         "termsTitle": "الشروط والأحكام",
-        "termsSubtitle": "مستند مضمّن بالتطبيق (معاينة فقط)",
+        "termsSubtitle": "معاينة للعرض فقط",
         "privacyTitle": "سياسة الخصوصية",
-        "privacySubtitle": "مستند مضمّن بالتطبيق (معاينة فقط)",
+        "privacySubtitle": "معاينة للعرض فقط",
         "readOnlyBadge": "للعرض فقط"
       },
       "faqs": {
@@ -1626,7 +1632,7 @@
           "addingSection": "جاري الإضافة...",
           "saveSection": "حفظ القسم",
           "savingSection": "جاري الحفظ...",
-          "saveAll": "حفظ الأقسام الثلاثة",
+          "saveAll": "حفظ جميع الأقسام",
           "savingAll": "جاري حفظ الكل..."
         },
         "toasts": {
@@ -1639,7 +1645,7 @@
       "legal": {
         "termsTitle": "الشروط والأحكام",
         "privacyTitle": "سياسة الخصوصية",
-        "readOnlyBanner": "تُخزّن الشروط والأحكام وسياسة الخصوصية حالياً كمستندات ثابتة داخل التطبيق ولا يوجد لها مسار تعديل في الخادم بعد.",
+        "readOnlyBanner": "المستندات القانونية للعرض فقط حالياً.",
         "previewSectionTitle": "معاينة المستند الحالي",
         "openCustomerView": "فتح صفحة العملاء"
       },
@@ -1670,7 +1676,7 @@
         "messageLabel": "الرسالة",
         "dateLabel": "تاريخ الاستلام",
         "statusLabel": "الحالة",
-        "markAsReadLabel": "معلّم كمقروء",
+        "markAsReadLabel": "تمت القراءة",
         "replyLabel": "رد الإدارة / ملاحظات",
         "replyPlaceholder": "اكتب رداً أو ملاحظة داخلية للمتابعة...",
         "saveChanges": "حفظ التغييرات",
@@ -1701,7 +1707,7 @@
       },
       "store": {
         "title": "إعدادات المتجر",
-        "scopeBanner": "يدعم الخادم حالياً حقول التواصل وساعات العمل فقط (البريد، الهاتف، العنوان، أيام العمل، ساعات العمل). اسم المتجر والوصف والشعار وروابط التواصل ورسوم الشحن والضريبة والعملة وخيارات الدفع ووضع الصيانة وإصدار التطبيق غير متاحة عبر الخادم بعد.",
+        "scopeBanner": "حدّث بيانات التواصل وساعات العمل التي تظهر للعملاء في المتجر.",
         "fields": {
           "email": "بريد الدعم",
           "emailPlaceholder": "support@example.com",
@@ -1717,11 +1723,11 @@
         "saveButton": "حفظ الإعدادات",
         "savingButton": "جاري الحفظ...",
         "dangerZoneTitle": "إعادة ضبط الإعدادات",
-        "dangerZoneDescription": "استعادة جميع حقول التواصل وساعات العمل الخمسة إلى القيم الافتراضية بالخادم.",
+        "dangerZoneDescription": "استعادة جميع حقول التواصل وساعات العمل إلى البيانات الافتراضية للمتجر.",
         "resetButton": "إعادة الضبط للافتراضي",
         "resettingButton": "جاري إعادة الضبط...",
         "resetConfirmTitle": "إعادة ضبط إعدادات المتجر؟",
-        "resetConfirmMessage": "سيؤدي ذلك إلى استبدال البريد والهاتف والعنوان وأيام وساعات العمل بالقيم الافتراضية للخادم.",
+        "resetConfirmMessage": "سيؤدي ذلك إلى استبدال البريد والهاتف والعنوان وأيام وساعات العمل بالبيانات الافتراضية للمتجر.",
         "toasts": {
           "updated": "تم حفظ إعدادات المتجر بنجاح.",
           "reset": "تمت إعادة ضبط إعدادات المتجر."
@@ -1807,6 +1813,6 @@
     }
   },
   "onboarding": {
-    "tapToContinue": "اضغط للمتابعة"
+    "tapToContinue": "اضغط في أي مكان للمتابعة"
   }
 }

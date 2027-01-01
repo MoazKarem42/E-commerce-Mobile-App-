@@ -10,6 +10,7 @@ import { ListRow } from '@/components/layout/ListRow';
 import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { useDirection } from '@/hooks/useDirection';
 
 import type { StoreSettingsDto } from '../types';
 
@@ -37,6 +38,7 @@ export function StoreInfoCard({
   style,
 }: StoreInfoCardProps) {
   const { theme } = useAppTheme();
+  const { textAlignEnd } = useDirection();
   const { t } = useTranslation();
 
   const resolvedTitle = title ?? t('content.contact.storeInfoTitle');
@@ -106,7 +108,7 @@ export function StoreInfoCard({
               variant="bodySmall"
               color="accentText"
               numberOfLines={1}
-              style={styles.ltrTrailing}
+              style={[styles.ltrTrailing, { textAlign: textAlignEnd }]}
             >
               {email}
             </AppText>
@@ -126,7 +128,7 @@ export function StoreInfoCard({
               variant="bodySmall"
               color="accentText"
               numberOfLines={1}
-              style={styles.ltrTrailing}
+              style={[styles.ltrTrailing, { textAlign: textAlignEnd }]}
             >
               {phone}
             </AppText>
@@ -166,7 +168,7 @@ export function StoreInfoCard({
               variant="bodySmall"
               color="textSecondary"
               numberOfLines={1}
-              style={styles.ltrTrailing}
+              style={[styles.ltrTrailing, { textAlign: textAlignEnd }]}
             >
               {workingHours}
             </AppText>
@@ -184,7 +186,6 @@ const styles = StyleSheet.create({
   },
   ltrTrailing: {
     writingDirection: 'ltr',
-    textAlign: 'left',
     flexShrink: 1,
     maxWidth: '62%',
   },

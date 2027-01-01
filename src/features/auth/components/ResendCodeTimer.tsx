@@ -111,13 +111,16 @@ export function ResendCodeTimer({
           accessibilityLabel={actionLabel}
           accessibilityState={{ disabled: isActionDisabled, busy: isResending }}
           disabled={isActionDisabled}
-          hitSlop={theme.sizing.hitSlop.md}
+          hitSlop={theme.sizing.hitSlop.lg}
           onPress={() => {
             void handleResend();
           }}
           style={({ pressed }) => [
             styles.actionButton,
-            { opacity: pressed && !isActionDisabled ? 0.7 : 1 },
+            {
+              minHeight: theme.sizing.minTouchTarget,
+              opacity: pressed && !isActionDisabled ? 0.7 : 1,
+            },
           ]}
         >
           <AppText

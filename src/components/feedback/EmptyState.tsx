@@ -121,7 +121,6 @@ export function EmptyState({
             width: iconBoxSize,
             height: iconBoxSize,
             backgroundColor: palette.bg,
-            borderColor: palette.border,
             borderRadius: theme.radius.pill,
           },
         ]}
@@ -135,14 +134,13 @@ export function EmptyState({
             styles.badge,
             {
               backgroundColor: palette.bg,
-              borderColor: palette.border,
-              borderRadius: theme.radius.pill,
+              borderRadius: theme.radius.badge,
               paddingHorizontal: theme.spacing.sm,
               paddingVertical: theme.spacing.xxs,
             },
           ]}
         >
-          <AppText variant="overline" color={palette.badgeText} align="center">
+          <AppText variant="caption" weight="semibold" color={palette.badgeText} align="center">
             {badgeLabel}
           </AppText>
         </View>
@@ -199,13 +197,10 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   iconCircle: {
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
-  badge: {
-    borderWidth: 1,
-  },
+  badge: {},
   textBlock: {
     alignItems: 'center',
     maxWidth: 320,

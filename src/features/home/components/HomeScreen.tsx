@@ -29,7 +29,7 @@ const BRAND_SHIMMER_INDICES = Array.from({ length: HOME_LIMITS.BRAND_COLUMNS }, 
 
 export function HomeScreen() {
   const { theme } = useAppTheme();
-  const { rowDirection } = useDirection();
+  const { rowDirection, iconMirrorStyle } = useDirection();
   const { t } = useTranslation();
 
   const home = useHomeScreen();
@@ -65,13 +65,12 @@ export function HomeScreen() {
     : t('home.spotlightBannerOverline');
 
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
+    <ScreenContainer scroll={false} padded={false} backgroundVariant="primary">
       <AppHeader
         greeting={home.greeting}
         brandName={t('app.name')}
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={home.handleToggleLanguage}
-        onNotificationPress={home.handleNotificationPress}
         rightSlot={
           <Pressable
             accessibilityRole="button"
@@ -89,7 +88,9 @@ export function HomeScreen() {
               },
             ]}
           >
-            <LogIn size={theme.sizing.iconSize.md} color={theme.colors.textPrimary} />
+            <View style={iconMirrorStyle}>
+              <LogIn size={theme.sizing.iconSize.md} color={theme.colors.textPrimary} />
+            </View>
           </Pressable>
         }
       />

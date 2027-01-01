@@ -15,6 +15,7 @@ import { AppBottomSheet } from '@/components/feedback/AppBottomSheet';
 import { InlineBanner } from '@/components/feedback/InlineBanner';
 import { AppField } from '@/components/forms/AppField';
 import { ListRow } from '@/components/layout/ListRow';
+import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useToast } from '@/hooks/useToast';
@@ -215,49 +216,21 @@ export function AdminImagePicker(props: AdminImagePickerProps) {
                 radius="control"
                 style={{ width: previewSize, height: previewSize }}
               />
-              <View style={[styles.singleActions, { gap: theme.spacing.xs }]}>
-                <Pressable
-                  accessibilityRole="button"
+              <View style={[styles.singleActions, { gap: theme.spacing.sm }]}>
+                <AppButton
+                  label={t('admin.common.changeImage')}
+                  variant="secondary"
+                  size="sm"
                   disabled={disabled}
                   onPress={openSourceSheet}
-                  style={({ pressed }) => [
-                    styles.actionPill,
-                    {
-                      minHeight: theme.sizing.buttonHeight.sm,
-                      paddingHorizontal: theme.spacing.md,
-                      backgroundColor: theme.colors.surfaceCard,
-                      borderColor: theme.colors.border,
-                      borderWidth: theme.sizing.borderWidth,
-                      borderRadius: theme.radius.button,
-                      opacity: disabled ? 0.5 : pressed ? 0.78 : 1,
-                    },
-                  ]}
-                >
-                  <AppText variant="label" color="textPrimary">
-                    {t('admin.common.changeImage')}
-                  </AppText>
-                </Pressable>
-                <Pressable
-                  accessibilityRole="button"
+                />
+                <AppButton
+                  label={t('admin.common.removeImage')}
+                  variant="destructive"
+                  size="sm"
                   disabled={disabled}
                   onPress={() => handleRemove(0)}
-                  style={({ pressed }) => [
-                    styles.actionPill,
-                    {
-                      minHeight: theme.sizing.buttonHeight.sm,
-                      paddingHorizontal: theme.spacing.md,
-                      backgroundColor: theme.colors.errorSoft,
-                      borderColor: theme.colors.errorBorder,
-                      borderWidth: theme.sizing.borderWidth,
-                      borderRadius: theme.radius.button,
-                      opacity: disabled ? 0.5 : pressed ? 0.78 : 1,
-                    },
-                  ]}
-                >
-                  <AppText variant="label" color="errorForeground">
-                    {t('admin.common.removeImage')}
-                  </AppText>
-                </Pressable>
+                />
               </View>
             </View>
           ) : null}
@@ -317,15 +290,15 @@ export function AdminImagePicker(props: AdminImagePickerProps) {
                     <Pressable
                       accessibilityRole="button"
                       accessibilityLabel={t('admin.common.removeImage')}
-                      hitSlop={theme.sizing.hitSlop.sm}
+                      hitSlop={theme.sizing.hitSlop.md}
                       onPress={() => handleRemove(index)}
                       style={[
                         styles.removeBadge,
                         {
                           top: theme.spacing.xs,
                           end: theme.spacing.xs,
-                          width: theme.sizing.iconSize.xl,
-                          height: theme.sizing.iconSize.xl,
+                          width: 28,
+                          height: 28,
                           borderRadius: theme.radius.pill,
                           backgroundColor: theme.colors.overlay,
                         },

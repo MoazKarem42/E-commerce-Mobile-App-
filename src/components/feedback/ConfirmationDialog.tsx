@@ -80,7 +80,7 @@ export function ConfirmationDialog({
             styles.card,
             theme.elevation.floating,
             {
-              backgroundColor: theme.colors.surfaceCard,
+              backgroundColor: theme.colors.surfaceElevated,
               borderColor: theme.colors.border,
               borderRadius: theme.radius.dialog,
               padding: theme.spacing.xl,
@@ -94,12 +94,11 @@ export function ConfirmationDialog({
                 styles.iconCircle,
                 {
                   backgroundColor: theme.colors.errorSoft,
-                  borderColor: theme.colors.errorBorder,
                   borderRadius: theme.radius.pill,
                 },
               ]}
             >
-              <AlertTriangle size={theme.sizing.iconSize.lg} color={theme.colors.errorForeground} />
+              <AlertTriangle size={theme.sizing.iconSize.lg} color={theme.colors.error} />
             </View>
           ) : null}
 
@@ -164,7 +163,6 @@ const styles = StyleSheet.create({
   iconCircle: {
     width: 44,
     height: 44,
-    borderWidth: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },

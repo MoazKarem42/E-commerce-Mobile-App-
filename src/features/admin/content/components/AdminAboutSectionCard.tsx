@@ -50,8 +50,8 @@ export function AdminAboutSectionCard({
           </AppText>
           <IconButton
             icon={Trash2}
-            variant="surface"
-            size="sm"
+            variant="danger"
+            size="md"
             accessibilityLabel={t('admin.common.delete')}
             disabled={disabled}
             onPress={() => onDelete(draft)}

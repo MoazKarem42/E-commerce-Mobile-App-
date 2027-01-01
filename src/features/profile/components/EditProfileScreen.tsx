@@ -31,7 +31,12 @@ export function EditProfileScreen() {
   const form = useEditProfileForm();
 
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['top', 'bottom', 'left', 'right']}
+    >
       <ScreenHeader
         variant="stack"
         showBack
@@ -193,8 +198,8 @@ export function EditProfileScreen() {
               />
               <AppButton
                 label={t('profile.edit.cancel')}
-                variant="secondary"
-                size="lg"
+                variant="ghost"
+                size="md"
                 fullWidth
                 disabled={form.isPending}
                 onPress={form.handlers.handleBack}

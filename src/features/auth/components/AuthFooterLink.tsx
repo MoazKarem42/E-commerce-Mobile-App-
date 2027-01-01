@@ -39,9 +39,13 @@ export function AuthFooterLink({
         accessibilityLabel={actionLabel}
         accessibilityState={{ disabled }}
         disabled={disabled}
-        hitSlop={theme.sizing.hitSlop.md}
+        hitSlop={theme.sizing.hitSlop.lg}
         onPress={onPress}
-        style={({ pressed }) => ({ opacity: disabled ? 0.5 : pressed ? 0.7 : 1 })}
+        style={({ pressed }) => ({
+          minHeight: theme.sizing.minTouchTarget,
+          justifyContent: 'center',
+          opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
+        })}
       >
         <AppText variant="button" color="accentText">
           {actionLabel}

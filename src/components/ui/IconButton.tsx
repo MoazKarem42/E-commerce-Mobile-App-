@@ -191,7 +191,7 @@ export function IconButton({
             top: -theme.spacing.xs,
             end: -theme.spacing.xs,
             paddingHorizontal: theme.spacing.xs,
-            backgroundColor: theme.colors.accentBrand,
+            backgroundColor: theme.colors.accent,
             borderColor: theme.colors.background,
             borderRadius: theme.radius.pill,
           },

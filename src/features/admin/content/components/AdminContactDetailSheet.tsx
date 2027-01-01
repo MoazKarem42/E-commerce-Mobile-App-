@@ -106,32 +106,19 @@ export function AdminContactDetailSheet({
 
   const footer =
     contact && !isLoading ? (
-      <View style={{ gap: theme.spacing.sm }}>
-        <AppButton
-          label={
-            isSaving
-              ? t('admin.content.contact.savingChanges')
-              : t('admin.content.contact.saveChanges')
-          }
-          variant="primary"
-          size="md"
-          fullWidth
-          loading={isSaving}
-          disabled={isDeleting}
-          onPress={onSave}
-        />
-        <AppButton
-          label={t('admin.content.contact.deleteMessage')}
-          variant="destructive"
-          size="md"
-          fullWidth
-          disabled={busy}
-          startIcon={
-            <Trash2 size={theme.sizing.iconSize.sm} color={theme.colors.errorForeground} />
-          }
-          onPress={() => onRequestDelete(contact)}
-        />
-      </View>
+      <AppButton
+        label={
+          isSaving
+            ? t('admin.content.contact.savingChanges')
+            : t('admin.content.contact.saveChanges')
+        }
+        variant="primary"
+        size="lg"
+        fullWidth
+        loading={isSaving}
+        disabled={isDeleting}
+        onPress={onSave}
+      />
     ) : undefined;
 
   return (
@@ -264,6 +251,20 @@ export function AdminContactDetailSheet({
             onChangeText={onReplyChange}
             minHeight={ADMIN_CONTENT_LIMITS.REPLY_TEXT_AREA_MIN_HEIGHT}
             editable={!busy}
+          />
+
+          <AppDivider style={{ marginTop: theme.spacing.sm }} />
+
+          <AppButton
+            label={t('admin.content.contact.deleteMessage')}
+            variant="destructive"
+            size="md"
+            fullWidth
+            disabled={busy}
+            startIcon={
+              <Trash2 size={theme.sizing.iconSize.sm} color={theme.colors.errorForeground} />
+            }
+            onPress={() => onRequestDelete(contact)}
           />
         </View>
       ) : null}

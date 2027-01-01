@@ -88,7 +88,7 @@ export function AdminCouponRow({
 
         <AppDivider />
 
-        <View style={[styles.actionsRow, { gap: theme.spacing.xs }]}>
+        <View style={[styles.actionsRow, { gap: theme.spacing.md }]}>
           <AppButton
             label={t('admin.common.edit')}
             variant="secondary"

@@ -108,7 +108,7 @@
     "continueAsGuest": "Continue as Guest",
     "signOut": "Clear Local Session",
     "brandName": "Z Line Store",
-    "languageToggle": "AR",
+    "languageToggle": "عربي",
     "a11y": {
       "switchLanguage": "Switch language to Arabic",
       "back": "Go back",
@@ -422,7 +422,8 @@
     "a11y": {
       "filter": "Open product filters",
       "removeFilter": "Remove filter {{label}}"
-    }
+    },
+    "colorsCount": "{{count}} colors"
   },
   "productDetails": {
     "headerTitle": "Product Details",
@@ -501,7 +502,8 @@
     "clearError": "Couldn't clear your cart. Please try again.",
     "loadError": "Couldn't load your shopping cart.",
     "retry": "Retry",
-    "quantityUpdated": "Quantity updated."
+    "quantityUpdated": "Quantity updated.",
+    "disabledCtaHint": "Resolve item quantity or stock notices above to continue."
   },
   "wishlist": {
     "title": "Wishlist",
@@ -557,11 +559,11 @@
     "deliveryAddress": "Delivery address",
     "selectAddress": "Select a shipping address",
     "noAddressTitle": "No saved addresses",
-    "noAddressSubtitle": "Add a shipping address in your account settings, then refresh to continue.",
+    "noAddressSubtitle": "Add a shipping address to continue with your order.",
     "addAddress": "Add Address",
     "refreshAddresses": "Refresh addresses",
     "missingPostalCodeWarning": "Postal code required to place an order",
-    "missingPostalCodeBanner": "Your selected address is missing a postal code. Please choose another address or update it in your profile.",
+    "missingPostalCodeBanner": "One or more saved addresses are missing a postal code. Choose an address with a postal code to continue.",
     "paymentMethod": "Payment method",
     "codTitle": "Cash on Delivery",
     "codDescription": "Pay when your order is delivered",
@@ -603,7 +605,7 @@
     "orderReference": "Order reference",
     "amount": "Amount",
     "status": "Status",
-    "statusUnpaid": "Unpaid (awaiting webhook)",
+    "statusUnpaid": "Unpaid (awaiting confirmation)",
     "statusPaid": "Paid",
     "statusChecking": "Checking payment status...",
     "checkPaymentStatus": "Check payment status",
@@ -614,7 +616,8 @@
     "orderCancelled": "Order cancelled.",
     "paymentConfirmedToast": "Payment confirmed!",
     "paymentStillPendingToast": "Payment is still pending. Please check again in a moment.",
-    "contactSupportHint": "Having trouble? Contact support"
+    "contactSupportHint": "Having trouble? Contact support",
+    "disabledCtaHint": "Select a valid delivery address to place your order."
   },
   "quickView": {
     "title": "Quick View",
@@ -702,8 +705,8 @@
     "editProfile": "Edit Profile",
     "changePassword": "Change Password",
     "language": "Language",
-    "languageEn": "English (LTR)",
-    "languageAr": "العربية (RTL)",
+    "languageEn": "English",
+    "languageAr": "العربية",
     "appearance": "Appearance",
     "darkMode": "Dark",
     "lightMode": "Light",
@@ -867,7 +870,10 @@
     "addToWishlist": "Add to wishlist",
     "removeFromWishlist": "Remove from wishlist",
     "verifiedPurchase": "Verified purchase",
-    "helpful": "Helpful"
+    "helpful": "Helpful",
+    "removeFilter": "Remove {{label}}",
+    "ratingStars": "{{rating}} stars",
+    "ratingStarsWithCount": "{{rating}} stars, {{count}} reviews"
   },
   "blogs": {
     "title": "Tech Journal",
@@ -1080,7 +1086,7 @@
       "colorsCount": "{{count}} colors",
       "noItems": "No items yet",
       "languageSwitchEn": "EN",
-      "languageSwitchAr": "AR",
+      "languageSwitchAr": "عربي",
       "all": "All",
       "clear": "Clear",
       "close": "Close",
@@ -1446,7 +1452,7 @@
         "roleHelper": "Changing a user's role updates their access to the admin panel immediately.",
         "ownRoleLocked": "You cannot change your own role.",
         "dangerZone": "Delete Account",
-        "deleteAccountHint": "This permanently deletes the user account from the database. It cannot be undone.",
+        "deleteAccountHint": "This permanently deletes the user account and cannot be undone.",
         "ownAccountDeleteLocked": "You cannot delete your own account from here.",
         "statusLabel": "Account status",
         "joinedLabel": "Joined",
@@ -1494,7 +1500,7 @@
         "allProducts": "All products",
         "clearFilter": "Clear"
       },
-      "ownerOnlyBanner": "Review moderation is read-only under current backend rules. You can only delete reviews authored by your own account.",
+      "ownerOnlyBanner": "Customer reviews are view-only. You can only delete reviews posted by your account.",
       "card": {
         "productPrefix": "Product #{{id}}",
         "unknownAuthor": "Anonymous customer",
@@ -1568,9 +1574,9 @@
         "contactTitle": "Contact Messages",
         "contactSubtitle": "Review, reply to, and manage customer inquiries",
         "termsTitle": "Terms & Conditions",
-        "termsSubtitle": "App-bundled document (read-only preview)",
+        "termsSubtitle": "Read-only preview",
         "privacyTitle": "Privacy Policy",
-        "privacySubtitle": "App-bundled document (read-only preview)",
+        "privacySubtitle": "Read-only preview",
         "readOnlyBadge": "Read-only"
       },
       "faqs": {
@@ -1626,7 +1632,7 @@
           "addingSection": "Adding...",
           "saveSection": "Save section",
           "savingSection": "Saving...",
-          "saveAll": "Save all 3 sections",
+          "saveAll": "Save all sections",
           "savingAll": "Saving all..."
         },
         "toasts": {
@@ -1639,7 +1645,7 @@
       "legal": {
         "termsTitle": "Terms & Conditions",
         "privacyTitle": "Privacy Policy",
-        "readOnlyBanner": "Terms & Conditions and Privacy Policy are currently app-bundled static documents. No backend CRUD endpoint exists to edit them yet.",
+        "readOnlyBanner": "Legal documents are currently view-only.",
         "previewSectionTitle": "Current Document Preview",
         "openCustomerView": "Open Customer Page"
       },
@@ -1701,7 +1707,7 @@
       },
       "store": {
         "title": "Store Settings",
-        "scopeBanner": "Only store contact and operating-hour fields (email, phone, address, store days, working hours) are backed by the API. Store name, description, logo, social links, shipping fee, tax rate, currency, payment toggles, maintenance mode, and app version are not exposed by the backend yet.",
+        "scopeBanner": "Update the contact details and operating hours shown across your store.",
         "fields": {
           "email": "Support email",
           "emailPlaceholder": "support@example.com",
@@ -1717,11 +1723,11 @@
         "saveButton": "Save settings",
         "savingButton": "Saving...",
         "dangerZoneTitle": "Reset Settings",
-        "dangerZoneDescription": "Restore all 5 store contact and operating-hour fields to backend defaults.",
+        "dangerZoneDescription": "Restore all contact and operating-hour fields to default store details.",
         "resetButton": "Reset to defaults",
         "resettingButton": "Resetting...",
         "resetConfirmTitle": "Reset store settings?",
-        "resetConfirmMessage": "This will overwrite your current email, phone, address, store days, and working hours with backend defaults.",
+        "resetConfirmMessage": "This will overwrite your current email, phone, address, store days, and working hours with default store details.",
         "toasts": {
           "updated": "Store settings saved successfully.",
           "reset": "Store settings reset to defaults."
@@ -1807,6 +1813,6 @@
     }
   },
   "onboarding": {
-    "tapToContinue": "Tap to continue"
+    "tapToContinue": "Tap anywhere to continue"
   }
 }

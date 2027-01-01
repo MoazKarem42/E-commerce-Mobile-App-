@@ -46,7 +46,7 @@ export function AdminHeader({
   const router = useRouter();
   const insets = useSafeAreaInsets();
 
-  const shouldShowStoreButton = showStoreButton ?? (variant === 'root' || variant === 'tab');
+  const shouldShowStoreButton = showStoreButton ?? variant === 'root';
   const shouldShowLanguageToggle = showLanguageToggle ?? variant === 'root';
   const shouldShowBack = variant === 'subpage' || Boolean(onBackPress);
 
@@ -79,8 +79,8 @@ export function AdminHeader({
       style={({ pressed }) => [
         styles.backButton,
         {
-          width: theme.sizing.buttonHeight.sm + theme.spacing.xs,
-          height: theme.sizing.buttonHeight.sm + theme.spacing.xs,
+          width: theme.sizing.minTouchTarget,
+          height: theme.sizing.minTouchTarget,
           backgroundColor: theme.colors.surfaceControl,
           borderColor: theme.colors.border,
           borderWidth: theme.sizing.borderWidth,
@@ -192,16 +192,6 @@ export function AdminHeader({
               </AppText>
             ) : null}
             <View style={[styles.titleRow, { gap: theme.spacing.xs }]}>
-              {variant === 'root' ? (
-                <View
-                  style={{
-                    width: theme.spacing.sm,
-                    height: theme.spacing.sm,
-                    borderRadius: theme.radius.pill,
-                    backgroundColor: theme.colors.accentBrand,
-                  }}
-                />
-              ) : null}
               <AppText
                 variant="sectionTitle"
                 color="textPrimary"

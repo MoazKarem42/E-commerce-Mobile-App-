@@ -1,4 +1,3 @@
-import { Quote } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
@@ -16,7 +15,6 @@ import { useDirection } from '@/hooks/useDirection';
 import { HOME_LAYOUT } from '../constants';
 
 const REVIEW_SHIMMER_INDICES = [0, 1];
-const QUOTE_BADGE_SIZE = 28;
 
 export interface HomeReviewsSectionProps {
   title: string;
@@ -79,7 +77,6 @@ export function HomeReviewsSection({
               style={[styles.reviewCard, { gap: theme.spacing.md }]}
             >
               <View style={[styles.topRow, { flexDirection: rowDirection }]}>
-                <Skeleton width={QUOTE_BADGE_SIZE} height={QUOTE_BADGE_SIZE} radius="control" />
                 <Skeleton width={48} height={16} radius="xs" />
               </View>
               <View style={{ gap: theme.spacing.xs }}>
@@ -137,23 +134,6 @@ export function HomeReviewsSection({
                 style={[styles.reviewCard, { gap: theme.spacing.md }]}
               >
                 <View style={[styles.topRow, { flexDirection: rowDirection }]}>
-                  <View
-                    style={[
-                      styles.quoteBadge,
-                      {
-                        width: QUOTE_BADGE_SIZE,
-                        height: QUOTE_BADGE_SIZE,
-                        borderRadius: theme.radius.control,
-                        backgroundColor: theme.colors.accentSoft,
-                      },
-                    ]}
-                  >
-                    <Quote
-                      size={theme.sizing.iconSize.xs}
-                      color={theme.colors.accentText}
-                      strokeWidth={2}
-                    />
-                  </View>
                   <RatingDisplay rating={review.rating} size="sm" />
                 </View>
 
@@ -203,10 +183,6 @@ const styles = StyleSheet.create({
   topRow: {
     alignItems: 'center',
     justifyContent: 'space-between',
-  },
-  quoteBadge: {
-    alignItems: 'center',
-    justifyContent: 'center',
   },
   reviewBody: {
     flex: 1,

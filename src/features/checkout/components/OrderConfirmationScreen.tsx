@@ -5,13 +5,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { AddressCard } from '@/components/commerce/AddressCard';
 import { OrderSummaryCard } from '@/components/commerce/OrderSummaryCard';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { ScreenHeader } from '@/components/layout/ScreenHeader';
+import { OrderStatusSkeleton } from '@/components/feedback/Skeleton';
 import { AppButton } from '@/components/ui/AppButton';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { useOrderConfirmationScreen } from '../hooks/useOrderConfirmationScreen';
-import { CheckoutSkeleton } from './CheckoutSkeleton';
 import { StatusHeroCard } from './StatusHeroCard';
 
 export function OrderConfirmationScreen() {
@@ -33,27 +32,30 @@ export function OrderConfirmationScreen() {
     handlers,
   } = useOrderConfirmationScreen();
 
-  const header = <ScreenHeader variant="minimal" />;
-
   if (isInitialLoading) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
-        <CheckoutSkeleton />
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.screenPadding,
+            paddingTop: theme.spacing.xxl,
+          }}
+        >
+          <OrderStatusSkeleton />
+        </View>
       </ScreenContainer>
     );
   }
 
   if (isErrorState || !order) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
         <View
           style={[
             styles.stateContainer,
             {
               paddingHorizontal: theme.spacing.screenPadding,
-              paddingTop: theme.spacing.xl,
+              paddingTop: theme.spacing.xxl,
               gap: theme.spacing.md,
             },
           ]}
@@ -78,16 +80,15 @@ export function OrderConfirmationScreen() {
   const metaText = `${t('checkout.referenceLabel', { ref: `\u2066${reference}\u2069` })} · ${formattedDate}`;
 
   return (
-    <ScreenContainer scroll={false} padded={false}>
-      {header}
+    <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
           {
             paddingHorizontal: theme.spacing.screenPadding,
-            paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.xxxl,
+            paddingTop: theme.spacing.xxl,
+            paddingBottom: theme.spacing.xxl,
             gap: theme.spacing.lg,
           },
         ]}

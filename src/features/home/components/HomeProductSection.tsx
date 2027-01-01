@@ -62,6 +62,7 @@ export function HomeProductSection({
   const horizontalListStyle = {
     paddingHorizontal: theme.spacing.screenPadding,
     gap: theme.spacing.md,
+    alignItems: 'stretch' as const,
   };
 
   return (

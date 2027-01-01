@@ -8,11 +8,13 @@ import { OrderSummaryCard } from '@/components/commerce/OrderSummaryCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { InlineBanner } from '@/components/feedback/InlineBanner';
+import { Skeleton } from '@/components/feedback/Skeleton';
 import { AppRadio } from '@/components/forms/AppRadio';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { SectionHeader } from '@/components/layout/SectionHeader';
 import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { AppButton } from '@/components/ui/AppButton';
+import { AppText } from '@/components/ui/AppText';
 import { AddressFormSheet } from '@/features/addresses';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
@@ -56,7 +58,15 @@ export function CheckoutScreen() {
 
   if (isInitialLoading) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
+      <ScreenContainer
+        scroll={false}
+        padded={false}
+        stickyFooter={
+          <StickyActionBar>
+            <Skeleton width="100%" height={theme.sizing.buttonHeight.lg} radius="button" />
+          </StickyActionBar>
+        }
+      >
         {header}
         <CheckoutSkeleton />
       </ScreenContainer>
@@ -106,19 +116,26 @@ export function CheckoutScreen() {
 
   const stickyFooter = (
     <StickyActionBar>
-      <AppButton
-        label={
-          isSubmitting
-            ? t('checkout.placingOrder')
-            : t('checkout.placeOrder', { total: formattedTotal })
-        }
-        variant="primary"
-        size="lg"
-        fullWidth
-        loading={isSubmitting}
-        disabled={!canPlaceOrder}
-        onPress={() => void handlers.handlePlaceOrder()}
-      />
+      <View style={{ gap: theme.spacing.xs }}>
+        {!canPlaceOrder && !isSubmitting ? (
+          <AppText variant="caption" color="textSecondary" align="center">
+            {t('checkout.disabledCtaHint')}
+          </AppText>
+        ) : null}
+        <AppButton
+          label={
+            isSubmitting
+              ? t('checkout.placingOrder')
+              : t('checkout.placeOrder', { total: formattedTotal })
+          }
+          variant="primary"
+          size="lg"
+          fullWidth
+          loading={isSubmitting}
+          disabled={!canPlaceOrder}
+          onPress={() => void handlers.handlePlaceOrder()}
+        />
+      </View>
     </StickyActionBar>
   );
 

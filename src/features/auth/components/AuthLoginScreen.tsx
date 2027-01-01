@@ -1,4 +1,3 @@
-import { Info } from 'lucide-react-native';
 import React from 'react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -14,7 +13,6 @@ import {
 import { AppInput } from '@/components/forms/AppInput';
 import { PasswordInput } from '@/components/forms/PasswordInput';
 import { AppButton } from '@/components/ui/AppButton';
-import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
@@ -36,7 +34,7 @@ export function AuthLoginScreen() {
     <ScreenContainer
       scroll={false}
       padded={false}
-      backgroundVariant="secondary"
+      backgroundVariant="primary"
       edges={['top', 'bottom']}
     >
       <AuthHeader
@@ -118,7 +116,7 @@ export function AuthLoginScreen() {
                         accessibilityRole="button"
                         accessibilityLabel={t('auth.login.forgotPassword')}
                         disabled={isPending}
-                        hitSlop={theme.sizing.hitSlop.md}
+                        hitSlop={theme.sizing.hitSlop.lg}
                         onPress={handlers.handleGoToForgotPassword}
                         style={({ pressed }) => ({
                           opacity: isPending ? 0.5 : pressed ? 0.7 : 1,
@@ -136,7 +134,7 @@ export function AuthLoginScreen() {
                       onChange(text);
                     }}
                     onBlur={onBlur}
-                    forceLTR
+                    forceLTR={value.length > 0}
                     showPasswordLabel={t('auth.a11y.showPassword')}
                     hidePasswordLabel={t('auth.a11y.hidePassword')}
                     autoComplete="password"
@@ -149,7 +147,7 @@ export function AuthLoginScreen() {
                 )}
               />
 
-              <View style={{ gap: theme.spacing.md, paddingTop: theme.spacing.xs }}>
+              <View style={{ gap: theme.spacing.sm, paddingTop: theme.spacing.xs }}>
                 <AppButton
                   variant="primary"
                   size="lg"
@@ -160,8 +158,8 @@ export function AuthLoginScreen() {
                 />
 
                 <AppButton
-                  variant="secondary"
-                  size="lg"
+                  variant="ghost"
+                  size="md"
                   fullWidth
                   disabled={isPending}
                   label={t('auth.login.continueAsGuest')}
@@ -170,18 +168,9 @@ export function AuthLoginScreen() {
               </View>
             </View>
 
-            <AppCard variant="surface" padding="md" bordered>
-              <View style={[styles.noticeRow, { gap: theme.spacing.md }]}>
-                <Info
-                  size={theme.sizing.iconSize.lg}
-                  color={theme.colors.textSecondary}
-                  strokeWidth={1.75}
-                />
-                <AppText variant="bodySmall" color="textSecondary" style={styles.flex}>
-                  {t('auth.login.guestNotice')}
-                </AppText>
-              </View>
-            </AppCard>
+            <AppText variant="caption" color="textMuted" align="center">
+              {t('auth.login.guestNotice')}
+            </AppText>
           </View>
 
           <AuthFooterLink
@@ -202,11 +191,5 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     flexGrow: 1,
-    justifyContent: 'space-between',
-  },
-  noticeRow: {
-    width: '100%',
-    flexDirection: 'row',
-    alignItems: 'flex-start',
   },
 });

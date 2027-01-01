@@ -63,13 +63,13 @@ export function AppButton({
         ? theme.sizing.buttonHeight.lg
         : theme.sizing.buttonHeight.md;
 
-  const hitSlop = size === 'sm' ? theme.sizing.hitSlop.sm : undefined;
+  const hitSlop = size === 'sm' ? { top: 2, right: 0, bottom: 2, left: 0 } : undefined;
 
   const backgroundColor =
     resolvedVariant === 'primary'
       ? theme.colors.accent
       : resolvedVariant === 'danger'
-        ? theme.colors.error
+        ? theme.colors.errorSolid
         : resolvedVariant === 'secondary'
           ? theme.colors.surfaceControl
           : resolvedVariant === 'outline'
@@ -82,7 +82,7 @@ export function AppButton({
     resolvedVariant === 'primary'
       ? theme.colors.accentPressed
       : resolvedVariant === 'danger'
-        ? theme.colors.error
+        ? theme.colors.errorSolid
         : resolvedVariant === 'secondary'
           ? theme.colors.surfaceElevated
           : resolvedVariant === 'outline'

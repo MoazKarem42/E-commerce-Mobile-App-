@@ -92,6 +92,8 @@ export function ProductCard({
   }
 
   const hasDiscount = discountPercent !== undefined && discountPercent > 0;
+  const hasVisibleRating =
+    rating !== undefined && (rating > 0 || (reviewCount !== undefined && reviewCount > 0));
   const resolvedOutOfStockLabel = outOfStockLabel ?? t('components.outOfStock');
   const resolvedAddToCartLabel = addToCartLabel ?? t('components.addToCart');
   const resolvedRemoveLabel = removeLabel ?? t('components.removeItem');
@@ -207,7 +209,7 @@ export function ProductCard({
             </AppText>
           ) : null}
 
-          {rating !== undefined ? (
+          {hasVisibleRating ? (
             <RatingDisplay rating={rating} reviewCount={reviewCount} size="sm" />
           ) : null}
 
@@ -224,7 +226,7 @@ export function ProductCard({
                 styles.horizontalActions,
                 {
                   flexDirection: rowDirection,
-                  gap: theme.spacing.xs,
+                  gap: theme.spacing.sm,
                   marginTop: theme.spacing.xs,
                 },
               ]}
@@ -281,7 +283,8 @@ export function ProductCard({
           style={[
             styles.gridMedia,
             {
-              backgroundColor: theme.colors.surfaceControl,
+              aspectRatio: theme.sizing.productImageRatio.card,
+              backgroundColor: theme.colors.surfaceMedia,
               borderBottomColor: theme.colors.borderSubtle,
               borderBottomWidth: theme.sizing.borderWidth,
             },
@@ -311,19 +314,21 @@ export function ProductCard({
             },
           ]}
         >
-          <AppText variant="body" color="textPrimary" weight="semibold" numberOfLines={2}>
-            {title}
-          </AppText>
-
-          {rating !== undefined ? (
-            <RatingDisplay rating={rating} reviewCount={reviewCount} size="sm" />
-          ) : null}
-
-          {subtitle ? (
-            <AppText variant="caption" color="textSecondary" numberOfLines={1}>
-              {subtitle}
+          <View style={{ gap: theme.spacing.xxs }}>
+            <AppText variant="bodyMedium" color="textPrimary" numberOfLines={2}>
+              {title}
             </AppText>
-          ) : null}
+
+            {hasVisibleRating ? (
+              <RatingDisplay rating={rating} reviewCount={reviewCount} size="sm" />
+            ) : null}
+
+            {subtitle ? (
+              <AppText variant="caption" color="textSecondary" numberOfLines={1}>
+                {subtitle}
+              </AppText>
+            ) : null}
+          </View>
 
           <PriceDisplay
             amount={price}
@@ -331,7 +336,7 @@ export function ProductCard({
             currency={currency}
             size="sm"
             compact
-            style={{ marginTop: theme.spacing.xxs }}
+            style={{ marginTop: theme.spacing.xs }}
           />
         </View>
       </Pressable>
@@ -345,39 +350,51 @@ export function ProductCard({
         </View>
       ) : null}
 
-      {onToggleWishlist || handleQuickView ? (
+      {onToggleWishlist ? (
         <View
           pointerEvents="box-none"
           style={[
-            styles.gridActions,
+            styles.gridTopEndAction,
             {
               top: theme.spacing.sm,
               end: theme.spacing.sm,
-              gap: theme.spacing.sm,
             },
           ]}
         >
-          {onToggleWishlist ? (
-            <IconButton
-              icon={Heart}
-              variant="overlay"
-              size="sm"
-              shape="circle"
-              active={wishlisted}
-              accessibilityLabel={resolvedWishlistLabel}
-              onPress={onToggleWishlist}
-            />
-          ) : null}
-          {handleQuickView ? (
-            <IconButton
-              icon={Eye}
-              variant="overlay"
-              size="sm"
-              shape="circle"
-              accessibilityLabel={resolvedQuickViewLabel}
-              onPress={handleQuickView}
-            />
-          ) : null}
+          <IconButton
+            icon={Heart}
+            variant="overlay"
+            size="sm"
+            shape="circle"
+            active={wishlisted}
+            accessibilityLabel={resolvedWishlistLabel}
+            onPress={onToggleWishlist}
+          />
+        </View>
+      ) : null}
+
+      {handleQuickView ? (
+        <View
+          pointerEvents="box-none"
+          style={[
+            styles.gridBottomEndAction,
+            {
+              top: 0,
+              end: 0,
+              start: 0,
+              aspectRatio: theme.sizing.productImageRatio.card,
+              padding: theme.spacing.sm,
+            },
+          ]}
+        >
+          <IconButton
+            icon={Eye}
+            variant="overlay"
+            size="sm"
+            shape="circle"
+            accessibilityLabel={resolvedQuickViewLabel}
+            onPress={handleQuickView}
+          />
         </View>
       ) : null}
     </View>
@@ -397,6 +414,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   gridCard: {
+    flex: 1,
     position: 'relative',
     overflow: 'hidden',
   },
@@ -405,18 +423,22 @@ const styles = StyleSheet.create({
   },
   gridMedia: {
     width: '100%',
-    height: 168,
     overflow: 'hidden',
   },
   gridBadge: {
     position: 'absolute',
   },
-  gridActions: {
+  gridTopEndAction: {
     position: 'absolute',
-    alignItems: 'center',
+  },
+  gridBottomEndAction: {
+    position: 'absolute',
+    alignItems: 'flex-end',
+    justifyContent: 'flex-end',
   },
   gridBody: {
     flex: 1,
+    justifyContent: 'space-between',
   },
   horizontalCard: {
     width: '100%',

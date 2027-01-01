@@ -1,11 +1,13 @@
 import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { AppBottomSheet } from '@/components/feedback/AppBottomSheet';
 import { AppInput } from '@/components/forms/AppInput';
 import { AppButton } from '@/components/ui/AppButton';
-import { AdminSelectField, type AdminSelectOption } from '@/features/admin/shared';
+import { AppText } from '@/components/ui/AppText';
+import { FilterChip } from '@/components/ui/FilterChip';
+import { type AdminSelectOption } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
 
 import type { AdminProductsFilterState } from '../types';
@@ -117,24 +119,56 @@ function FilterSheetSession({
         </View>
       }
     >
-      <View style={{ gap: theme.spacing.md }}>
-        <AdminSelectField
-          label={t('admin.products.filters.category')}
-          placeholder={t('admin.products.filters.allCategories')}
-          value={category}
-          options={categoryOptions}
-          loading={isCategoriesLoading}
-          onChange={setCategory}
-        />
+      <View style={{ gap: theme.spacing.lg }}>
+        <View style={{ gap: theme.spacing.sm }}>
+          <AppText variant="label" color="textPrimary">
+            {t('admin.products.filters.category')}
+          </AppText>
+          {isCategoriesLoading ? (
+            <ActivityIndicator size="small" color={theme.colors.textMuted} />
+          ) : (
+            <View style={[styles.chipCloud, { gap: theme.spacing.sm }]}>
+              <FilterChip
+                label={t('admin.products.filters.allCategories')}
+                selected={category === ''}
+                onPress={() => setCategory('')}
+              />
+              {categoryOptions.map((option) => (
+                <FilterChip
+                  key={option.value}
+                  label={option.label}
+                  selected={category === option.value}
+                  onPress={() => setCategory(category === option.value ? '' : option.value)}
+                />
+              ))}
+            </View>
+          )}
+        </View>
 
-        <AdminSelectField
-          label={t('admin.products.filters.brand')}
-          placeholder={t('admin.products.filters.allBrands')}
-          value={brand}
-          options={brandOptions}
-          loading={isBrandsLoading}
-          onChange={setBrand}
-        />
+        <View style={{ gap: theme.spacing.sm }}>
+          <AppText variant="label" color="textPrimary">
+            {t('admin.products.filters.brand')}
+          </AppText>
+          {isBrandsLoading ? (
+            <ActivityIndicator size="small" color={theme.colors.textMuted} />
+          ) : (
+            <View style={[styles.chipCloud, { gap: theme.spacing.sm }]}>
+              <FilterChip
+                label={t('admin.products.filters.allBrands')}
+                selected={brand === ''}
+                onPress={() => setBrand('')}
+              />
+              {brandOptions.map((option) => (
+                <FilterChip
+                  key={option.value}
+                  label={option.label}
+                  selected={brand === option.value}
+                  onPress={() => setBrand(brand === option.value ? '' : option.value)}
+                />
+              ))}
+            </View>
+          )}
+        </View>
 
         <View style={[styles.priceRow, { gap: theme.spacing.sm }]}>
           <View style={styles.priceField}>
@@ -168,6 +202,11 @@ export function AdminProductsFilterSheet(props: AdminProductsFilterSheetProps) {
 }
 
 const styles = StyleSheet.create({
+  chipCloud: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    alignItems: 'center',
+  },
   priceRow: {
     flexDirection: 'row',
     alignItems: 'flex-start',

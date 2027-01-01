@@ -13,6 +13,8 @@ export interface DirectionHelpers {
   requiresNativeReload: boolean;
   rowDirection: ViewStyle['flexDirection'];
   textAlign: TextStyle['textAlign'];
+  textAlignEnd: TextStyle['textAlign'];
+  ltrTextAlign: TextStyle['textAlign'];
   alignStart: ViewStyle['alignItems'];
   alignEnd: ViewStyle['alignItems'];
   iconMirrorStyle: ViewStyle | undefined;
@@ -38,6 +40,13 @@ export function useDirection(): DirectionHelpers {
             ? 'right'
             : 'left';
 
+    const resolvedTextAlignEnd: TextStyle['textAlign'] =
+      resolvedTextAlign === 'left' ? 'right' : 'left';
+
+    // React Native mirrors physical 'left' to visual right when native I18nManager.isRTL is active.
+    const resolvedLtrTextAlign: TextStyle['textAlign'] =
+      Platform.OS !== 'web' && isNativeRtlSynced && isRTL ? 'right' : 'left';
+
     return {
       language,
       direction,
@@ -47,6 +56,8 @@ export function useDirection(): DirectionHelpers {
       requiresNativeReload,
       rowDirection: 'row',
       textAlign: resolvedTextAlign,
+      textAlignEnd: resolvedTextAlignEnd,
+      ltrTextAlign: resolvedLtrTextAlign,
       alignStart: 'flex-start',
       alignEnd: 'flex-end',
       iconMirrorStyle: isRTL ? MIRROR_STYLE : undefined,

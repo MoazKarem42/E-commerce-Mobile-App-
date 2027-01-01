@@ -1,7 +1,7 @@
 import { FileText, HelpCircle, Inbox, Info, ShieldCheck } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet } from 'react-native';
 
 import { ListGroup } from '@/components/layout/ListGroup';
 import { ListRow } from '@/components/layout/ListRow';
@@ -20,11 +20,10 @@ export function AdminContentHubScreen() {
 
   return (
     <ScreenContainer
-      scroll
+      scroll={false}
       padded={false}
       backgroundVariant="primary"
       edges={['bottom', 'left', 'right']}
-      contentContainerStyle={{ gap: 0 }}
     >
       <AdminHeader
         variant="subpage"
@@ -32,8 +31,10 @@ export function AdminContentHubScreen() {
         onBackPress={handlers.onBack}
       />
 
-      <View
-        style={[
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={[
           styles.body,
           {
             paddingHorizontal: theme.spacing.screenPadding,
@@ -89,13 +90,17 @@ export function AdminContentHubScreen() {
             onPress={handlers.onOpenPrivacy}
           />
         </ListGroup>
-      </View>
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
   body: {
+    flexGrow: 1,
     width: '100%',
   },
 });

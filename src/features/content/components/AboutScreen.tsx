@@ -1,20 +1,18 @@
-import { Image } from 'expo-image';
 import { Info } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
+import { BrandLogo } from '@/components/common/BrandMark';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
-import { AppBadge } from '@/components/ui/AppBadge';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
-import brandLogo from '../../../../assets/brand-logo.png';
 import { useAboutScreen } from '../hooks/useAboutScreen';
 import { ContentSkeleton } from './ContentSkeleton';
 import { StoreInfoCard } from './StoreInfoCard';
@@ -39,7 +37,12 @@ export function AboutScreen() {
   } = useAboutScreen();
 
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['top', 'bottom', 'left', 'right']}
+    >
       <ScreenHeader
         variant="stack"
         showBack
@@ -97,15 +100,9 @@ export function AboutScreen() {
           }
         >
           <AppSurface variant="elevated" radius="card" padding="lg">
-            <View style={[styles.heroBlock, { gap: theme.spacing.sm }]}>
-              <Image
-                source={brandLogo}
-                contentFit="contain"
-                style={styles.heroLogo}
-                accessibilityLabel={t('app.name')}
-              />
-              <AppBadge label={t('app.name')} tone="brandSubtle" />
-              <AppText variant="subheading" color="textPrimary" align="center">
+            <View style={[styles.heroBlock, { gap: theme.spacing.md }]}>
+              <BrandLogo markSize={44} wordmark={t('app.name')} orientation="stacked" />
+              <AppText variant="body" color="textSecondary" align="center">
                 {t('content.about.heroTagline')}
               </AppText>
             </View>
@@ -186,9 +183,5 @@ const styles = StyleSheet.create({
   },
   heroBlock: {
     alignItems: 'center',
-  },
-  heroLogo: {
-    width: 140,
-    height: 140,
   },
 });

@@ -56,7 +56,7 @@ export function AdminCategoryRow(props: AdminCategoryRowProps) {
   };
 
   return (
-    <AppCard padding="md" style={styles.card}>
+    <AppCard padding="md" onPress={props.disabled ? undefined : handleEdit} style={styles.card}>
       <View style={[styles.row, { gap: theme.spacing.md }]}>
         {props.type === 'category' ? (
           <AppImage
@@ -103,7 +103,7 @@ export function AdminCategoryRow(props: AdminCategoryRowProps) {
           ) : null}
         </View>
 
-        <View style={[styles.actions, { gap: theme.spacing.xs }]}>
+        <View style={[styles.actions, { gap: theme.spacing.md }]}>
           <AppButton
             label={t('admin.common.edit')}
             variant="secondary"

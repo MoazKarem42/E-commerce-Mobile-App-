@@ -1,5 +1,6 @@
 import { Star } from 'lucide-react-native';
 import React from 'react';
+import { useTranslation } from 'react-i18next';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
@@ -28,6 +29,7 @@ export function RatingDisplay({
 }: RatingDisplayProps) {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
+  const { t } = useTranslation();
 
   const isChip = variant === 'chip';
   const isMd = size === 'md';
@@ -35,9 +37,11 @@ export function RatingDisplay({
   const scoreText = rating.toFixed(1);
   const secondaryText = reviewLabel ?? (reviewCount !== undefined ? `(${reviewCount})` : undefined);
 
-  const accessibilityLabel = secondaryText
-    ? `${scoreText} stars, ${secondaryText.replace(/[()]/g, '')}`
-    : `${scoreText} stars`;
+  const accessibilityLabel = reviewLabel
+    ? `${t('components.ratingStars', { rating: scoreText })}, ${reviewLabel.replace(/[()]/g, '')}`
+    : reviewCount !== undefined
+      ? t('components.ratingStarsWithCount', { rating: scoreText, count: String(reviewCount) })
+      : t('components.ratingStars', { rating: scoreText });
 
   return (
     <View
@@ -55,7 +59,7 @@ export function RatingDisplay({
           borderColor: theme.colors.border,
           borderWidth: theme.sizing.borderWidth,
           borderRadius: theme.radius.control,
-          paddingHorizontal: theme.spacing.sm + 2,
+          paddingHorizontal: theme.spacing.sm,
           paddingVertical: theme.spacing.xs,
           alignSelf: 'flex-start',
         },
@@ -66,7 +70,7 @@ export function RatingDisplay({
         size={iconSize}
         color={theme.colors.rating}
         fill={theme.colors.rating}
-        strokeWidth={1.75}
+        strokeWidth={theme.sizing.iconStroke.regular}
       />
       <AppText
         variant={isMd ? 'body' : 'caption'}

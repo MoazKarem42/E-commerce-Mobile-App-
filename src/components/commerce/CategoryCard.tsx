@@ -104,8 +104,8 @@ export function CategoryCard({
 
 const styles = StyleSheet.create({
   tileCard: {
-    minWidth: 96,
-    minHeight: 92,
+    width: 112,
+    minHeight: 100,
     alignItems: 'center',
     justifyContent: 'center',
   },

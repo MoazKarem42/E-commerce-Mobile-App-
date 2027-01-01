@@ -55,6 +55,12 @@ export function AppSurface({
 
   const shouldBorder = bordered ?? (variant === 'card' || variant === 'elevated' || selected);
   const borderColor = selected ? theme.colors.borderSelected : theme.colors.border;
+  const resolvedElevation: ElevationLevel =
+    elevationLevel !== 'none'
+      ? elevationLevel
+      : !theme.isDark && variant === 'elevated'
+        ? 'sm'
+        : 'none';
 
   const baseStyle: ViewStyle = {
     backgroundColor,
@@ -75,7 +81,7 @@ export function AppSurface({
         style={({ pressed }) => [
           styles.base,
           baseStyle,
-          theme.elevation[elevationLevel],
+          theme.elevation[resolvedElevation],
           disabled && styles.disabled,
           pressed && !disabled && styles.pressed,
           style,
@@ -88,7 +94,7 @@ export function AppSurface({
   }
 
   return (
-    <View style={[styles.base, baseStyle, theme.elevation[elevationLevel], style]} {...rest}>
+    <View style={[styles.base, baseStyle, theme.elevation[resolvedElevation], style]} {...rest}>
       {children}
     </View>
   );

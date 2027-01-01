@@ -26,7 +26,7 @@ export function AppBadge({
   label,
   tone = 'neutral',
   size = 'md',
-  shape = 'pill',
+  shape = 'tag',
   icon: Icon,
   dot = false,
   style,
@@ -40,43 +40,43 @@ export function AppBadge({
   > = {
     brand: {
       bg: theme.colors.accent,
-      border: theme.colors.accent,
+      border: theme.colors.transparent,
       text: 'accentForeground',
       rawText: theme.colors.accentForeground,
     },
     brandSubtle: {
       bg: theme.colors.accentSoft,
-      border: theme.colors.accentBorder,
+      border: theme.colors.transparent,
       text: 'accentText',
       rawText: theme.colors.accentText,
     },
     success: {
       bg: theme.colors.successSoft,
-      border: theme.colors.successBorder,
+      border: theme.colors.transparent,
       text: 'successForeground',
       rawText: theme.colors.successForeground,
     },
     warning: {
       bg: theme.colors.warningSoft,
-      border: theme.colors.warningBorder,
+      border: theme.colors.transparent,
       text: 'warningForeground',
       rawText: theme.colors.warningForeground,
     },
     danger: {
       bg: theme.colors.errorSoft,
-      border: theme.colors.errorBorder,
+      border: theme.colors.transparent,
       text: 'errorForeground',
       rawText: theme.colors.errorForeground,
     },
     info: {
       bg: theme.colors.infoSoft,
-      border: theme.colors.infoBorder,
+      border: theme.colors.transparent,
       text: 'infoForeground',
       rawText: theme.colors.infoForeground,
     },
     neutral: {
       bg: theme.colors.surfaceControl,
-      border: theme.colors.border,
+      border: theme.colors.transparent,
       text: 'textSecondary',
       rawText: theme.colors.textSecondary,
     },
@@ -94,8 +94,8 @@ export function AppBadge({
           backgroundColor: selected.bg,
           borderColor: selected.border,
           borderWidth: selected.border === theme.colors.transparent ? 0 : theme.sizing.borderWidth,
-          borderRadius: shape === 'pill' ? theme.radius.pill : theme.radius.sm,
-          paddingHorizontal: isSm ? theme.spacing.sm : theme.spacing.sm + 2,
+          borderRadius: shape === 'pill' ? theme.radius.pill : theme.radius.badge,
+          paddingHorizontal: isSm ? theme.spacing.sm : theme.spacing.md,
           paddingVertical: isSm ? theme.spacing.xxs : theme.spacing.xs,
           gap: theme.spacing.xs,
         },
@@ -115,13 +115,14 @@ export function AppBadge({
       ) : null}
       {Icon ? (
         <Icon
-          size={isSm ? 12 : theme.sizing.iconSize.xs}
+          size={theme.sizing.iconSize.xs}
           color={selected.rawText}
-          strokeWidth={2}
+          strokeWidth={theme.sizing.iconStroke.emphasis}
         />
       ) : null}
       <AppText
-        variant={isSm ? 'caption' : 'overline'}
+        variant="caption"
+        weight="semibold"
         color={selected.text}
         align="center"
         numberOfLines={1}

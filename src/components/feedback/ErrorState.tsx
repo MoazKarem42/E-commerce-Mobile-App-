@@ -46,7 +46,7 @@ export function ErrorState({
       style={[
         styles.container,
         {
-          backgroundColor: theme.colors.errorSoft,
+          backgroundColor: theme.colors.surfaceCard,
           borderColor: theme.colors.errorBorder,
           borderRadius: theme.radius.card,
           padding: compact ? theme.spacing.cardPaddingCompact : theme.spacing.cardPadding,
@@ -56,32 +56,14 @@ export function ErrorState({
       ]}
     >
       <View style={[styles.header, { gap: theme.spacing.sm }]}>
-        <AlertTriangle size={theme.sizing.iconSize.md} color={theme.colors.errorForeground} />
-        {normalized?.code ? (
-          <View
-            style={[
-              styles.codeBadge,
-              {
-                borderColor: theme.colors.errorBorder,
-                borderRadius: theme.radius.pill,
-                paddingHorizontal: theme.spacing.sm,
-                paddingVertical: theme.spacing.xxs,
-              },
-            ]}
-          >
-            <AppText variant="overline" color="errorForeground">
-              {normalized.code}
-            </AppText>
-          </View>
-        ) : null}
+        <AlertTriangle size={theme.sizing.iconSize.md} color={theme.colors.error} />
+        <AppText variant={compact ? 'bodySmall' : 'title'} color="textPrimary" style={styles.title}>
+          {resolvedTitle}
+        </AppText>
       </View>
 
-      <AppText variant={compact ? 'bodySmall' : 'title'} color="textPrimary">
-        {resolvedTitle}
-      </AppText>
-
       {resolvedDescription ? (
-        <AppText variant="bodySmall" color="errorForeground">
+        <AppText variant="bodySmall" color="textSecondary">
           {resolvedDescription}
         </AppText>
       ) : null}
@@ -109,8 +91,8 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
   },
-  codeBadge: {
-    borderWidth: 1,
+  title: {
+    flex: 1,
   },
   actionRow: {
     alignItems: 'flex-start',

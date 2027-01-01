@@ -23,7 +23,6 @@ export function WishlistScreen() {
   const { t } = useTranslation();
 
   const {
-    greeting,
     isAuthenticated,
     isHydrating,
     items,
@@ -35,7 +34,6 @@ export function WishlistScreen() {
     movingProductId,
     removingProductId,
     handleToggleLanguage,
-    handleNotificationPress,
     handleSignIn,
     handleCreateAccount,
     handleContinueBrowsing,
@@ -149,15 +147,13 @@ export function WishlistScreen() {
     <ScreenContainer
       scroll={false}
       padded={false}
-      backgroundVariant="secondary"
+      backgroundVariant="primary"
       edges={['top', 'left', 'right']}
     >
       <AppHeader
-        greeting={greeting}
-        brandName={t('app.name')}
+        brandName={t('wishlist.title')}
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={handleToggleLanguage}
-        onNotificationPress={handleNotificationPress}
       />
 
       {isGuestView ? (

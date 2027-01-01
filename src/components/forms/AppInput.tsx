@@ -1,6 +1,8 @@
+import { BottomSheetTextInput } from '@gorhom/bottom-sheet';
 import { Lock, type LucideIcon } from 'lucide-react-native';
 import React, { type ComponentRef, forwardRef, useState } from 'react';
 import {
+  Platform,
   type StyleProp,
   StyleSheet,
   TextInput,
@@ -9,6 +11,7 @@ import {
   type ViewStyle,
 } from 'react-native';
 
+import { useIsInsideBottomSheet } from '@/components/feedback/AppBottomSheet';
 import type { TextColorToken } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
@@ -83,8 +86,14 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
   ref,
 ) {
   const { theme } = useAppTheme();
-  const { language, rowDirection, textAlign, writingDirection } = useDirection();
+  const { language, rowDirection, textAlign, ltrTextAlign, writingDirection } = useDirection();
+  const isInsideSheet = useIsInsideBottomSheet();
   const [isFocused, setIsFocused] = useState(false);
+
+  const InputComponent =
+    Platform.OS !== 'web' && isInsideSheet
+      ? (BottomSheetTextInput as unknown as typeof TextInput)
+      : TextInput;
 
   const resolvedError = error ?? errorMessage;
   const hasError = Boolean(resolvedError);
@@ -96,7 +105,7 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
     ? theme.colors.borderError
     : isFocused && isEditable
       ? theme.colors.borderFocus
-      : theme.colors.border;
+      : theme.colors.borderStrong;
   const iconColor = hasError
     ? theme.colors.error
     : isFocused && isEditable
@@ -130,7 +139,8 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
           styles.wrapper,
           {
             minHeight: theme.sizing.inputHeight.md,
-            flexDirection: forceLTR ? 'row' : rowDirection,
+            flexDirection: rowDirection,
+            direction: forceLTR ? 'ltr' : undefined,
             backgroundColor,
             borderColor,
             borderWidth: theme.sizing.borderWidth,
@@ -148,7 +158,7 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
           </View>
         ) : null}
 
-        <TextInput
+        <InputComponent
           ref={ref}
           editable={isEditable}
           placeholderTextColor={theme.colors.textMuted}
@@ -168,8 +178,8 @@ export const AppInput = forwardRef<ComponentRef<typeof TextInput>, AppInputProps
               fontFamily: inputTextStyle.fontFamily,
               fontSize: inputTextStyle.fontSize,
               letterSpacing: inputTextStyle.letterSpacing,
-              paddingVertical: theme.spacing.sm + theme.spacing.xxs,
-              textAlign: forceLTR ? 'left' : textAlign,
+              paddingVertical: theme.spacing.sm,
+              textAlign: forceLTR ? ltrTextAlign : textAlign,
               writingDirection: forceLTR ? 'ltr' : writingDirection,
             },
             style,

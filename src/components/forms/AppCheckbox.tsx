@@ -86,7 +86,7 @@ export function AppCheckbox({
           style={[
             styles.box,
             {
-              borderRadius: theme.radius.xs + 1,
+              borderRadius: theme.radius.xs,
             },
             boxAnimatedStyle,
           ]}
@@ -95,7 +95,7 @@ export function AppCheckbox({
             <Check
               size={theme.sizing.iconSize.xs}
               color={theme.colors.accentForeground}
-              strokeWidth={2.6}
+              strokeWidth={theme.sizing.iconStroke.emphasis}
             />
           </Animated.View>
         </Animated.View>

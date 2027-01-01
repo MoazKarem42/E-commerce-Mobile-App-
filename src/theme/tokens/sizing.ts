@@ -1,7 +1,7 @@
 export const sizing = {
   minTouchTarget: 44,
   buttonHeight: {
-    sm: 36,
+    sm: 40,
     md: 44,
     lg: 48,
   },
@@ -15,9 +15,13 @@ export const sizing = {
     sm: 16,
     md: 18,
     lg: 20,
-    xl: 22,
+    xl: 24,
     xxl: 28,
     hero: 36,
+  },
+  iconStroke: {
+    regular: 1.75,
+    emphasis: 2,
   },
   avatarSize: {
     sm: 36,
@@ -50,9 +54,9 @@ export const sizing = {
 export const iconSizes = {
   xs: sizing.iconSize.xs,
   sm: sizing.iconSize.sm,
-  md: sizing.iconSize.lg,
-  lg: 24,
-  xl: 32,
+  md: sizing.iconSize.md,
+  lg: sizing.iconSize.lg,
+  xl: sizing.iconSize.xl,
   xxl: sizing.iconSize.xxl,
   hero: sizing.iconSize.hero,
 } as const;

@@ -20,7 +20,12 @@ export function ChangePasswordScreen() {
   const form = useChangePasswordForm();
 
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['top', 'bottom', 'left', 'right']}
+    >
       <ScreenHeader
         variant="stack"
         showBack
@@ -72,7 +77,7 @@ export function ChangePasswordScreen() {
                     onChange(text);
                   }}
                   onBlur={onBlur}
-                  forceLTR
+                  forceLTR={value.length > 0}
                   showPasswordLabel={t('auth.a11y.showPassword')}
                   hidePasswordLabel={t('auth.a11y.hidePassword')}
                   autoComplete="password"
@@ -99,7 +104,7 @@ export function ChangePasswordScreen() {
                     onChange(text);
                   }}
                   onBlur={onBlur}
-                  forceLTR
+                  forceLTR={value.length > 0}
                   showPasswordLabel={t('auth.a11y.showPassword')}
                   hidePasswordLabel={t('auth.a11y.hidePassword')}
                   autoComplete="new-password"
@@ -126,7 +131,7 @@ export function ChangePasswordScreen() {
                     onChange(text);
                   }}
                   onBlur={onBlur}
-                  forceLTR
+                  forceLTR={value.length > 0}
                   showPasswordLabel={t('auth.a11y.showPassword')}
                   hidePasswordLabel={t('auth.a11y.hidePassword')}
                   autoComplete="new-password"

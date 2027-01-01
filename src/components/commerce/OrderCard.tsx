@@ -11,7 +11,7 @@ import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
-import { formatCurrency } from '@/utils/format';
+import { formatCurrency, isolateLTR } from '@/utils/format';
 
 export interface OrderCardProps {
   orderNumber: string;
@@ -73,7 +73,7 @@ export function OrderCard({
       <View style={[styles.header, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
         <View style={[styles.orderMeta, { gap: theme.spacing.xxs }]}>
           <AppText variant="title" color="textPrimary" tabularNums numberOfLines={1}>
-            {orderNumber}
+            {isolateLTR(orderNumber)}
           </AppText>
           <AppText variant="caption" color="textSecondary" numberOfLines={1}>
             {metaLine}
@@ -81,9 +81,9 @@ export function OrderCard({
         </View>
 
         <View style={[styles.badges, { gap: theme.spacing.xs }]}>
-          <AppBadge label={statusLabel} tone={statusTone} size="sm" shape="pill" />
+          <AppBadge label={statusLabel} tone={statusTone} size="sm" />
           {paymentStatusLabel ? (
-            <AppBadge label={paymentStatusLabel} tone={paymentStatusTone} size="sm" shape="pill" />
+            <AppBadge label={paymentStatusLabel} tone={paymentStatusTone} size="sm" />
           ) : null}
         </View>
       </View>

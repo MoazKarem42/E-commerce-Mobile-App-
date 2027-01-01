@@ -1,14 +1,12 @@
-import { Image } from 'expo-image';
 import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Pressable, StyleSheet, View } from 'react-native';
 
+import { BrandMark } from '@/components/common/BrandMark';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
-
-import brandMark from '../../../../assets/brand-mark.png';
 
 export interface AuthHeaderProps {
   mode: 'brand' | 'title';
@@ -77,12 +75,7 @@ export function AuthHeader({
       <View style={styles.centerSlot}>
         {mode === 'brand' ? (
           <View style={[styles.brandRow, { gap: theme.spacing.sm }]}>
-            <Image
-              source={brandMark}
-              contentFit="contain"
-              style={[styles.brandMark, { borderRadius: theme.radius.sm }]}
-              accessible={false}
-            />
+            <BrandMark size={24} />
             <AppText variant="sectionTitle" color="textPrimary" align="center" numberOfLines={1}>
               {t('auth.brandName')}
             </AppText>
@@ -129,9 +122,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  brandMark: {
-    width: 28,
-    height: 28,
   },
 });

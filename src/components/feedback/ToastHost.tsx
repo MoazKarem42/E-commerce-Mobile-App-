@@ -105,7 +105,7 @@ export function ToastHost() {
           styles.toast,
           theme.elevation.lg,
           {
-            backgroundColor: theme.colors.surfaceCard,
+            backgroundColor: theme.colors.surfaceElevated,
             borderColor: palette.border,
             borderWidth: theme.sizing.borderWidth,
             borderRadius: theme.radius.card,

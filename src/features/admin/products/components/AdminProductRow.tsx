@@ -95,7 +95,7 @@ export function AdminProductRow({
       <View style={[styles.footerRow, { gap: theme.spacing.sm }]}>
         <StatusBadge label={stockBadge.label} tone={stockBadge.tone} />
 
-        <View style={[styles.actionsRow, { gap: theme.spacing.sm }]}>
+        <View style={[styles.actionsRow, { gap: theme.spacing.md }]}>
           <AppButton
             label={t('admin.common.edit')}
             variant="secondary"

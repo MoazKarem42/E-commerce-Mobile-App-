@@ -274,6 +274,20 @@ export function OnboardingScreen() {
             </Animated.View>
           </View>
         </Animated.View>
+
+        <View
+          style={[
+            styles.hintFooter,
+            {
+              bottom: theme.spacing.xxl,
+              paddingHorizontal: theme.spacing.screenPadding,
+            },
+          ]}
+        >
+          <AppText variant="caption" color="textMuted" align="center">
+            {t('onboarding.tapToContinue')}
+          </AppText>
+        </View>
       </Pressable>
     </ScreenContainer>
   );
@@ -312,5 +326,11 @@ const styles = StyleSheet.create({
   },
   accentBar: {
     alignSelf: 'center',
+  },
+  hintFooter: {
+    position: 'absolute',
+    start: 0,
+    end: 0,
+    alignItems: 'center',
   },
 });

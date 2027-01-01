@@ -102,7 +102,12 @@ export function BlogsScreen() {
   }, [handlers]);
 
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['top', 'bottom', 'left', 'right']}
+    >
       <ScreenHeader
         variant="stack"
         showBack

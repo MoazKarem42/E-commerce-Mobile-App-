@@ -34,7 +34,13 @@ export function AdminBrandRow({ brand, onEdit, onDelete, disabled = false }: Adm
   const showImage = imageUri !== null && failedUri !== imageUri;
 
   return (
-    <AppCard variant="surface" padding="md" bordered style={styles.card}>
+    <AppCard
+      variant="surface"
+      padding="md"
+      bordered
+      onPress={disabled ? undefined : () => onEdit(brand)}
+      style={styles.card}
+    >
       <View style={[styles.row, { gap: theme.spacing.md }]}>
         <View
           style={[
@@ -73,7 +79,7 @@ export function AdminBrandRow({ brand, onEdit, onDelete, disabled = false }: Adm
           </AppText>
         </View>
 
-        <View style={[styles.actions, { gap: theme.spacing.xs }]}>
+        <View style={[styles.actions, { gap: theme.spacing.md }]}>
           <AppButton
             label={t('admin.common.edit')}
             variant="secondary"

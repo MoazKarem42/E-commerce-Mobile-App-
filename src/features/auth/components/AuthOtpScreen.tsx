@@ -109,8 +109,8 @@ export function AuthOtpScreen() {
                   onPress={handlers.submitForm}
                 />
                 <AppButton
-                  variant="secondary"
-                  size="lg"
+                  variant="ghost"
+                  size="md"
                   fullWidth
                   disabled={isVerifying}
                   label={t('auth.otp.changeEmail')}

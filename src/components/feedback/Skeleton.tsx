@@ -92,19 +92,131 @@ export function ProductCardSkeleton({ style }: ProductCardSkeletonProps) {
           backgroundColor: theme.colors.surfaceCard,
           borderColor: theme.colors.border,
           borderRadius: theme.radius.card,
-          padding: theme.spacing.cardPaddingCompact,
+        },
+        style,
+      ]}
+    >
+      <View style={[styles.cardMedia, { aspectRatio: theme.sizing.productImageRatio.card }]}>
+        <Skeleton width="100%" height="100%" radius="none" />
+      </View>
+      <View style={{ padding: theme.spacing.cardPaddingCompact, gap: theme.spacing.xs }}>
+        <Skeleton width="88%" height={14} radius="xs" />
+        <Skeleton width="58%" height={14} radius="xs" />
+        <Skeleton width="46%" height={18} radius="xs" style={{ marginTop: theme.spacing.xs }} />
+      </View>
+    </View>
+  );
+}
+
+export function OrderCardSkeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { theme } = useAppTheme();
+
+  return (
+    <View
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        styles.orderCard,
+        {
+          backgroundColor: theme.colors.surfaceCard,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.card,
+          padding: theme.spacing.cardPadding,
+          gap: theme.spacing.md,
+        },
+        style,
+      ]}
+    >
+      <View style={styles.cardFooter}>
+        <View style={{ gap: theme.spacing.xs, flex: 1 }}>
+          <Skeleton width="45%" height={16} radius="xs" />
+          <Skeleton width="32%" height={12} radius="xs" />
+        </View>
+        <Skeleton width={76} height={24} radius="sm" />
+      </View>
+      <View style={[styles.row, { gap: theme.spacing.sm }]}>
+        <Skeleton width={56} height={56} radius="sm" />
+        <View style={{ flex: 1, gap: theme.spacing.xs }}>
+          <Skeleton width="72%" height={14} radius="xs" />
+          <Skeleton width="40%" height={12} radius="xs" />
+        </View>
+      </View>
+      <View style={styles.cardFooter}>
+        <Skeleton width="30%" height={14} radius="xs" />
+        <Skeleton width="28%" height={18} radius="xs" />
+      </View>
+    </View>
+  );
+}
+
+export function AddressCardSkeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { theme } = useAppTheme();
+
+  return (
+    <View
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      style={[
+        styles.orderCard,
+        {
+          backgroundColor: theme.colors.surfaceCard,
+          borderColor: theme.colors.border,
+          borderRadius: theme.radius.card,
+          padding: theme.spacing.cardPadding,
           gap: theme.spacing.sm,
         },
         style,
       ]}
     >
-      <Skeleton width="100%" height={140} radius="sm" />
-      <Skeleton width="45%" height={12} radius="xs" />
-      <Skeleton width="90%" height={16} radius="xs" />
-      <Skeleton width="65%" height={14} radius="xs" />
-      <View style={[styles.cardFooter, { marginTop: theme.spacing.xs }]}>
-        <Skeleton width="42%" height={20} radius="xs" />
-        <Skeleton width={36} height={36} radius="control" />
+      <View style={styles.cardFooter}>
+        <Skeleton width="38%" height={16} radius="xs" />
+        <Skeleton width={64} height={22} radius="sm" />
+      </View>
+      <Skeleton width="85%" height={14} radius="xs" />
+      <Skeleton width="55%" height={14} radius="xs" />
+      <Skeleton width="42%" height={12} radius="xs" style={{ marginTop: theme.spacing.xxs }} />
+    </View>
+  );
+}
+
+export function OrderStatusSkeleton({ style }: { style?: StyleProp<ViewStyle> }) {
+  const { theme } = useAppTheme();
+
+  return (
+    <View
+      accessible={false}
+      importantForAccessibility="no-hide-descendants"
+      style={[{ gap: theme.spacing.lg, alignItems: 'center', width: '100%' }, style]}
+    >
+      <Skeleton width={72} height={72} circle />
+      <View style={{ alignItems: 'center', gap: theme.spacing.xs, width: '100%' }}>
+        <Skeleton width="62%" height={24} radius="xs" />
+        <Skeleton width="78%" height={14} radius="xs" />
+      </View>
+      <View
+        style={[
+          styles.orderCard,
+          {
+            backgroundColor: theme.colors.surfaceCard,
+            borderColor: theme.colors.border,
+            borderRadius: theme.radius.card,
+            padding: theme.spacing.cardPadding,
+            gap: theme.spacing.md,
+          },
+        ]}
+      >
+        <View style={styles.cardFooter}>
+          <Skeleton width="35%" height={14} radius="xs" />
+          <Skeleton width="28%" height={14} radius="xs" />
+        </View>
+        <View style={styles.cardFooter}>
+          <Skeleton width="40%" height={14} radius="xs" />
+          <Skeleton width="24%" height={14} radius="xs" />
+        </View>
+        <View style={styles.cardFooter}>
+          <Skeleton width="30%" height={16} radius="xs" />
+          <Skeleton width="32%" height={18} radius="xs" />
+        </View>
       </View>
     </View>
   );
@@ -149,6 +261,15 @@ export function ListRowSkeleton({
 
 const styles = StyleSheet.create({
   card: {
+    borderWidth: 1,
+    width: '100%',
+    overflow: 'hidden',
+  },
+  cardMedia: {
+    width: '100%',
+    overflow: 'hidden',
+  },
+  orderCard: {
     borderWidth: 1,
     width: '100%',
   },

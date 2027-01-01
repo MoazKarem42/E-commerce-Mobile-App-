@@ -41,14 +41,14 @@ export function OrderSummaryCard({
   style,
 }: OrderSummaryCardProps) {
   const { theme } = useAppTheme();
-  const { rowDirection } = useDirection();
+  const { rowDirection, textAlignEnd } = useDirection();
 
   return (
     <AppSurface
       variant="card"
       radius="card"
       padding="lg"
-      style={[styles.card, { gap: theme.spacing.sm + theme.spacing.xxs }, style]}
+      style={[styles.card, { gap: theme.spacing.md }, style]}
     >
       {title ? (
         <AppText variant="subheading" color="textPrimary">
@@ -67,7 +67,13 @@ export function OrderSummaryCard({
               <AppText variant="body" color="textSecondary" style={styles.label}>
                 {row.label}
               </AppText>
-              <AppText variant="body" color={valueColor} weight="medium" tabularNums align="auto">
+              <AppText
+                variant="body"
+                color={valueColor}
+                weight="medium"
+                tabularNums
+                style={{ textAlign: textAlignEnd }}
+              >
                 {row.value}
               </AppText>
             </View>

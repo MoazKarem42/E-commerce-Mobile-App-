@@ -2,6 +2,7 @@ import React from 'react';
 import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
 import { AppText } from '@/components/ui/AppText';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { formatCurrency } from '@/utils/format';
 
@@ -27,6 +28,7 @@ export function PriceDisplay({
   compact = false,
   style,
 }: PriceDisplayProps) {
+  const { theme } = useAppTheme();
   const { language, rowDirection } = useDirection();
 
   const currentVariant = size === 'lg' ? 'priceLarge' : size === 'md' ? 'subheading' : 'price';
@@ -41,7 +43,7 @@ export function PriceDisplay({
         {
           flexDirection: rowDirection,
           flexWrap: compact ? 'nowrap' : 'wrap',
-          gap: compact ? 4 : 8,
+          gap: compact ? theme.spacing.xs : theme.spacing.sm,
         },
         style,
       ]}

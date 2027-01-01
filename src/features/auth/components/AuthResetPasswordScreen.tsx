@@ -81,7 +81,7 @@ export function AuthResetPasswordScreen() {
                       )
                     }
                     onBlur={field.onBlur}
-                    forceLTR
+                    forceLTR={field.value.length > 0}
                     autoComplete="new-password"
                     textContentType="newPassword"
                     returnKeyType="next"
@@ -113,7 +113,7 @@ export function AuthResetPasswordScreen() {
                       )
                     }
                     onBlur={field.onBlur}
-                    forceLTR
+                    forceLTR={field.value.length > 0}
                     autoComplete="new-password"
                     textContentType="newPassword"
                     returnKeyType="done"
@@ -136,8 +136,8 @@ export function AuthResetPasswordScreen() {
                   onPress={handlers.submitForm}
                 />
                 <AppButton
-                  variant="secondary"
-                  size="lg"
+                  variant="ghost"
+                  size="md"
                   fullWidth
                   disabled={isPending}
                   label={t('auth.resetPassword.backToSignIn')}

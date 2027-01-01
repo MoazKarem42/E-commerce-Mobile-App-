@@ -127,6 +127,8 @@ export function CouponsScreen() {
             icon={TicketPercent}
             title={t('coupons.emptyTitle')}
             description={t('coupons.emptySubtitle')}
+            actionLabel={t('cart.browseProducts')}
+            onAction={handlers.handleBack}
           />
         ) : (
           <View style={{ gap: theme.spacing.listGap }}>

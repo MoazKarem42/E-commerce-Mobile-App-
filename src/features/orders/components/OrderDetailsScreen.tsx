@@ -179,7 +179,7 @@ export function OrderDetailsScreen() {
   }
 
   return (
-    <ScreenContainer scroll={false} padded={false}>
+    <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
       {header}
       <ScrollView
         style={styles.scroll}

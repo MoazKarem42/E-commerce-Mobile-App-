@@ -30,12 +30,8 @@ export function CartScreen() {
 
   if (!cartScreen.isHydrating && !cartScreen.isAuthenticated) {
     return (
-      <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
-        <AppHeader
-          brandName={t('app.name')}
-          languageLabel={t('auth.languageToggle')}
-          onToggleLanguage={cartScreen.handleToggleLanguage}
-        />
+      <ScreenContainer scroll={false} padded={false} backgroundVariant="primary">
+        <AppHeader brandName={t('cart.guestHeaderTitle', { defaultValue: t('app.name') })} />
         <View
           style={[
             styles.centeredContainer,
@@ -163,6 +159,11 @@ export function CartScreen() {
             {cartScreen.formattedTotal}
           </AppText>
         </View>
+        {!cartScreen.canProceedToCheckout ? (
+          <AppText variant="caption" color="warning" align="center">
+            {t('cart.disabledCtaHint')}
+          </AppText>
+        ) : null}
         <AppButton
           label={t('cart.proceedToCheckout')}
           variant="primary"
@@ -179,7 +180,8 @@ export function CartScreen() {
     <ScreenContainer
       scroll={false}
       padded={false}
-      backgroundVariant="secondary"
+      keyboardAvoiding
+      backgroundVariant="primary"
       stickyFooter={stickyFooter}
     >
       <ScreenHeader
@@ -189,7 +191,7 @@ export function CartScreen() {
         rightSlot={
           <AppButton
             label={t('cart.clearCart')}
-            variant="ghost"
+            variant="destructive"
             size="sm"
             disabled={cartScreen.isClearingCart || cartScreen.updatingItemIds.size > 0}
             onPress={cartScreen.handleRequestClearCart}

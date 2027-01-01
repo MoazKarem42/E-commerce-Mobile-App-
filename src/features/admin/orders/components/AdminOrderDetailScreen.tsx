@@ -13,6 +13,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { InlineBanner } from '@/components/feedback/InlineBanner';
 import { ListGroup } from '@/components/layout/ListGroup';
 import { ListRow } from '@/components/layout/ListRow';
+import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppCard } from '@/components/ui/AppCard';
 import { AppDivider } from '@/components/ui/AppDivider';
@@ -79,12 +80,32 @@ export function AdminOrderDetailScreen() {
     handlers,
   } = useAdminOrderDetailScreen();
 
+  const stickyFooter =
+    order && !isInitialLoading && !isNotFound && !isErrorState && canDeliver ? (
+      <StickyActionBar>
+        <AppButton
+          label={
+            isDelivering
+              ? t('admin.orders.actions.markingDelivered')
+              : t('admin.orders.actions.markDelivered')
+          }
+          variant="primary"
+          size="lg"
+          fullWidth
+          loading={isDelivering}
+          disabled={isCancelling}
+          onPress={handlers.onOpenDeliverDialog}
+        />
+      </StickyActionBar>
+    ) : undefined;
+
   return (
     <ScreenContainer
       scroll={false}
       padded={false}
       backgroundVariant="primary"
       edges={['left', 'right']}
+      stickyFooter={stickyFooter}
     >
       <AdminHeader
         variant="subpage"
@@ -286,38 +307,27 @@ export function AdminOrderDetailScreen() {
             totalValue={formattedTotal}
           />
 
-          <AppCard padding="lg" style={{ gap: theme.spacing.md }}>
-            <AppText variant="subheading" color="textPrimary">
-              {t('admin.orders.detail.actionsSection')}
-            </AppText>
+          {order.isCancelled ? (
+            <InlineBanner tone="danger" message={t('admin.orders.detail.cancelledNotice')} />
+          ) : order.isDelivered ? (
+            <InlineBanner tone="success" message={t('admin.orders.detail.deliveredNotice')} />
+          ) : null}
 
-            {order.isCancelled ? (
-              <InlineBanner tone="danger" message={t('admin.orders.detail.cancelledNotice')} />
-            ) : order.isDelivered ? (
-              <InlineBanner tone="success" message={t('admin.orders.detail.deliveredNotice')} />
-            ) : null}
+          {showCodHint ? (
+            <InlineBanner tone="info" message={t('admin.orders.detail.codAutoPaidHint')} />
+          ) : null}
 
-            {showCodHint ? (
-              <InlineBanner tone="info" message={t('admin.orders.detail.codAutoPaidHint')} />
-            ) : null}
-
-            {canDeliver ? (
-              <AppButton
-                label={
-                  isDelivering
-                    ? t('admin.orders.actions.markingDelivered')
-                    : t('admin.orders.actions.markDelivered')
-                }
-                variant="primary"
-                size="lg"
-                fullWidth
-                loading={isDelivering}
-                disabled={isCancelling}
-                onPress={handlers.onOpenDeliverDialog}
-              />
-            ) : null}
-
-            {canCancel ? (
+          {canCancel ? (
+            <AppCard
+              padding="lg"
+              style={{
+                gap: theme.spacing.md,
+                borderColor: theme.colors.errorBorder,
+              }}
+            >
+              <AppText variant="subheading" color="textPrimary">
+                {t('admin.orders.detail.actionsSection')}
+              </AppText>
               <AppButton
                 label={
                   isCancelling
@@ -331,8 +341,8 @@ export function AdminOrderDetailScreen() {
                 disabled={isDelivering}
                 onPress={handlers.onOpenCancelDialog}
               />
-            ) : null}
-          </AppCard>
+            </AppCard>
+          ) : null}
         </ScrollView>
       )}
 

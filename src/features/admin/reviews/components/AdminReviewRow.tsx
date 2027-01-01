@@ -98,7 +98,7 @@ export function AdminReviewRow({
 
         <AppDivider />
 
-        <View style={[styles.actions, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
+        <View style={[styles.actions, { flexDirection: rowDirection, gap: theme.spacing.md }]}>
           <View style={styles.actionItem}>
             <AppButton
               label={t('admin.reviews.card.viewDetails')}

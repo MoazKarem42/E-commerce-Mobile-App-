@@ -123,7 +123,7 @@ export function ProductGallery({ images, discountPercent, productTitle }: Produc
           ]}
         >
           <DiscountBadge
-            variant="subtle"
+            variant="solid"
             size="md"
             discountPercent={discountPercent}
             label={t('productDetails.discountOff', { percent: discountPercent })}

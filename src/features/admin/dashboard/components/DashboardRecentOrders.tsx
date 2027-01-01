@@ -12,6 +12,7 @@ import { AppCard } from '@/components/ui/AppCard';
 import { AppText } from '@/components/ui/AppText';
 import { StatusBadge, type BadgeTone } from '@/components/ui/StatusBadge';
 import { useAppTheme } from '@/hooks/useAppTheme';
+import { isolateLTR } from '@/utils/format';
 
 import type { AdminOrderStatus, AdminRecentOrderViewModel } from '../types';
 
@@ -107,7 +108,7 @@ export function DashboardRecentOrders({
           >
             <View style={[styles.spaceBetweenRow, { gap: theme.spacing.sm }]}>
               <AppText variant="title" color="textPrimary" tabularNums numberOfLines={1}>
-                {t('admin.dashboard.recentOrders.orderPrefix', { id: order.shortId })}
+                {isolateLTR(t('admin.dashboard.recentOrders.orderPrefix', { id: order.shortId }))}
               </AppText>
               <PriceDisplay amount={order.totalOrderPrice} size="sm" compact />
             </View>
@@ -140,7 +141,9 @@ export function DashboardRecentOrders({
                       ? t('admin.dashboard.recentOrders.paid')
                       : t('admin.dashboard.recentOrders.unpaid')
                   }
-                  tone={order.isPaid ? 'success' : 'neutral'}
+                  tone={
+                    order.isPaid ? 'success' : order.status === 'cancelled' ? 'neutral' : 'warning'
+                  }
                 />
               </View>
               <AppText variant="bodySmall" color="textMuted" tabularNums numberOfLines={1}>

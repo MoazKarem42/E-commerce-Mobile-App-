@@ -1,7 +1,7 @@
 import { FileText, SlidersHorizontal, Store } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ListGroup } from '@/components/layout/ListGroup';
 import { ListRow } from '@/components/layout/ListRow';
@@ -30,12 +30,11 @@ export function AdminSettingsHubScreen() {
         onBackPress={handlers.onBack}
       />
 
-      <ScreenContainer
-        scroll
-        padded
-        backgroundVariant="primary"
-        edges={[]}
+      <ScrollView
+        style={styles.scroll}
+        showsVerticalScrollIndicator={false}
         contentContainerStyle={{
+          paddingHorizontal: theme.spacing.screenPadding,
           gap: theme.spacing.section,
           paddingTop: theme.spacing.lg,
           paddingBottom: theme.spacing.xxxl,
@@ -86,12 +85,15 @@ export function AdminSettingsHubScreen() {
             onPress={handlers.onReturnToStore}
           />
         </ListGroup>
-      </ScreenContainer>
+      </ScrollView>
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
+  scroll: {
+    flex: 1,
+  },
   summaryWrapper: {
     flexShrink: 1,
   },

@@ -41,7 +41,7 @@ export function FaqAccordionItem({
   }));
 
   return (
-    <AppSurface variant="card" radius="card" padding="lg" style={[styles.card, style]}>
+    <AppSurface variant="card" radius="card" padding="none" style={[styles.card, style]}>
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={
@@ -53,7 +53,9 @@ export function FaqAccordionItem({
         style={({ pressed }) => [
           styles.header,
           {
+            minHeight: theme.sizing.minTouchTarget,
             flexDirection: rowDirection,
+            padding: theme.spacing.cardPadding,
             gap: theme.spacing.md,
             opacity: pressed ? 0.8 : 1,
           },
@@ -67,13 +69,18 @@ export function FaqAccordionItem({
           <ChevronDown
             size={theme.sizing.iconSize.lg}
             color={theme.colors.textSecondary}
-            strokeWidth={1.75}
+            strokeWidth={theme.sizing.iconStroke.regular}
           />
         </Animated.View>
       </Pressable>
 
       {expanded ? (
-        <View style={{ paddingTop: theme.spacing.md }}>
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.cardPadding,
+            paddingBottom: theme.spacing.cardPadding,
+          }}
+        >
           <AppText variant="body" color="textSecondary">
             {answer}
           </AppText>

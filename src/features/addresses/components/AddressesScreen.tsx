@@ -7,8 +7,9 @@ import { AddressCard } from '@/components/commerce/AddressCard';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { ListRowSkeleton } from '@/components/feedback/Skeleton';
+import { AddressCardSkeleton } from '@/components/feedback/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
+import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
@@ -71,20 +72,30 @@ export function AddressesScreen() {
       title={t('addresses.title')}
       showBack
       onBackPress={handlers.handleBack}
-      rightSlot={
-        <AppButton
-          label={t('addresses.addButton')}
-          variant="primary"
-          size="sm"
-          startIcon={<Plus size={theme.sizing.iconSize.sm} color={theme.colors.accentForeground} />}
-          onPress={handlers.handleAdd}
-        />
-      }
     />
   );
 
+  const stickyFooter =
+    !isInitialLoading && !isError && !isEmpty ? (
+      <StickyActionBar>
+        <AppButton
+          label={t('addresses.addButton')}
+          variant="primary"
+          size="lg"
+          fullWidth
+          startIcon={<Plus size={theme.sizing.iconSize.sm} color={theme.colors.accentForeground} />}
+          onPress={handlers.handleAdd}
+        />
+      </StickyActionBar>
+    ) : undefined;
+
   return (
-    <ScreenContainer scroll={false} padded={false}>
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      edges={stickyFooter ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}
+      stickyFooter={stickyFooter}
+    >
       {header}
 
       {isInitialLoading ? (
@@ -99,20 +110,7 @@ export function AddressesScreen() {
           ]}
         >
           {SKELETON_ROWS.map((index) => (
-            <View
-              key={index}
-              style={[
-                styles.skeletonCard,
-                {
-                  backgroundColor: theme.colors.surfaceCard,
-                  borderColor: theme.colors.border,
-                  borderWidth: theme.sizing.borderWidth,
-                  borderRadius: theme.radius.card,
-                },
-              ]}
-            >
-              <ListRowSkeleton showAvatar={false} showTrailing={false} />
-            </View>
+            <AddressCardSkeleton key={index} />
           ))}
         </View>
       ) : isError ? (

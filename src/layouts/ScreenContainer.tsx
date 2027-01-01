@@ -41,7 +41,7 @@ export function ScreenContainer({
   padded = true,
   stickyFooter,
   refreshControl,
-  backgroundVariant = 'secondary',
+  backgroundVariant = 'primary',
 }: ScreenContainerProps) {
   const { theme } = useAppTheme();
   const { direction } = useDirection();

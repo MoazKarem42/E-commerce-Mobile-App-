@@ -11,6 +11,7 @@ import { ErrorState } from '@/components/feedback/ErrorState';
 import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { ListRowSkeleton } from '@/components/feedback/Skeleton';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
+import { StickyActionBar } from '@/components/layout/StickyActionBar';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppSurface } from '@/components/ui/AppSurface';
 import { AppText } from '@/components/ui/AppText';
@@ -142,23 +143,32 @@ export function ProductReviewsScreen() {
     void screen.handlers.handleConfirmDelete();
   }, [screen.handlers]);
 
+  const stickyFooter =
+    screen.productId && !screen.isInitialLoading && !screen.isError && screen.reviews.length > 0 ? (
+      <StickyActionBar>
+        <AppButton
+          label={headerActionLabel}
+          variant="primary"
+          size="lg"
+          fullWidth
+          onPress={screen.handlers.handleHeaderAction}
+        />
+      </StickyActionBar>
+    ) : undefined;
+
   return (
-    <ScreenContainer scroll={false} padded={false} backgroundVariant="secondary">
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={stickyFooter ? ['top', 'left', 'right'] : ['top', 'bottom', 'left', 'right']}
+      stickyFooter={stickyFooter}
+    >
       <ScreenHeader
         variant="stack"
         showBack
         title={t('reviews.title')}
         onBackPress={screen.handlers.handleBack}
-        rightSlot={
-          screen.productId ? (
-            <AppButton
-              label={headerActionLabel}
-              variant="primary"
-              size="sm"
-              onPress={screen.handlers.handleHeaderAction}
-            />
-          ) : undefined
-        }
       />
 
       {screen.isInitialLoading ? (

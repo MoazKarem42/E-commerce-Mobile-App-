@@ -4,16 +4,15 @@ import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { ErrorState } from '@/components/feedback/ErrorState';
+import { OrderStatusSkeleton } from '@/components/feedback/Skeleton';
 import { ListGroup } from '@/components/layout/ListGroup';
 import { ListRow } from '@/components/layout/ListRow';
-import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { usePaymentReturnScreen } from '../hooks/usePaymentReturnScreen';
-import { CheckoutSkeleton } from './CheckoutSkeleton';
 import { StatusHeroCard } from './StatusHeroCard';
 
 export function PaymentReturnScreen() {
@@ -36,27 +35,30 @@ export function PaymentReturnScreen() {
     handlers,
   } = usePaymentReturnScreen();
 
-  const header = <ScreenHeader variant="minimal" />;
-
   if (isInitialLoading) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
-        <CheckoutSkeleton />
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
+        <View
+          style={{
+            paddingHorizontal: theme.spacing.screenPadding,
+            paddingTop: theme.spacing.xxl,
+          }}
+        >
+          <OrderStatusSkeleton />
+        </View>
       </ScreenContainer>
     );
   }
 
   if (isErrorState) {
     return (
-      <ScreenContainer scroll={false} padded={false}>
-        {header}
+      <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
         <View
           style={[
             styles.stateContainer,
             {
               paddingHorizontal: theme.spacing.screenPadding,
-              paddingTop: theme.spacing.xl,
+              paddingTop: theme.spacing.xxl,
               gap: theme.spacing.md,
             },
           ]}
@@ -81,16 +83,15 @@ export function PaymentReturnScreen() {
   const isBusy = isCheckingStatus || isRetryingPayment || isCancelling;
 
   return (
-    <ScreenContainer scroll={false} padded={false}>
-      {header}
+    <ScreenContainer scroll={false} padded={false} edges={['top', 'bottom', 'left', 'right']}>
       <ScrollView
         style={styles.scroll}
         contentContainerStyle={[
           styles.content,
           {
             paddingHorizontal: theme.spacing.screenPadding,
-            paddingTop: theme.spacing.md,
-            paddingBottom: theme.spacing.xxxl,
+            paddingTop: theme.spacing.xxl,
+            paddingBottom: theme.spacing.xxl,
             gap: theme.spacing.lg,
           },
         ]}
@@ -142,24 +143,30 @@ export function PaymentReturnScreen() {
             disabled={isCheckingStatus || isCancelling}
             onPress={() => void handlers.handleRetryPayment()}
           />
-          <AppButton
-            label={t('checkout.viewMyOrders')}
-            variant="ghost"
-            size="md"
-            fullWidth
-            disabled={isBusy}
-            onPress={handlers.handleViewOrders}
-          />
-          {canCancelOrder ? (
-            <AppButton
-              label={t('checkout.cancelOrder')}
-              variant="destructive"
-              size="md"
-              fullWidth
-              disabled={isBusy}
-              onPress={handlers.handleOpenCancelDialog}
-            />
-          ) : null}
+          <View style={[styles.secondaryRow, { gap: theme.spacing.sm }]}>
+            <View style={styles.flexOne}>
+              <AppButton
+                label={t('checkout.viewMyOrders')}
+                variant="ghost"
+                size="md"
+                fullWidth
+                disabled={isBusy}
+                onPress={handlers.handleViewOrders}
+              />
+            </View>
+            {canCancelOrder ? (
+              <View style={styles.flexOne}>
+                <AppButton
+                  label={t('checkout.cancelOrder')}
+                  variant="destructive"
+                  size="md"
+                  fullWidth
+                  disabled={isBusy}
+                  onPress={handlers.handleOpenCancelDialog}
+                />
+              </View>
+            ) : null}
+          </View>
         </View>
 
         <Pressable
@@ -202,6 +209,13 @@ const styles = StyleSheet.create({
   },
   ltrText: {
     writingDirection: 'ltr',
+  },
+  secondaryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  flexOne: {
+    flex: 1,
   },
   supportLink: {
     alignSelf: 'center',
