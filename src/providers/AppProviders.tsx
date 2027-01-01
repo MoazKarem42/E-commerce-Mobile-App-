@@ -36,8 +36,20 @@ import { QueryProvider } from './QueryProvider';
 import { StoreProvider } from './StoreProvider';
 import { ThemeProvider } from './ThemeProvider';
 
+const PROTECTED_PATH_PREFIXES = [
+  '/checkout',
+  '/orders',
+  '/addresses',
+  '/profile/',
+  '/admin',
+] as const;
+
 function isLoginPath(pathname: string): boolean {
   return pathname === '/login' || pathname === ROUTES.AUTH_LOGIN;
+}
+
+function isProtectedPath(pathname: string): boolean {
+  return PROTECTED_PATH_PREFIXES.some((prefix) => pathname.startsWith(prefix));
 }
 
 function AppBootstrap({ children }: { children: React.ReactNode }) {
@@ -74,7 +86,12 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
           ? storedTheme
           : APP_CONSTANTS.DEFAULT_THEME_MODE;
 
-      dispatch(hydratePreferences({ language, themeMode: resolvedTheme }));
+      dispatch(
+        hydratePreferences({
+          language,
+          themeMode: resolvedTheme,
+        }),
+      );
       dispatch(setSessionHydrated({ hasToken: Boolean(token) }));
     }
 
@@ -84,14 +101,16 @@ function AppBootstrap({ children }: { children: React.ReactNode }) {
       onUnauthorized: () => {
         queryClient.clear();
         dispatch(clearSession());
-        dispatch(
-          showToast({
-            tone: 'warning',
-            message: i18n.t('errors.unauthorized'),
-          }),
-        );
-        if (!isLoginPath(pathnameRef.current)) {
-          router.replace(ROUTES.AUTH_LOGIN);
+        if (isProtectedPath(pathnameRef.current)) {
+          dispatch(
+            showToast({
+              tone: 'warning',
+              message: i18n.t('errors.unauthorized'),
+            }),
+          );
+          if (!isLoginPath(pathnameRef.current)) {
+            router.replace(ROUTES.AUTH_LOGIN);
+          }
         }
       },
       onAccountDeactivated: () => {

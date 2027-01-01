@@ -28,6 +28,13 @@ export const ROUTES = {
   PRIVACY_POLICY: '/content/privacy',
   TERMS_CONDITIONS: '/content/terms',
   DESIGN_SYSTEM: '/design-system',
+  ADMIN: '/admin',
+  ADMIN_PRODUCTS: '/admin/products',
+  ADMIN_PRODUCT_FORM: '/admin/products/form',
+  ADMIN_CATEGORIES: '/admin/categories',
+  ADMIN_CATEGORY_FORM: '/admin/categories/form',
+  ADMIN_BRANDS: '/admin/brands',
+  ADMIN_BRAND_FORM: '/admin/brands/form',
 } as const;
 
 export function getProductDetailRoute(id: string): `/products/${string}` {
@@ -57,5 +64,30 @@ export function checkoutPaymentReturnRoute(orderId: string) {
   return {
     pathname: ROUTES.CHECKOUT_PAYMENT_RETURN,
     params: { orderId },
+  } as const;
+}
+
+export function adminProductFormRoute(id?: string) {
+  return {
+    pathname: ROUTES.ADMIN_PRODUCT_FORM,
+    params: id ? { id } : {},
+  } as const;
+}
+
+export function adminCategoryFormRoute(params?: {
+  id?: string;
+  type?: 'category' | 'subcategory';
+  categoryId?: string;
+}) {
+  return {
+    pathname: ROUTES.ADMIN_CATEGORY_FORM,
+    params: params ?? {},
+  } as const;
+}
+
+export function adminBrandFormRoute(id?: string) {
+  return {
+    pathname: ROUTES.ADMIN_BRAND_FORM,
+    params: id ? { id } : {},
   } as const;
 }

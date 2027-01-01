@@ -3,6 +3,7 @@ import { useCallback, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useCurrentUserQuery } from '@/features/auth';
+import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { ROUTES } from '@/navigation/routes';
@@ -34,6 +35,7 @@ function formatMemberSinceDate(isoDate: string | undefined, language: AppLanguag
 export function useProfileScreen() {
   const router = useRouter();
   const { t } = useTranslation();
+  const { themeMode, toggleTheme } = useAppTheme();
   const { language, changeLanguage } = useDirection();
   const { notify } = useToast();
   const { isHydrating, isAuthenticated, logoutLocally } = useAuthSession();
@@ -51,10 +53,16 @@ export function useProfileScreen() {
     [language, user?.createdAt],
   );
   const languageValue = language === 'ar' ? t('profile.languageAr') : t('profile.languageEn');
+  const isDarkMode = themeMode === 'dark';
+  const themeModeLabel = isDarkMode ? t('profile.darkMode') : t('profile.lightMode');
 
   const handleToggleLanguage = useCallback(() => {
     void changeLanguage(language === 'en' ? 'ar' : 'en');
   }, [changeLanguage, language]);
+
+  const handleToggleTheme = useCallback(() => {
+    void toggleTheme();
+  }, [toggleTheme]);
 
   const handleSignIn = useCallback(() => {
     router.push({ pathname: ROUTES.AUTH_LOGIN, params: { returnTo: ROUTES.PROFILE } });
@@ -168,12 +176,15 @@ export function useProfileScreen() {
     profileError: currentUserQuery.error,
     memberSince,
     languageValue,
+    isDarkMode,
+    themeModeLabel,
     isSignOutDialogVisible,
     isSigningOut,
     isDeactivateDialogVisible,
     isDeactivating: deactivateMutation.isPending,
     handlers: {
       handleToggleLanguage,
+      handleToggleTheme,
       handleSignIn,
       handleCreateAccount,
       handleOpenOrders,

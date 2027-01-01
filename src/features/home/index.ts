@@ -1,9 +1,13 @@
 export {
+  HomeJournalSection,
+  type HomeJournalSectionProps,
   HomeProductSection,
   type HomeProductSectionProps,
   HomePromoBanner,
   type HomePromoBannerProps,
   type HomePromoBannerVariant,
+  HomeReviewsSection,
+  type HomeReviewsSectionProps,
   HomeScreen,
   HomeSkeleton,
   JournalArticleCard,

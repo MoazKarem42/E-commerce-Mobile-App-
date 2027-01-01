@@ -9,10 +9,24 @@ export interface PickedImageAsset {
   fileSize: number | null;
 }
 
+export interface PickImageOptions {
+  allowsEditing?: boolean;
+  aspect?: [number, number];
+  quality?: number;
+}
+
 export type ImagePickResult =
   | { status: 'success'; asset: PickedImageAsset }
   | { status: 'cancelled' }
   | { status: 'permission_denied' };
+
+export type MultipleImagePickResult =
+  | { status: 'success'; assets: PickedImageAsset[] }
+  | { status: 'cancelled' }
+  | { status: 'permission_denied' };
+
+const DEFAULT_QUALITY = 0.8;
+const DEFAULT_ASPECT: [number, number] = [1, 1];
 
 function mapAsset(asset: ImagePicker.ImagePickerAsset): PickedImageAsset {
   return {
@@ -25,21 +39,19 @@ function mapAsset(asset: ImagePicker.ImagePickerAsset): PickedImageAsset {
   };
 }
 
-/**
- * Reusable image selection service for profile avatars and future media uploads.
- */
 export const imagePickerService = {
-  async pickFromLibrary(): Promise<ImagePickResult> {
+  async pickFromLibrary(options?: PickImageOptions): Promise<ImagePickResult> {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       return { status: 'permission_denied' };
     }
 
+    const allowsEditing = options?.allowsEditing ?? true;
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
+      allowsEditing,
+      aspect: allowsEditing ? (options?.aspect ?? DEFAULT_ASPECT) : undefined,
+      quality: options?.quality ?? DEFAULT_QUALITY,
     });
 
     const firstAsset = result.assets?.[0];
@@ -50,17 +62,38 @@ export const imagePickerService = {
     return { status: 'success', asset: mapAsset(firstAsset) };
   },
 
-  async captureFromCamera(): Promise<ImagePickResult> {
+  async pickMultipleImagesFromLibrary(selectionLimit: number): Promise<MultipleImagePickResult> {
+    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (!permission.granted) {
+      return { status: 'permission_denied' };
+    }
+
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ['images'],
+      allowsMultipleSelection: true,
+      selectionLimit,
+      quality: DEFAULT_QUALITY,
+    });
+
+    if (result.canceled || !result.assets || result.assets.length === 0) {
+      return { status: 'cancelled' };
+    }
+
+    return { status: 'success', assets: result.assets.map(mapAsset) };
+  },
+
+  async captureFromCamera(options?: PickImageOptions): Promise<ImagePickResult> {
     const permission = await ImagePicker.requestCameraPermissionsAsync();
     if (!permission.granted) {
       return { status: 'permission_denied' };
     }
 
+    const allowsEditing = options?.allowsEditing ?? true;
     const result = await ImagePicker.launchCameraAsync({
       mediaTypes: ['images'],
-      allowsEditing: true,
-      aspect: [1, 1],
-      quality: 0.8,
+      allowsEditing,
+      aspect: allowsEditing ? (options?.aspect ?? DEFAULT_ASPECT) : undefined,
+      quality: options?.quality ?? DEFAULT_QUALITY,
     });
 
     const firstAsset = result.assets?.[0];

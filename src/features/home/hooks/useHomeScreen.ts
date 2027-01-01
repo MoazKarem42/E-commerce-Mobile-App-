@@ -12,6 +12,7 @@ import {
   useProductQuickView,
   useProductsQuery,
 } from '@/features/products';
+import { type ReviewDto, useLatestReviewsQuery } from '@/features/reviews';
 import { mapWishlistError, useToggleWishlistMutation, useWishlistIds } from '@/features/wishlist';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
@@ -79,6 +80,7 @@ export function useHomeScreen() {
   const productsQuery = useProductsQuery({ page: 1, limit: HOME_LIMITS.CATALOG_SLICE });
   const brandsQuery = useBrandsQuery({ page: 1, limit: HOME_LIMITS.BRANDS });
   const couponsQuery = useCouponsQuery({ limit: HOME_LIMITS.COUPONS });
+  const reviewsQuery = useLatestReviewsQuery(HOME_LIMITS.REVIEWS);
   const blogsQuery = useBlogsQuery({ page: 1, limit: HOME_LIMITS.BLOGS });
 
   useEffect(() => {
@@ -133,6 +135,7 @@ export function useHomeScreen() {
   const brands = useMemo(() => brandsQuery.data?.items ?? [], [brandsQuery.data?.items]);
   const brandRows = useMemo(() => chunkIntoRows(brands, HOME_LIMITS.BRAND_COLUMNS), [brands]);
   const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
+  const reviews = useMemo(() => reviewsQuery.data?.items ?? [], [reviewsQuery.data?.items]);
   const blogs = useMemo(() => blogsQuery.data?.items ?? [], [blogsQuery.data?.items]);
 
   const isInitialLoading =
@@ -145,9 +148,10 @@ export function useHomeScreen() {
       productsQuery.refetch(),
       brandsQuery.refetch(),
       couponsQuery.refetch(),
+      reviewsQuery.refetch(),
       blogsQuery.refetch(),
     ]);
-  }, [blogsQuery, brandsQuery, categoriesQuery, couponsQuery, productsQuery]);
+  }, [blogsQuery, brandsQuery, categoriesQuery, couponsQuery, productsQuery, reviewsQuery]);
 
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
@@ -169,6 +173,10 @@ export function useHomeScreen() {
   const handleNotificationPress = useCallback(() => {
     notify(t('home.notificationsToast'));
   }, [notify, t]);
+
+  const handleLoginPress = useCallback(() => {
+    router.push({ pathname: ROUTES.AUTH_LOGIN, params: { returnTo: ROUTES.HOME } });
+  }, []);
 
   const handleSearchSubmit = useCallback(() => {
     const trimmed = searchQuery.trim();
@@ -301,6 +309,24 @@ export function useHomeScreen() {
     router.push(getBlogDetailRoute(blog.slug || blog._id) as Href);
   }, []);
 
+  const handleReviewProductPress = useCallback((productId: string) => {
+    const trimmed = productId.trim();
+    if (!trimmed) {
+      return;
+    }
+    router.push(getProductDetailRoute(trimmed) as Href);
+  }, []);
+
+  const getReviewerDisplayName = useCallback(
+    (user: ReviewDto['user']) => {
+      if (typeof user === 'string') {
+        return t('home.verifiedCustomer');
+      }
+      return user?.name?.trim() || t('home.verifiedCustomer');
+    },
+    [t],
+  );
+
   const formatDate = useCallback(
     (isoDate: string) => formatLocalizedDate(isoDate, language),
     [language],
@@ -332,17 +358,28 @@ export function useHomeScreen() {
     brandsError: brandsQuery.isError,
     brandsErrorObj: brandsQuery.error,
     coupons,
+    reviews,
+    reviewsPending: reviewsQuery.isPending,
+    reviewsError: reviewsQuery.isError,
+    reviewsErrorObj: reviewsQuery.error,
     blogs,
+    blogsPending: blogsQuery.isPending,
+    blogsError: blogsQuery.isError,
+    blogsErrorObj: blogsQuery.error,
     wishlistIds,
     formatDate,
+    getReviewerDisplayName,
     isCouponExpiringSoon,
     handleRefresh,
     handleRetryAll,
     handleRetryCategories: () => void categoriesQuery.refetch(),
     handleRetryProducts: () => void productsQuery.refetch(),
     handleRetryBrands: () => void brandsQuery.refetch(),
+    handleRetryReviews: () => void reviewsQuery.refetch(),
+    handleRetryBlogs: () => void blogsQuery.refetch(),
     handleToggleLanguage,
     handleNotificationPress,
+    handleLoginPress,
     handleSearchSubmit,
     handleSeeAllCategories,
     handleCategoryPress,
@@ -356,6 +393,7 @@ export function useHomeScreen() {
     handleBrandPress,
     handleSeeAllCoupons,
     handleCopyCoupon,
+    handleReviewProductPress,
     handleSeeAllBlogs,
     handleBlogPress,
   };

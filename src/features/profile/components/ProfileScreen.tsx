@@ -9,8 +9,10 @@ import {
   KeyRound,
   MapPin,
   MessageSquare,
+  Moon,
   Package,
   ShieldCheck,
+  Sun,
   TicketPercent,
   User,
   UserCog,
@@ -26,6 +28,7 @@ import { ListRowSkeleton } from '@/components/feedback/Skeleton';
 import { AppHeader } from '@/components/layout/AppHeader';
 import { ListGroup } from '@/components/layout/ListGroup';
 import { ListRow } from '@/components/layout/ListRow';
+import { AppSwitch } from '@/components/forms/AppSwitch';
 import { AppAvatar } from '@/components/ui/AppAvatar';
 import { AppButton } from '@/components/ui/AppButton';
 import { AppSurface } from '@/components/ui/AppSurface';
@@ -41,6 +44,31 @@ export function ProfileScreen() {
   const { rowDirection, iconMirrorStyle } = useDirection();
   const { t } = useTranslation();
   const profile = useProfileScreen();
+
+  const preferencesGroup = (
+    <ListGroup title={t('profile.preferencesSection')}>
+      <ListRow
+        leadingIcon={Globe}
+        title={t('profile.language')}
+        value={profile.languageValue}
+        onPress={profile.handlers.handleToggleLanguage}
+      />
+      <ListRow
+        leadingIcon={profile.isDarkMode ? Moon : Sun}
+        title={t('profile.appearance')}
+        value={profile.themeModeLabel}
+        showChevron={false}
+        trailing={
+          <AppSwitch
+            value={profile.isDarkMode}
+            onValueChange={profile.handlers.handleToggleTheme}
+            accessibilityLabel={t('profile.appearance')}
+          />
+        }
+        onPress={profile.handlers.handleToggleTheme}
+      />
+    </ListGroup>
+  );
 
   const storeSupportGroup = (
     <ListGroup title={t('profile.storeSupportSection')}>
@@ -109,14 +137,7 @@ export function ProfileScreen() {
             onSecondaryAction={profile.handlers.handleCreateAccount}
           />
 
-          <ListGroup title={t('profile.preferencesSection')}>
-            <ListRow
-              leadingIcon={Globe}
-              title={t('profile.language')}
-              value={profile.languageValue}
-              onPress={profile.handlers.handleToggleLanguage}
-            />
-          </ListGroup>
+          {preferencesGroup}
 
           {storeSupportGroup}
         </ScrollView>
@@ -234,14 +255,7 @@ export function ProfileScreen() {
           />
         </ListGroup>
 
-        <ListGroup title={t('profile.preferencesSection')}>
-          <ListRow
-            leadingIcon={Globe}
-            title={t('profile.language')}
-            value={profile.languageValue}
-            onPress={profile.handlers.handleToggleLanguage}
-          />
-        </ListGroup>
+        {preferencesGroup}
 
         {storeSupportGroup}
 

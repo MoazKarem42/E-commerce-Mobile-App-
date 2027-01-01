@@ -8,7 +8,8 @@
     "explore": "استكشف",
     "cart": "السلة",
     "wishlist": "المفضلة",
-    "profile": "حسابي"
+    "profile": "حسابي",
+    "admin": "الإدارة"
   },
   "stacks": {
     "brands": "العلامات التجارية",
@@ -327,6 +328,8 @@
     "couponDiscount": "خصم {{percent}}٪",
     "couponValidUntil": "صالح حتى {{date}}",
     "couponCopiedToast": "كود الخصم {{code}} جاهز للاستخدام عند إتمام الطلب.",
+    "reviewsTitle": "آراء العملاء",
+    "verifiedCustomer": "عميل",
     "journalTitle": "من المجلة",
     "journalAllPosts": "كل المقالات",
     "journalComingSoon": "ستتوفر مقالات المجلة التقنية في تحديث قادم.",
@@ -336,6 +339,7 @@
       "switchLanguage": "التبديل إلى اللغة الإنجليزية",
       "notifications": "الإشعارات",
       "notificationsWithCount": "{{count}} إشعارات",
+      "login": "تسجيل الدخول",
       "search": "ابحث عن المنتجات"
     }
   },
@@ -692,6 +696,9 @@
     "language": "اللغة",
     "languageEn": "English (LTR)",
     "languageAr": "العربية (RTL)",
+    "appearance": "المظهر",
+    "darkMode": "داكن",
+    "lightMode": "فاتح",
     "signOut": "تسجيل الخروج",
     "deactivateAccount": "تعطيل الحساب",
     "signOutDialogTitle": "تسجيل الخروج؟",
@@ -995,5 +1002,278 @@
       "questionsFooter": "هل لديك أسئلة حول هذه السياسات؟ فريق الدعم لدينا جاهز لمساعدتك.",
       "contactUsCta": "تواصل مع الدعم"
     }
+  },
+  "admin": {
+    "nav": {
+      "overview": "نظرة عامة",
+      "products": "المنتجات",
+      "categories": "الأقسام",
+      "brands": "العلامات",
+      "backToStore": "العودة للمتجر",
+      "storeButton": "المتجر",
+      "panelEyebrow": "لوحة الإدارة",
+      "catalogEyebrow": "الإدارة · الكتالوج",
+      "managementEyebrow": "الإدارة · التحكم",
+      "switchLanguage": "تبديل اللغة"
+    },
+    "guard": {
+      "checkingAccess": "جاري التحقق من صلاحية الإدارة...",
+      "deniedTitle": "غير مصرح بالوصول",
+      "deniedMessage": "ليس لديك صلاحية لعرض لوحة الإدارة.",
+      "goToStore": "العودة إلى المتجر"
+    },
+    "common": {
+      "add": "إضافة",
+      "create": "إنشاء",
+      "edit": "تعديل",
+      "save": "حفظ",
+      "saving": "جاري الحفظ...",
+      "delete": "حذف",
+      "deleting": "جاري الحذف...",
+      "cancel": "إلغاء",
+      "confirm": "تأكيد",
+      "apply": "تطبيق",
+      "reset": "إعادة ضبط",
+      "searchPlaceholder": "بحث...",
+      "filter": "تصفية",
+      "filters": "الفلاتر",
+      "clearFilters": "مسح الفلاتر",
+      "retry": "إعادة المحاولة",
+      "noResults": "لا توجد نتائج",
+      "noResultsSubtitle": "جرّب تعديل كلمة البحث أو مسح الفلاتر المفعّلة.",
+      "loadMore": "تحميل المزيد",
+      "loadingMore": "جاري تحميل المزيد...",
+      "totalCount": "{{count}} إجمالي",
+      "slug": "الرابط المختصر",
+      "selectOption": "اختر عنصراً",
+      "searchOptions": "ابحث في الخيارات...",
+      "noOptions": "لا توجد خيارات متاحة",
+      "uploadImage": "رفع صورة",
+      "changeImage": "تغيير الصورة",
+      "addImages": "إضافة صور",
+      "removeImage": "إزالة الصورة",
+      "pickFromLibrary": "اختيار من المعرض",
+      "captureFromCamera": "التقاط صورة",
+      "chooseImageSource": "اختر مصدر الصورة",
+      "permissionDenied": "مطلوب إذن للوصول إلى الصور أو الكاميرا.",
+      "galleryLimit": "تم اختيار {{count}} من {{max}} صور",
+      "galleryReplaceWarning": "رفع صور معرض جديدة سيستبدل صور المعرض الحالية عند الحفظ.",
+      "inStock": "متوفر",
+      "lowStock": "كمية محدودة",
+      "outOfStock": "نفد من المخزون",
+      "itemsCount": "{{count}} عناصر",
+      "colorsCount": "{{count}} ألوان",
+      "noItems": "لا توجد عناصر بعد"
+    },
+    "dashboard": {
+      "eyebrow": "الإدارة · {{name}}",
+      "title": "نظرة عامة",
+      "subtitle": "تابع إحصائيات المتجر وأدِر سجلات الكتالوج.",
+      "kpisTitle": "إجماليات المتجر",
+      "stats": {
+        "products": "المنتجات",
+        "categories": "الأقسام",
+        "subCategories": "الفئات الفرعية",
+        "brands": "العلامات التجارية",
+        "orders": "الطلبات",
+        "paidOrders": "الطلبات المدفوعة",
+        "deliveredOrders": "الطلبات المسلمة",
+        "cancelledOrders": "الطلبات الملغاة",
+        "productsHint": "إجمالي منتجات الكتالوج",
+        "categoriesHint": "الأقسام الرئيسية",
+        "brandsHint": "العلامات المسجلة",
+        "ordersHint": "جميع طلبات العملاء"
+      },
+      "quickActions": {
+        "title": "إجراءات سريعة",
+        "addProduct": "إضافة منتج",
+        "addCategory": "إضافة قسم",
+        "addBrand": "إضافة علامة",
+        "manageProducts": "إدارة المنتجات"
+      },
+      "modules": {
+        "title": "أقسام الإدارة",
+        "productsDesc": "إنشاء وتعديل وتصفية وحذف المنتجات",
+        "categoriesDesc": "إدارة الأقسام والفئات الفرعية",
+        "brandsDesc": "إدارة العلامات التجارية الرسمية"
+      },
+      "recentOrders": {
+        "title": "أحدث الطلبات",
+        "emptyTitle": "لا توجد طلبات بعد",
+        "emptySubtitle": "ستظهر طلبات العملاء الجديدة هنا تلقائياً.",
+        "orderPrefix": "طلب #{{id}}",
+        "paid": "مدفوع",
+        "unpaid": "غير مدفوع",
+        "delivered": "تم التوصيل",
+        "pending": "قيد الانتظار",
+        "cancelled": "ملغي",
+        "itemsSummary": "{{count}} منتجات"
+      }
+    },
+    "products": {
+      "title": "المنتجات",
+      "titleWithCount": "المنتجات ({{count}})",
+      "createTitle": "إضافة منتج",
+      "editTitle": "تعديل المنتج",
+      "searchPlaceholder": "ابحث في المنتجات...",
+      "emptyTitle": "لا توجد منتجات بعد",
+      "emptySubtitle": "أضف أول منتج لبدء بناء الكتالوج.",
+      "deleteTitle": "حذف المنتج؟",
+      "deleteMessage": "سيتم حذف هذا المنتج نهائياً من الكتالوج.",
+      "sections": {
+        "images": "الصور",
+        "basic": "المعلومات الأساسية",
+        "pricing": "السعر والمخزون",
+        "classification": "التصنيف والألوان"
+      },
+      "fields": {
+        "coverImage": "صورة الغلاف",
+        "coverImageHint": "تُعرض في بطاقات المنتجات ورأس صفحة التفاصيل.",
+        "gallery": "صور المعرض",
+        "galleryHint": "حتى 5 صور إضافية للمنتج.",
+        "title": "اسم المنتج",
+        "titlePlaceholder": "أدخل اسم المنتج",
+        "description": "الوصف",
+        "descriptionPlaceholder": "اكتب أبرز المميزات والمواصفات...",
+        "price": "السعر (ج.م)",
+        "pricePlaceholder": "0",
+        "priceAfterDiscount": "السعر بعد الخصم (ج.م)",
+        "priceAfterDiscountPlaceholder": "اختياري",
+        "quantity": "الكمية في المخزون",
+        "quantityPlaceholder": "0",
+        "category": "القسم",
+        "categoryPlaceholder": "اختر القسم",
+        "subCategory": "الفئة الفرعية",
+        "subCategoryPlaceholder": "اختر الفئة الفرعية",
+        "subCategorySelectCategoryFirst": "اختر قسماً أولاً لتحميل الفئات الفرعية.",
+        "subCategoryEmptyForCategory": "لا توجد فئات فرعية لهذا القسم. أنشئ واحدة أولاً.",
+        "brand": "العلامة التجارية",
+        "brandPlaceholder": "اختر العلامة التجارية",
+        "colors": "الألوان المتاحة",
+        "colorsPlaceholder": "أدخل اسم اللون أو كود hex",
+        "addColor": "إضافة",
+        "colorPresets": "ألوان جاهزة"
+      },
+      "filters": {
+        "title": "تصفية المنتجات",
+        "category": "القسم",
+        "brand": "العلامة التجارية",
+        "minPrice": "أقل سعر",
+        "maxPrice": "أعلى سعر",
+        "allCategories": "كل الأقسام",
+        "allBrands": "كل العلامات"
+      },
+      "stock": {
+        "inStock": "متوفر · {{count}}",
+        "lowStock": "كمية محدودة · {{count}}",
+        "outOfStock": "نفد من المخزون"
+      },
+      "toasts": {
+        "created": "تم إنشاء المنتج بنجاح.",
+        "updated": "تم تحديث المنتج بنجاح.",
+        "deleted": "تم حذف المنتج بنجاح."
+      },
+      "colorPresetLabels": {
+        "black": "أسود",
+        "white": "أبيض",
+        "silver": "فضي",
+        "gray": "رمادي",
+        "red": "أحمر",
+        "blue": "أزرق",
+        "green": "أخضر",
+        "gold": "ذهبي"
+      }
+    },
+    "categories": {
+      "title": "الأقسام",
+      "tabs": {
+        "categories": "الأقسام",
+        "subCategories": "الفئات الفرعية"
+      },
+      "createCategoryTitle": "إضافة قسم",
+      "editCategoryTitle": "تعديل القسم",
+      "createSubCategoryTitle": "إضافة فئة فرعية",
+      "editSubCategoryTitle": "تعديل الفئة الفرعية",
+      "searchCategoriesPlaceholder": "ابحث في الأقسام...",
+      "searchSubCategoriesPlaceholder": "ابحث في الفئات الفرعية...",
+      "emptyCategoriesTitle": "لا توجد أقسام بعد",
+      "emptyCategoriesSubtitle": "أنشئ قسماً لتنظيم المنتجات.",
+      "emptySubCategoriesTitle": "لا توجد فئات فرعية بعد",
+      "emptySubCategoriesSubtitle": "أنشئ فئة فرعية تابعة لقسم رئيسي.",
+      "deleteCategoryTitle": "حذف القسم؟",
+      "deleteCategoryMessage": "قد يؤثر حذف هذا القسم على الفئات الفرعية والمنتجات المرتبطة به.",
+      "deleteSubCategoryTitle": "حذف الفئة الفرعية؟",
+      "deleteSubCategoryMessage": "سيتم حذف هذه الفئة الفرعية نهائياً.",
+      "parentCategoryPrefix": "القسم: {{name}}",
+      "fields": {
+        "name": "الاسم",
+        "namePlaceholder": "أدخل الاسم",
+        "image": "الصورة",
+        "imageHint": "يُفضّل استخدام صورة مربعة.",
+        "parentCategory": "القسم الرئيسي",
+        "parentCategoryPlaceholder": "اختر القسم الرئيسي"
+      },
+      "toasts": {
+        "categoryCreated": "تم إنشاء القسم بنجاح.",
+        "categoryUpdated": "تم تحديث القسم بنجاح.",
+        "categoryDeleted": "تم حذف القسم بنجاح.",
+        "subCategoryCreated": "تم إنشاء الفئة الفرعية بنجاح.",
+        "subCategoryUpdated": "تم تحديث الفئة الفرعية بنجاح.",
+        "subCategoryDeleted": "تم حذف الفئة الفرعية بنجاح."
+      }
+    },
+    "brands": {
+      "title": "العلامات التجارية",
+      "titleWithCount": "العلامات التجارية ({{count}})",
+      "createTitle": "إضافة علامة تجارية",
+      "editTitle": "تعديل العلامة التجارية",
+      "searchPlaceholder": "ابحث في العلامات التجارية...",
+      "emptyTitle": "لا توجد علامات تجارية بعد",
+      "emptySubtitle": "أضف علامة تجارية لتصنيف المنتجات في المتجر.",
+      "deleteTitle": "حذف العلامة التجارية؟",
+      "deleteMessage": "قد يؤثر حذف هذه العلامة التجارية على المنتجات المرتبطة بها.",
+      "fields": {
+        "name": "اسم العلامة التجارية",
+        "namePlaceholder": "أدخل اسم العلامة التجارية",
+        "image": "شعار / صورة العلامة",
+        "imageHint": "يُفضّل استخدام شعار مربع."
+      },
+      "toasts": {
+        "created": "تم إنشاء العلامة التجارية بنجاح.",
+        "updated": "تم تحديث العلامة التجارية بنجاح.",
+        "deleted": "تم حذف العلامة التجارية بنجاح."
+      }
+    },
+    "validation": {
+      "titleRequired": "اسم المنتج مطلوب.",
+      "titleMin": "يجب أن لا يقل اسم المنتج عن حرفين.",
+      "titleMax": "يجب أن لا يزيد اسم المنتج عن 50 حرفاً.",
+      "nameRequired": "الاسم مطلوب.",
+      "nameMin": "يجب أن لا يقل الاسم عن حرفين.",
+      "nameMax": "يجب أن لا يزيد الاسم عن 50 حرفاً.",
+      "priceRequired": "السعر مطلوب.",
+      "priceMin": "يجب أن يكون السعر أكبر من 0.",
+      "discountMin": "يجب أن لا يقل السعر بعد الخصم عن 1.",
+      "discountLessThanPrice": "يجب أن يكون السعر بعد الخصم أقل من السعر الأصلي.",
+      "quantityRequired": "الكمية مطلوبة.",
+      "quantityMin": "لا يمكن أن تكون الكمية سالبة.",
+      "categoryRequired": "يرجى اختيار قسم.",
+      "subCategoryRequired": "يرجى اختيار فئة فرعية.",
+      "brandRequired": "يرجى اختيار علامة تجارية.",
+      "maxImages": "يمكنك رفع حتى 5 صور لمعرض المنتج."
+    },
+    "errors": {
+      "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",
+      "forbidden": "ليس لديك صلاحية لتنفيذ هذا الإجراء الإداري.",
+      "payloadTooLarge": "حجم الصورة كبير جداً. يرجى اختيار ملف أصغر.",
+      "conflict": "يوجد سجل بهذا الاسم بالفعل.",
+      "uploadFailed": "فشل رفع الصورة. يرجى المحاولة مرة أخرى.",
+      "deleteFailed": "تعذر حذف هذا العنصر. قد يكون مرتبطاً بسجلات أخرى.",
+      "notFound": "تعذر العثور على السجل المطلوب.",
+      "loadFailed": "فشل تحميل البيانات. يرجى المحاولة مرة أخرى."
+    }
+  },
+  "onboarding": {
+    "tapToContinue": "اضغط للمتابعة"
   }
 }

@@ -52,6 +52,7 @@ export const queryKeys = {
   },
   reviews: {
     all: ['reviews'] as const,
+    latest: (limit = DEFAULT_PAGE_LIMIT) => ['reviews', 'latest', limit] as const,
     byProduct: (productId: string) => ['reviews', 'product', productId] as const,
     listByProduct: (productId: string, params: Record<string, unknown>) =>
       ['reviews', 'product', productId, 'list', params] as const,
@@ -76,5 +77,11 @@ export const queryKeys = {
     about: () => ['content', 'about'] as const,
     faqs: () => ['content', 'faqs'] as const,
     settings: () => ['content', 'settings'] as const,
+  },
+  admin: {
+    all: ['admin'] as const,
+    dashboard: () => ['admin', 'dashboard'] as const,
+    counts: () => ['admin', 'dashboard', 'counts'] as const,
+    recentOrders: (limit = 5) => ['admin', 'dashboard', 'recent-orders', limit] as const,
   },
 } as const;

@@ -3,14 +3,19 @@ import { LocaleProvider, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import React, { useEffect } from 'react';
 
+import { OnboardingScreen } from '@/features/onboarding';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
-import { createStackScreenOptions } from '@/navigation/stack-options';
 import { ROUTES } from '@/navigation/routes';
+import { createStackScreenOptions } from '@/navigation/stack-options';
 import { useAuthSession } from '@/navigation/useAuthSession';
 import { AppProviders } from '@/providers/AppProviders';
 import { useAppSelector } from '@/store/hooks';
 import { FONT_ASSETS } from '@/theme';
+
+export const unstable_settings = {
+  anchor: '(tabs)',
+};
 
 void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
@@ -19,6 +24,9 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
   const { direction, language } = useDirection();
   const { isAuthenticated, isHydrating } = useAuthSession();
   const isPreferencesHydrated = useAppSelector((state) => state.appPreferences.isHydrated);
+  const hasCompletedOnboarding = useAppSelector(
+    (state) => state.appPreferences.hasCompletedOnboarding,
+  );
 
   const isAppReady = fontsReady && isPreferencesHydrated && !isHydrating;
 
@@ -30,6 +38,15 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
 
   if (!isAppReady) {
     return null;
+  }
+
+  // Render branded onboarding outside the Stack so Home mounts cleanly right after completion.
+  if (!hasCompletedOnboarding) {
+    return (
+      <LocaleProvider direction={direction}>
+        <OnboardingScreen />
+      </LocaleProvider>
+    );
   }
 
   return (
@@ -50,6 +67,7 @@ function RootNavigator({ fontsReady }: { fontsReady: boolean }) {
           <Stack.Screen name="orders" options={{ headerShown: false }} />
           <Stack.Screen name="addresses" options={{ headerShown: false }} />
           <Stack.Screen name="profile" options={{ headerShown: false }} />
+          <Stack.Screen name="admin" options={{ headerShown: false }} />
         </Stack.Protected>
 
         <Stack.Protected guard={__DEV__}>

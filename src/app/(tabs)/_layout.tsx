@@ -1,89 +1,85 @@
-import { Tabs } from 'expo-router';
-import { Compass, Heart, Home, ShoppingBag, User } from 'lucide-react-native';
-import React from 'react';
+import { Tabs, useRouter } from 'expo-router';
+import { Compass, Heart, Home, Shield, ShoppingBag, User } from 'lucide-react-native';
+import React, { useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { BottomNavigation, type BottomNavItem } from '@/components/layout/BottomNavigation';
+import { isAdminRole } from '@/features/admin/shared';
+import { useCurrentUserQuery } from '@/features/auth';
 import { useCartItemCount } from '@/features/cart';
-import { useAppTheme } from '@/hooks/useAppTheme';
-import { useDirection } from '@/hooks/useDirection';
-import { resolveTextStyle } from '@/theme';
+import { ROUTES } from '@/navigation/routes';
+import { useAuthSession } from '@/navigation/useAuthSession';
+
+const ADMIN_TAB_KEY = 'admin';
 
 export default function TabsLayout() {
-  const { theme } = useAppTheme();
-  const { language } = useDirection();
   const { t } = useTranslation();
-  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const { isAuthenticated } = useAuthSession();
+  const currentUserQuery = useCurrentUserQuery({ enabled: isAuthenticated });
   const cartCount = useCartItemCount();
 
-  const labelStyle = resolveTextStyle('caption', language, { weight: 'medium' });
-  const bottomPadding = Math.max(insets.bottom, theme.spacing.sm);
-  const cartBadge = cartCount > 0 ? (cartCount > 99 ? '99+' : cartCount) : undefined;
+  const showAdminTab = isAuthenticated && isAdminRole(currentUserQuery.data?.role);
+
+  const items = useMemo<BottomNavItem[]>(() => {
+    const baseItems: BottomNavItem[] = [
+      { key: 'index', label: t('tabs.home'), icon: Home },
+      { key: 'explore', label: t('tabs.explore'), icon: Compass },
+      {
+        key: 'cart',
+        label: t('tabs.cart'),
+        icon: ShoppingBag,
+        badgeCount: cartCount > 0 ? cartCount : undefined,
+      },
+      { key: 'wishlist', label: t('tabs.wishlist'), icon: Heart },
+      { key: 'profile', label: t('tabs.profile'), icon: User },
+    ];
+
+    if (showAdminTab) {
+      baseItems.push({ key: ADMIN_TAB_KEY, label: t('tabs.admin'), icon: Shield });
+    }
+
+    return baseItems;
+  }, [cartCount, showAdminTab, t]);
 
   return (
     <Tabs
-      screenOptions={{
-        headerShown: false,
-        tabBarActiveTintColor: theme.colors.accentText,
-        tabBarInactiveTintColor: theme.colors.textMuted,
-        tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopColor: theme.colors.border,
-          borderTopWidth: theme.sizing.borderWidth,
-          height: theme.sizing.tabBarHeight + bottomPadding - theme.spacing.sm,
-          paddingTop: theme.spacing.xs + theme.spacing.xxs,
-          paddingBottom: bottomPadding,
-        },
-        tabBarLabelStyle: {
-          fontFamily: labelStyle.fontFamily,
-          fontSize: labelStyle.fontSize,
-          lineHeight: labelStyle.lineHeight,
-          letterSpacing: labelStyle.letterSpacing,
-        },
+      screenOptions={{ headerShown: false }}
+      tabBar={(props) => {
+        const activeKey = props.state.routes[props.state.index]?.name ?? 'index';
+
+        return (
+          <BottomNavigation
+            items={items}
+            activeKey={activeKey}
+            onSelect={(key) => {
+              if (key === ADMIN_TAB_KEY) {
+                router.push(ROUTES.ADMIN);
+                return;
+              }
+              const targetRoute = props.state.routes.find((route) => route.name === key);
+              if (!targetRoute) {
+                return;
+              }
+              const focused = props.state.routes[props.state.index]?.key === targetRoute.key;
+              const event = props.emitter.emit({
+                type: 'tabPress',
+                target: targetRoute.key,
+                canPreventDefault: true,
+              });
+              if (!focused && !event.defaultPrevented) {
+                props.navigateToTab(targetRoute.key);
+              }
+            }}
+          />
+        );
       }}
     >
-      <Tabs.Screen
-        name="index"
-        options={{
-          title: t('tabs.home'),
-          tabBarIcon: ({ color }) => <Home size={theme.sizing.iconSize.xl} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="explore"
-        options={{
-          title: t('tabs.explore'),
-          tabBarIcon: ({ color }) => <Compass size={theme.sizing.iconSize.xl} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="cart"
-        options={{
-          title: t('tabs.cart'),
-          tabBarBadge: cartBadge,
-          tabBarBadgeStyle: {
-            backgroundColor: theme.colors.accent,
-            color: theme.colors.accentForeground,
-            fontSize: labelStyle.fontSize,
-            fontFamily: labelStyle.fontFamily,
-          },
-          tabBarIcon: ({ color }) => <ShoppingBag size={theme.sizing.iconSize.xl} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="wishlist"
-        options={{
-          title: t('tabs.wishlist'),
-          tabBarIcon: ({ color }) => <Heart size={theme.sizing.iconSize.xl} color={color} />,
-        }}
-      />
-      <Tabs.Screen
-        name="profile"
-        options={{
-          title: t('tabs.profile'),
-          tabBarIcon: ({ color }) => <User size={theme.sizing.iconSize.xl} color={color} />,
-        }}
-      />
+      <Tabs.Screen name="index" options={{ title: t('tabs.home') }} />
+      <Tabs.Screen name="explore" options={{ title: t('tabs.explore') }} />
+      <Tabs.Screen name="cart" options={{ title: t('tabs.cart') }} />
+      <Tabs.Screen name="wishlist" options={{ title: t('tabs.wishlist') }} />
+      <Tabs.Screen name="profile" options={{ title: t('tabs.profile') }} />
     </Tabs>
   );
 }

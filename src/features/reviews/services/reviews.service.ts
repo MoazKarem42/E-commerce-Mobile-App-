@@ -12,6 +12,20 @@ import type {
 } from '../types';
 
 export const reviewsService = {
+  async getLatestReviews(params?: ProductReviewsParams): Promise<PaginatedResponse<ReviewDto>> {
+    const { page, limit } = buildPaginationParams(params);
+    const response = await axiosInstance.get<ApiPaginatedResponse<ReviewDto>>(
+      REVIEWS_ENDPOINTS.REVIEWS,
+      {
+        params: {
+          page,
+          limit,
+        },
+      },
+    );
+    return toPaginatedResponse(response.data);
+  },
+
   async getProductReviews(
     productId: string,
     params?: ProductReviewsParams,

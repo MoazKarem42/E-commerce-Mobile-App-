@@ -1,6 +1,7 @@
+import { LogIn } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
-import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { BrandCard } from '@/components/commerce/BrandCard';
 import { CategoryCard } from '@/components/commerce/CategoryCard';
@@ -17,10 +18,11 @@ import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { HOME_LAYOUT, HOME_LIMITS } from '../constants';
 import { useHomeScreen } from '../hooks';
+import { HomeJournalSection } from './HomeJournalSection';
 import { HomeProductSection } from './HomeProductSection';
 import { HomePromoBanner } from './HomePromoBanner';
+import { HomeReviewsSection } from './HomeReviewsSection';
 import { HomeSkeleton } from './HomeSkeleton';
-import { JournalArticleCard } from './JournalArticleCard';
 
 const CATEGORY_SHIMMER_INDICES = [0, 1, 2, 3];
 const BRAND_SHIMMER_INDICES = Array.from({ length: HOME_LIMITS.BRAND_COLUMNS }, (_, idx) => idx);
@@ -70,6 +72,26 @@ export function HomeScreen() {
         languageLabel={t('auth.languageToggle')}
         onToggleLanguage={home.handleToggleLanguage}
         onNotificationPress={home.handleNotificationPress}
+        rightSlot={
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('home.a11y.login')}
+            hitSlop={theme.sizing.hitSlop.sm}
+            onPress={home.handleLoginPress}
+            style={({ pressed }) => [
+              styles.headerIconButton,
+              {
+                backgroundColor: theme.colors.surfaceControl,
+                borderColor: theme.colors.border,
+                borderWidth: theme.sizing.borderWidth,
+                borderRadius: theme.radius.pill,
+                opacity: pressed ? 0.78 : 1,
+              },
+            ]}
+          >
+            <LogIn size={theme.sizing.iconSize.md} color={theme.colors.textPrimary} />
+          </Pressable>
+        }
       />
 
       <ScrollView
@@ -316,29 +338,34 @@ export function HomeScreen() {
               </View>
             ) : null}
 
-            {home.blogs.length > 0 ? (
-              <View style={[sectionPaddingStyle, { gap: theme.spacing.md }]}>
-                <SectionHeader
-                  size="lg"
-                  title={t('home.journalTitle')}
-                  actionLabel={t('home.journalAllPosts')}
-                  onActionPress={home.handleSeeAllBlogs}
-                />
-                <View style={{ gap: theme.spacing.md }}>
-                  {home.blogs.map((blog) => (
-                    <JournalArticleCard
-                      key={blog._id}
-                      title={blog.title}
-                      category={blog.category}
-                      authorName={blog.author.name}
-                      formattedDate={home.formatDate(blog.createdAt)}
-                      imageUri={blog.image}
-                      onPress={() => home.handleBlogPress(blog)}
-                    />
-                  ))}
-                </View>
-              </View>
-            ) : null}
+            <HomeReviewsSection
+              title={t('home.reviewsTitle')}
+              reviews={home.reviews}
+              isPending={home.reviewsPending}
+              isError={home.reviewsError}
+              error={home.reviewsErrorObj}
+              onRetry={home.handleRetryReviews}
+              retryLabel={t('common.retry')}
+              errorTitle={t('home.sectionError')}
+              getAuthorName={home.getReviewerDisplayName}
+              formatDate={home.formatDate}
+              onReviewProductPress={home.handleReviewProductPress}
+            />
+
+            <HomeJournalSection
+              title={t('home.journalTitle')}
+              actionLabel={t('home.journalAllPosts')}
+              onActionPress={home.handleSeeAllBlogs}
+              blogs={home.blogs}
+              isPending={home.blogsPending}
+              isError={home.blogsError}
+              error={home.blogsErrorObj}
+              onRetry={home.handleRetryBlogs}
+              retryLabel={t('common.retry')}
+              errorTitle={t('home.sectionError')}
+              formatDate={home.formatDate}
+              onBlogPress={home.handleBlogPress}
+            />
           </>
         )}
       </ScrollView>
@@ -358,5 +385,11 @@ const styles = StyleSheet.create({
   },
   brandCell: {
     flex: 1,
+  },
+  headerIconButton: {
+    width: 40,
+    height: 40,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
 });

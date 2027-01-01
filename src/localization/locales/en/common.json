@@ -8,7 +8,8 @@
     "explore": "Explore",
     "cart": "Cart",
     "wishlist": "Wishlist",
-    "profile": "Profile"
+    "profile": "Profile",
+    "admin": "Admin"
   },
   "stacks": {
     "brands": "Brands",
@@ -327,6 +328,8 @@
     "couponDiscount": "{{percent}}% OFF",
     "couponValidUntil": "Valid until {{date}}",
     "couponCopiedToast": "Coupon code {{code}} ready to use at checkout.",
+    "reviewsTitle": "Customer Reviews",
+    "verifiedCustomer": "Customer",
     "journalTitle": "From the Journal",
     "journalAllPosts": "All posts",
     "journalComingSoon": "Tech Journal articles will be available in a future update.",
@@ -336,6 +339,7 @@
       "switchLanguage": "Switch language to Arabic",
       "notifications": "Notifications",
       "notificationsWithCount": "{{count}} notifications",
+      "login": "Sign in",
       "search": "Search products"
     }
   },
@@ -692,6 +696,9 @@
     "language": "Language",
     "languageEn": "English (LTR)",
     "languageAr": "العربية (RTL)",
+    "appearance": "Appearance",
+    "darkMode": "Dark",
+    "lightMode": "Light",
     "signOut": "Sign out",
     "deactivateAccount": "Deactivate account",
     "signOutDialogTitle": "Sign out?",
@@ -995,5 +1002,278 @@
       "questionsFooter": "Questions about these policies? Our support team is ready to help.",
       "contactUsCta": "Contact Support"
     }
+  },
+  "admin": {
+    "nav": {
+      "overview": "Overview",
+      "products": "Products",
+      "categories": "Categories",
+      "brands": "Brands",
+      "backToStore": "Back to Store",
+      "storeButton": "Store",
+      "panelEyebrow": "Admin Panel",
+      "catalogEyebrow": "Admin · Catalog",
+      "managementEyebrow": "Admin · Management",
+      "switchLanguage": "Switch language"
+    },
+    "guard": {
+      "checkingAccess": "Checking admin access...",
+      "deniedTitle": "Access Denied",
+      "deniedMessage": "You do not have permission to view the admin panel.",
+      "goToStore": "Go to Store"
+    },
+    "common": {
+      "add": "Add",
+      "create": "Create",
+      "edit": "Edit",
+      "save": "Save",
+      "saving": "Saving...",
+      "delete": "Delete",
+      "deleting": "Deleting...",
+      "cancel": "Cancel",
+      "confirm": "Confirm",
+      "apply": "Apply",
+      "reset": "Reset",
+      "searchPlaceholder": "Search...",
+      "filter": "Filter",
+      "filters": "Filters",
+      "clearFilters": "Clear filters",
+      "retry": "Retry",
+      "noResults": "No results found",
+      "noResultsSubtitle": "Try adjusting your search or clearing active filters.",
+      "loadMore": "Load more",
+      "loadingMore": "Loading more...",
+      "totalCount": "{{count}} total",
+      "slug": "Slug",
+      "selectOption": "Select an option",
+      "searchOptions": "Search options...",
+      "noOptions": "No options available",
+      "uploadImage": "Upload image",
+      "changeImage": "Change image",
+      "addImages": "Add images",
+      "removeImage": "Remove image",
+      "pickFromLibrary": "Choose from library",
+      "captureFromCamera": "Take a photo",
+      "chooseImageSource": "Choose image source",
+      "permissionDenied": "Permission is required to access your photos or camera.",
+      "galleryLimit": "{{count}} of {{max}} images selected",
+      "galleryReplaceWarning": "Uploading new gallery images replaces the existing gallery on save.",
+      "inStock": "In stock",
+      "lowStock": "Low stock",
+      "outOfStock": "Out of stock",
+      "itemsCount": "{{count}} items",
+      "colorsCount": "{{count}} colors",
+      "noItems": "No items yet"
+    },
+    "dashboard": {
+      "eyebrow": "Admin · {{name}}",
+      "title": "Overview",
+      "subtitle": "Monitor store totals and manage catalog records.",
+      "kpisTitle": "Store Totals",
+      "stats": {
+        "products": "Products",
+        "categories": "Categories",
+        "subCategories": "Sub-categories",
+        "brands": "Brands",
+        "orders": "Orders",
+        "paidOrders": "Paid Orders",
+        "deliveredOrders": "Delivered Orders",
+        "cancelledOrders": "Cancelled Orders",
+        "productsHint": "Total catalog items",
+        "categoriesHint": "Top-level departments",
+        "brandsHint": "Registered brands",
+        "ordersHint": "All customer orders"
+      },
+      "quickActions": {
+        "title": "Quick Actions",
+        "addProduct": "Add Product",
+        "addCategory": "Add Category",
+        "addBrand": "Add Brand",
+        "manageProducts": "Manage Products"
+      },
+      "modules": {
+        "title": "Catalog Modules",
+        "productsDesc": "Create, update, filter, and remove products",
+        "categoriesDesc": "Manage categories and sub-categories",
+        "brandsDesc": "Manage official store brands"
+      },
+      "recentOrders": {
+        "title": "Recent Orders",
+        "emptyTitle": "No orders yet",
+        "emptySubtitle": "New customer orders will appear here automatically.",
+        "orderPrefix": "Order #{{id}}",
+        "paid": "Paid",
+        "unpaid": "Unpaid",
+        "delivered": "Delivered",
+        "pending": "Pending",
+        "cancelled": "Cancelled",
+        "itemsSummary": "{{count}} items"
+      }
+    },
+    "products": {
+      "title": "Products",
+      "titleWithCount": "Products ({{count}})",
+      "createTitle": "Add Product",
+      "editTitle": "Edit Product",
+      "searchPlaceholder": "Search products...",
+      "emptyTitle": "No products yet",
+      "emptySubtitle": "Add your first product to start building the catalog.",
+      "deleteTitle": "Delete product?",
+      "deleteMessage": "This product will be permanently removed from the catalog.",
+      "sections": {
+        "images": "Images",
+        "basic": "Basic Information",
+        "pricing": "Pricing & Stock",
+        "classification": "Classification & Colors"
+      },
+      "fields": {
+        "coverImage": "Cover image",
+        "coverImageHint": "Displayed on product cards and detail header.",
+        "gallery": "Gallery images",
+        "galleryHint": "Up to 5 additional product images.",
+        "title": "Product title",
+        "titlePlaceholder": "Enter product title",
+        "description": "Description",
+        "descriptionPlaceholder": "Describe key features and specifications...",
+        "price": "Price (EGP)",
+        "pricePlaceholder": "0",
+        "priceAfterDiscount": "Discounted price (EGP)",
+        "priceAfterDiscountPlaceholder": "Optional",
+        "quantity": "Quantity in stock",
+        "quantityPlaceholder": "0",
+        "category": "Category",
+        "categoryPlaceholder": "Select category",
+        "subCategory": "Sub-category",
+        "subCategoryPlaceholder": "Select sub-category",
+        "subCategorySelectCategoryFirst": "Select a category first to load its sub-categories.",
+        "subCategoryEmptyForCategory": "No sub-categories found for this category. Create one first.",
+        "brand": "Brand",
+        "brandPlaceholder": "Select brand",
+        "colors": "Available colors",
+        "colorsPlaceholder": "Enter color name or hex",
+        "addColor": "Add",
+        "colorPresets": "Quick presets"
+      },
+      "filters": {
+        "title": "Filter Products",
+        "category": "Category",
+        "brand": "Brand",
+        "minPrice": "Min price",
+        "maxPrice": "Max price",
+        "allCategories": "All categories",
+        "allBrands": "All brands"
+      },
+      "stock": {
+        "inStock": "In stock · {{count}}",
+        "lowStock": "Low stock · {{count}}",
+        "outOfStock": "Out of stock"
+      },
+      "toasts": {
+        "created": "Product created successfully.",
+        "updated": "Product updated successfully.",
+        "deleted": "Product deleted successfully."
+      },
+      "colorPresetLabels": {
+        "black": "Black",
+        "white": "White",
+        "silver": "Silver",
+        "gray": "Gray",
+        "red": "Red",
+        "blue": "Blue",
+        "green": "Green",
+        "gold": "Gold"
+      }
+    },
+    "categories": {
+      "title": "Categories",
+      "tabs": {
+        "categories": "Categories",
+        "subCategories": "Sub-categories"
+      },
+      "createCategoryTitle": "Add Category",
+      "editCategoryTitle": "Edit Category",
+      "createSubCategoryTitle": "Add Sub-category",
+      "editSubCategoryTitle": "Edit Sub-category",
+      "searchCategoriesPlaceholder": "Search categories...",
+      "searchSubCategoriesPlaceholder": "Search sub-categories...",
+      "emptyCategoriesTitle": "No categories yet",
+      "emptyCategoriesSubtitle": "Create a category to organize products.",
+      "emptySubCategoriesTitle": "No sub-categories yet",
+      "emptySubCategoriesSubtitle": "Create a sub-category under a parent category.",
+      "deleteCategoryTitle": "Delete category?",
+      "deleteCategoryMessage": "Deleting this category may affect linked sub-categories and products.",
+      "deleteSubCategoryTitle": "Delete sub-category?",
+      "deleteSubCategoryMessage": "This sub-category will be permanently removed.",
+      "parentCategoryPrefix": "Category: {{name}}",
+      "fields": {
+        "name": "Name",
+        "namePlaceholder": "Enter name",
+        "image": "Image",
+        "imageHint": "Square image recommended.",
+        "parentCategory": "Parent category",
+        "parentCategoryPlaceholder": "Select parent category"
+      },
+      "toasts": {
+        "categoryCreated": "Category created successfully.",
+        "categoryUpdated": "Category updated successfully.",
+        "categoryDeleted": "Category deleted successfully.",
+        "subCategoryCreated": "Sub-category created successfully.",
+        "subCategoryUpdated": "Sub-category updated successfully.",
+        "subCategoryDeleted": "Sub-category deleted successfully."
+      }
+    },
+    "brands": {
+      "title": "Brands",
+      "titleWithCount": "Brands ({{count}})",
+      "createTitle": "Add Brand",
+      "editTitle": "Edit Brand",
+      "searchPlaceholder": "Search brands...",
+      "emptyTitle": "No brands yet",
+      "emptySubtitle": "Add a brand to classify products across the store.",
+      "deleteTitle": "Delete brand?",
+      "deleteMessage": "Deleting this brand may affect linked products.",
+      "fields": {
+        "name": "Brand name",
+        "namePlaceholder": "Enter brand name",
+        "image": "Brand logo / image",
+        "imageHint": "Square logo recommended."
+      },
+      "toasts": {
+        "created": "Brand created successfully.",
+        "updated": "Brand updated successfully.",
+        "deleted": "Brand deleted successfully."
+      }
+    },
+    "validation": {
+      "titleRequired": "Product title is required.",
+      "titleMin": "Product title must be at least 2 characters.",
+      "titleMax": "Product title must be at most 50 characters.",
+      "nameRequired": "Name is required.",
+      "nameMin": "Name must be at least 2 characters.",
+      "nameMax": "Name must be at most 50 characters.",
+      "priceRequired": "Price is required.",
+      "priceMin": "Price must be greater than 0.",
+      "discountMin": "Discounted price must be at least 1.",
+      "discountLessThanPrice": "Discounted price must be less than the original price.",
+      "quantityRequired": "Quantity is required.",
+      "quantityMin": "Quantity cannot be negative.",
+      "categoryRequired": "Please select a category.",
+      "subCategoryRequired": "Please select a sub-category.",
+      "brandRequired": "Please select a brand.",
+      "maxImages": "You can upload up to 5 gallery images."
+    },
+    "errors": {
+      "generic": "Something went wrong. Please try again.",
+      "forbidden": "You do not have permission to perform this admin action.",
+      "payloadTooLarge": "The uploaded image is too large. Please choose a smaller file.",
+      "conflict": "A record with this name already exists.",
+      "uploadFailed": "Image upload failed. Please try again.",
+      "deleteFailed": "Could not delete this item. It may be linked to other records.",
+      "notFound": "The requested record could not be found.",
+      "loadFailed": "Failed to load data. Please try again."
+    }
+  },
+  "onboarding": {
+    "tapToContinue": "Tap to continue"
   }
 }

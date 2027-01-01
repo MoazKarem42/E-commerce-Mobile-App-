@@ -1,3 +1,4 @@
+export { useLatestReviewsQuery } from './useLatestReviewsQuery';
 export { useProductReviewsInfiniteQuery } from './useProductReviewsInfiniteQuery';
 export { useProductReviewsScreen } from './useProductReviewsScreen';
 export {
