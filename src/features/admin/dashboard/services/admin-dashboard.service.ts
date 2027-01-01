@@ -24,6 +24,8 @@ export const adminDashboardService = {
       fetchResourceCount('/sub-categories'),
       fetchResourceCount('/brands'),
       fetchResourceCount('/orders/admin'),
+      fetchResourceCount('/admin/users'),
+      fetchResourceCount('/reviews'),
     ]);
 
     const allRejected = results.every((result) => result.status === 'rejected');
@@ -40,6 +42,8 @@ export const adminDashboardService = {
       subCategoriesCount: readSettledCount(results[2]),
       brandsCount: readSettledCount(results[3]),
       ordersCount: readSettledCount(results[4]),
+      customersCount: readSettledCount(results[5]),
+      reviewsCount: readSettledCount(results[6]),
     };
   },
 

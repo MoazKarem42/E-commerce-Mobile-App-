@@ -43,6 +43,9 @@ export const queryKeys = {
     list: (params: Record<string, unknown>) => ['orders', 'list', params] as const,
     infinite: (limit = DEFAULT_PAGE_LIMIT) => ['orders', 'infinite', limit] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
+    adminLists: () => ['orders', 'admin', 'list'] as const,
+    adminInfinite: (params: Record<string, unknown>) =>
+      ['orders', 'admin', 'infinite', params] as const,
   },
   profile: {
     all: ['profile'] as const,
@@ -58,11 +61,16 @@ export const queryKeys = {
       ['reviews', 'product', productId, 'list', params] as const,
     infiniteByProduct: (productId: string, limit = DEFAULT_PAGE_LIMIT) =>
       ['reviews', 'product', productId, 'infinite', limit] as const,
+    adminLists: () => ['reviews', 'admin', 'list'] as const,
+    adminInfinite: (params: Record<string, unknown>) =>
+      ['reviews', 'admin', 'infinite', params] as const,
+    detail: (id: string) => ['reviews', 'detail', id] as const,
   },
   coupons: {
     all: ['coupons'] as const,
     lists: () => ['coupons', 'list'] as const,
     list: (params: Record<string, unknown>) => ['coupons', 'list', params] as const,
+    infinite: (params: Record<string, unknown>) => ['coupons', 'infinite', params] as const,
     detail: (id: string) => ['coupons', 'detail', id] as const,
   },
   blogs: {
@@ -82,6 +90,14 @@ export const queryKeys = {
     all: ['admin'] as const,
     dashboard: () => ['admin', 'dashboard'] as const,
     counts: () => ['admin', 'dashboard', 'counts'] as const,
+    recentOrdersAll: () => ['admin', 'dashboard', 'recent-orders'] as const,
     recentOrders: (limit = 5) => ['admin', 'dashboard', 'recent-orders', limit] as const,
+    users: {
+      all: () => ['admin', 'users'] as const,
+      lists: () => ['admin', 'users', 'list'] as const,
+      infinite: (params: Record<string, unknown>) =>
+        ['admin', 'users', 'infinite', params] as const,
+      detail: (id: string) => ['admin', 'users', 'detail', id] as const,
+    },
   },
 } as const;

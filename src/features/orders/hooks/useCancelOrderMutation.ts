@@ -12,6 +12,7 @@ export function useCancelOrderMutation() {
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: queryKeys.orders.all });
       void queryClient.invalidateQueries({ queryKey: queryKeys.products.all });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.admin.recentOrdersAll() });
     },
   });
 }

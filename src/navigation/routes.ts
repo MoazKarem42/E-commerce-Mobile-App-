@@ -35,6 +35,11 @@ export const ROUTES = {
   ADMIN_CATEGORY_FORM: '/admin/categories/form',
   ADMIN_BRANDS: '/admin/brands',
   ADMIN_BRAND_FORM: '/admin/brands/form',
+  ADMIN_ORDERS: '/admin/orders',
+  ADMIN_COUPONS: '/admin/coupons',
+  ADMIN_COUPON_FORM: '/admin/coupons/form',
+  ADMIN_CUSTOMERS: '/admin/customers',
+  ADMIN_REVIEWS: '/admin/reviews',
 } as const;
 
 export function getProductDetailRoute(id: string): `/products/${string}` {
@@ -90,4 +95,19 @@ export function adminBrandFormRoute(id?: string) {
     pathname: ROUTES.ADMIN_BRAND_FORM,
     params: id ? { id } : {},
   } as const;
+}
+
+export function adminOrderDetailRoute(id: string): `/admin/orders/${string}` {
+  return `/admin/orders/${encodeURIComponent(id)}`;
+}
+
+export function adminCouponFormRoute(id?: string) {
+  return {
+    pathname: ROUTES.ADMIN_COUPON_FORM,
+    params: id ? { id } : {},
+  } as const;
+}
+
+export function adminCustomerDetailRoute(id: string): `/admin/customers/${string}` {
+  return `/admin/customers/${encodeURIComponent(id)}`;
 }

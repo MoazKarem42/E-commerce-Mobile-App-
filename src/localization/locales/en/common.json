@@ -1006,6 +1006,10 @@
   "admin": {
     "nav": {
       "overview": "Overview",
+      "orders": "Orders",
+      "coupons": "Coupons",
+      "customers": "Customers",
+      "reviews": "Reviews",
       "products": "Products",
       "categories": "Categories",
       "brands": "Brands",
@@ -1095,10 +1099,16 @@
         "title": "Catalog Modules",
         "productsDesc": "Create, update, filter, and remove products",
         "categoriesDesc": "Manage categories and sub-categories",
-        "brandsDesc": "Manage official store brands"
+        "brandsDesc": "Manage official store brands",
+        "commerceTitle": "Commerce & Customers",
+        "ordersDesc": "Track orders, mark delivered, or cancel",
+        "couponsDesc": "Create, edit, and remove discount coupons",
+        "customersDesc": "View profiles, update roles, or remove users",
+        "reviewsDesc": "Browse customer reviews and product feedback"
       },
       "recentOrders": {
         "title": "Recent Orders",
+        "viewAll": "View all",
         "emptyTitle": "No orders yet",
         "emptySubtitle": "New customer orders will appear here automatically.",
         "orderPrefix": "Order #{{id}}",
@@ -1244,6 +1254,242 @@
         "deleted": "Brand deleted successfully."
       }
     },
+    "orders": {
+      "title": "Orders",
+      "titleWithCount": "Orders ({{count}})",
+      "detailTitle": "Order Details",
+      "eyebrow": "Admin · Commerce",
+      "emptyTitle": "No orders yet",
+      "emptySubtitle": "Customer orders will appear here as soon as they are placed.",
+      "noResultsTitle": "No matching orders",
+      "noResultsSubtitle": "Try selecting another status or clearing payment filters.",
+      "viewDetails": "Details",
+      "itemsCount": "{{count}} items",
+      "noCustomer": "Guest / Unassigned",
+      "orderPrefix": "Order #{{id}}",
+      "filters": {
+        "title": "Filter Orders",
+        "all": "All",
+        "pending": "Pending",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "paymentSection": "Payment status",
+        "paymentAll": "All payments",
+        "paymentPaid": "Paid",
+        "paymentUnpaid": "Unpaid"
+      },
+      "status": {
+        "pending": "Pending",
+        "delivered": "Delivered",
+        "cancelled": "Cancelled",
+        "paid": "Paid",
+        "unpaid": "Unpaid"
+      },
+      "paymentMethod": {
+        "cash": "Cash on Delivery",
+        "card": "Card Payment"
+      },
+      "detail": {
+        "statusAndPayment": "Status & Payment",
+        "orderStatus": "Order status",
+        "paymentStatus": "Payment status",
+        "paymentMethod": "Payment method",
+        "createdAt": "Placed on",
+        "paidAt": "Paid on",
+        "deliveredAt": "Delivered on",
+        "cancelledAt": "Cancelled on",
+        "customerAndShipping": "Customer & Shipping Address",
+        "customerName": "Customer",
+        "customerEmail": "Email",
+        "customerId": "Customer ID",
+        "shippingPhone": "Phone",
+        "shippingCity": "City",
+        "shippingPostalCode": "Postal code",
+        "shippingDetails": "Address details",
+        "itemsSection": "Order Items",
+        "itemsTitle": "Items ({{count}})",
+        "itemQty": "Qty {{count}}",
+        "itemColor": "Color: {{color}}",
+        "priceBreakdown": "Price Breakdown",
+        "subtotal": "Subtotal",
+        "shipping": "Shipping",
+        "tax": "Tax",
+        "total": "Total",
+        "actionsSection": "Order Actions",
+        "codAutoPaidHint": "Cash on Delivery orders are automatically marked as paid when delivered.",
+        "cancelledNotice": "This order has been cancelled. Stock was restored automatically.",
+        "deliveredNotice": "This order has been delivered."
+      },
+      "actions": {
+        "markDelivered": "Mark as Delivered",
+        "markingDelivered": "Marking delivered...",
+        "cancelOrder": "Cancel Order",
+        "cancellingOrder": "Cancelling..."
+      },
+      "confirm": {
+        "deliverTitle": "Mark order as delivered?",
+        "deliverMessage": "This will update the order status to delivered.",
+        "deliverCodMessage": "This is a Cash on Delivery order. Marking it delivered will also automatically mark it as paid.",
+        "deliverConfirm": "Mark delivered",
+        "cancelTitle": "Cancel this order?",
+        "cancelMessage": "This will cancel the order and automatically restore item stock quantities.",
+        "cancelConfirm": "Cancel order"
+      },
+      "toasts": {
+        "deliveredSuccess": "Order marked as delivered.",
+        "cancelledSuccess": "Order cancelled successfully."
+      }
+    },
+    "coupons": {
+      "title": "Coupons",
+      "titleWithCount": "Coupons ({{count}})",
+      "createTitle": "Create Coupon",
+      "editTitle": "Edit Coupon",
+      "searchPlaceholder": "Search coupons by code...",
+      "emptyTitle": "No coupons yet",
+      "emptySubtitle": "Create a discount coupon for customers to apply at checkout.",
+      "noResultsTitle": "No matching coupons",
+      "noResultsSubtitle": "Try another code search or switch status tabs.",
+      "tabs": {
+        "all": "All",
+        "active": "Active",
+        "expired": "Expired"
+      },
+      "status": {
+        "active": "Active",
+        "expired": "Expired"
+      },
+      "card": {
+        "offPercent": "{{percent}}% OFF",
+        "expiresOn": "Expires {{date}}",
+        "expiredOn": "Expired {{date}}",
+        "createdOn": "Created {{date}}"
+      },
+      "fields": {
+        "codeLabel": "Coupon code",
+        "codePlaceholder": "e.g., SAVE20",
+        "codeHint": "2–50 characters. Saved automatically in uppercase.",
+        "discountLabel": "Discount percentage (%)",
+        "discountPlaceholder": "0–100",
+        "expireLabel": "Expiry date (YYYY-MM-DD)",
+        "expirePlaceholder": "2027-12-31",
+        "expireHint": "Must be a future date in YYYY-MM-DD format."
+      },
+      "deleteTitle": "Delete coupon?",
+      "deleteMessage": "Customers will no longer be able to use this coupon code.",
+      "toasts": {
+        "createdSuccess": "Coupon created successfully.",
+        "updatedSuccess": "Coupon updated successfully.",
+        "deletedSuccess": "Coupon deleted successfully."
+      }
+    },
+    "customers": {
+      "title": "Customers",
+      "titleWithCount": "Customers ({{count}})",
+      "detailTitle": "Customer Details",
+      "searchPlaceholder": "Search by customer name...",
+      "emptyTitle": "No customers found",
+      "emptySubtitle": "Registered user accounts will appear here.",
+      "noResultsTitle": "No matching customers",
+      "noResultsSubtitle": "Try searching with a different name.",
+      "viewDetails": "View details",
+      "status": {
+        "active": "Active",
+        "inactive": "Inactive"
+      },
+      "roles": {
+        "user": "Customer",
+        "manager": "Manager",
+        "admin": "Admin"
+      },
+      "card": {
+        "joinedOn": "Joined {{date}}",
+        "addressesCount": "{{count}} addresses",
+        "wishlistCount": "{{count}} wishlist",
+        "noPhone": "No phone"
+      },
+      "detail": {
+        "profileSection": "Profile Summary",
+        "contactSection": "Contact Information",
+        "addressesSection": "Saved Addresses",
+        "addressesTitle": "Saved Addresses ({{count}})",
+        "noAddresses": "No saved addresses on this account.",
+        "wishlistCountLabel": "Wishlist Items",
+        "addressesCountLabel": "Saved Addresses",
+        "editProfileSection": "Edit Profile",
+        "roleSection": "Role & Permissions",
+        "roleLabel": "Account role",
+        "roleHelper": "Changing a user's role updates their access to the admin panel immediately.",
+        "ownRoleLocked": "You cannot change your own role.",
+        "dangerZone": "Delete Account",
+        "deleteAccountHint": "This permanently deletes the user account from the database. It cannot be undone.",
+        "ownAccountDeleteLocked": "You cannot delete your own account from here.",
+        "statusLabel": "Account status",
+        "joinedLabel": "Joined",
+        "emailLabel": "Email address",
+        "phoneLabel": "Phone number",
+        "nameLabel": "Full name",
+        "namePlaceholder": "Enter full name (2–20 chars)",
+        "emailPlaceholder": "name@example.com",
+        "phonePlaceholder": "01012345678"
+      },
+      "actions": {
+        "editProfile": "Edit profile",
+        "saveProfile": "Save profile",
+        "savingProfile": "Saving...",
+        "updateRole": "Update role",
+        "updatingRole": "Updating role...",
+        "deleteAccount": "Delete account permanently",
+        "deletingAccount": "Deleting..."
+      },
+      "confirm": {
+        "roleTitle": "Change user role?",
+        "roleMessage": "Update {{name}}'s role to {{role}}?",
+        "roleConfirm": "Update role",
+        "deleteTitle": "Delete account permanently?",
+        "deleteMessage": "This permanently deletes {{name}}'s account and cannot be undone.",
+        "deleteConfirm": "Delete permanently"
+      },
+      "toasts": {
+        "profileUpdated": "Customer profile updated.",
+        "roleUpdated": "Customer role updated.",
+        "deletedSuccess": "User account deleted."
+      }
+    },
+    "reviews": {
+      "title": "Reviews",
+      "titleWithCount": "Reviews ({{count}})",
+      "detailTitle": "Review Details",
+      "emptyTitle": "No reviews yet",
+      "emptySubtitle": "Customer product reviews will appear here.",
+      "noResultsTitle": "No reviews for this product",
+      "noResultsSubtitle": "Clear the product filter to see all reviews.",
+      "filters": {
+        "productLabel": "Filter by product",
+        "productPlaceholder": "All products",
+        "allProducts": "All products",
+        "clearFilter": "Clear"
+      },
+      "ownerOnlyBanner": "Review moderation is read-only under current backend rules. You can only delete reviews authored by your own account.",
+      "card": {
+        "productPrefix": "Product #{{id}}",
+        "unknownAuthor": "Anonymous customer",
+        "viewDetails": "Details",
+        "ownReviewBadge": "Your review"
+      },
+      "detail": {
+        "rating": "Rating",
+        "author": "Author",
+        "product": "Product",
+        "date": "Date",
+        "comment": "Comment"
+      },
+      "deleteTitle": "Delete your review?",
+      "deleteMessage": "This will permanently delete your review and recalculate the product rating.",
+      "toasts": {
+        "deletedSuccess": "Review deleted successfully."
+      }
+    },
     "validation": {
       "titleRequired": "Product title is required.",
       "titleMin": "Product title must be at least 2 characters.",
@@ -1260,7 +1506,20 @@
       "categoryRequired": "Please select a category.",
       "subCategoryRequired": "Please select a sub-category.",
       "brandRequired": "Please select a brand.",
-      "maxImages": "You can upload up to 5 gallery images."
+      "maxImages": "You can upload up to 5 gallery images.",
+      "couponCodeRequired": "Coupon code is required.",
+      "couponCodeMin": "Coupon code must be at least 2 characters.",
+      "couponCodeMax": "Coupon code must be at most 50 characters.",
+      "couponDiscountRequired": "Discount percentage is required.",
+      "couponDiscountRange": "Discount percentage must be between 0 and 100.",
+      "couponExpireRequired": "Expiry date is required.",
+      "couponExpireInvalid": "Enter a valid date in YYYY-MM-DD format.",
+      "couponExpireFuture": "Expiry date must be in the future.",
+      "customerNameRequired": "Full name is required.",
+      "customerNameMin": "Full name must be at least 2 characters.",
+      "customerNameMax": "Full name must be at most 20 characters.",
+      "customerEmailInvalid": "Enter a valid email address.",
+      "customerPhoneInvalid": "Enter a valid 11-digit Egyptian phone number starting with 010, 011, 012, or 015."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

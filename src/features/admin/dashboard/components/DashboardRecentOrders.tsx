@@ -21,6 +21,8 @@ export interface DashboardRecentOrdersProps {
   isError: boolean;
   error: unknown;
   onRetry: () => void;
+  onOrderPress?: (orderId: string) => void;
+  onViewAll?: () => void;
 }
 
 const ORDER_STATUS_TONE: Record<AdminOrderStatus, BadgeTone> = {
@@ -41,6 +43,8 @@ export function DashboardRecentOrders({
   isError,
   error,
   onRetry,
+  onOrderPress,
+  onViewAll,
 }: DashboardRecentOrdersProps) {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
@@ -90,7 +94,12 @@ export function DashboardRecentOrders({
     return (
       <View style={{ gap: theme.spacing.md }}>
         {orders.map((order) => (
-          <AppCard key={order.id} padding="cardPadding" style={{ gap: theme.spacing.sm }}>
+          <AppCard
+            key={order.id}
+            padding="cardPadding"
+            style={{ gap: theme.spacing.sm }}
+            onPress={onOrderPress ? () => onOrderPress(order.id) : undefined}
+          >
             <View style={[styles.spaceBetweenRow, { gap: theme.spacing.sm }]}>
               <AppText variant="title" color="textPrimary" tabularNums numberOfLines={1}>
                 {t('admin.dashboard.recentOrders.orderPrefix', { id: order.shortId })}
@@ -141,7 +150,12 @@ export function DashboardRecentOrders({
 
   return (
     <View style={{ gap: theme.spacing.md }}>
-      <SectionHeader title={t('admin.dashboard.recentOrders.title')} size="md" />
+      <SectionHeader
+        title={t('admin.dashboard.recentOrders.title')}
+        size="md"
+        actionLabel={onViewAll ? t('admin.dashboard.recentOrders.viewAll') : undefined}
+        onActionPress={onViewAll}
+      />
       {renderContent()}
     </View>
   );

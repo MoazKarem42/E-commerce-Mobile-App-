@@ -1006,6 +1006,10 @@
   "admin": {
     "nav": {
       "overview": "نظرة عامة",
+      "orders": "الطلبات",
+      "coupons": "القسائم",
+      "customers": "العملاء",
+      "reviews": "التقييمات",
       "products": "المنتجات",
       "categories": "الأقسام",
       "brands": "العلامات",
@@ -1095,10 +1099,16 @@
         "title": "أقسام الإدارة",
         "productsDesc": "إنشاء وتعديل وتصفية وحذف المنتجات",
         "categoriesDesc": "إدارة الأقسام والفئات الفرعية",
-        "brandsDesc": "إدارة العلامات التجارية الرسمية"
+        "brandsDesc": "إدارة العلامات التجارية الرسمية",
+        "commerceTitle": "التجارة والعملاء",
+        "ordersDesc": "متابعة الطلبات وتحديث التوصيل أو الإلغاء",
+        "couponsDesc": "إنشاء وتعديل وحذف قسائم الخصم",
+        "customersDesc": "عرض الحسابات وتعديل الأدوار أو حذف المستخدمين",
+        "reviewsDesc": "استعراض تقييمات العملاء وآراء المنتجات"
       },
       "recentOrders": {
         "title": "أحدث الطلبات",
+        "viewAll": "عرض الكل",
         "emptyTitle": "لا توجد طلبات بعد",
         "emptySubtitle": "ستظهر طلبات العملاء الجديدة هنا تلقائياً.",
         "orderPrefix": "طلب #{{id}}",
@@ -1244,6 +1254,242 @@
         "deleted": "تم حذف العلامة التجارية بنجاح."
       }
     },
+    "orders": {
+      "title": "الطلبات",
+      "titleWithCount": "الطلبات ({{count}})",
+      "detailTitle": "تفاصيل الطلب",
+      "eyebrow": "الإدارة · التجارة",
+      "emptyTitle": "لا توجد طلبات بعد",
+      "emptySubtitle": "ستظهر طلبات العملاء هنا بمجرد إتمامها.",
+      "noResultsTitle": "لا توجد طلبات مطابقة",
+      "noResultsSubtitle": "جرّب اختيار حالة أخرى أو مسح فلتر الدفع.",
+      "viewDetails": "التفاصيل",
+      "itemsCount": "{{count}} منتجات",
+      "noCustomer": "زائر / غير محدد",
+      "orderPrefix": "طلب #{{id}}",
+      "filters": {
+        "title": "تصفية الطلبات",
+        "all": "الكل",
+        "pending": "قيد الانتظار",
+        "delivered": "تم التوصيل",
+        "cancelled": "ملغي",
+        "paymentSection": "حالة الدفع",
+        "paymentAll": "جميع حالات الدفع",
+        "paymentPaid": "مدفوع",
+        "paymentUnpaid": "غير مدفوع"
+      },
+      "status": {
+        "pending": "قيد الانتظار",
+        "delivered": "تم التوصيل",
+        "cancelled": "ملغي",
+        "paid": "مدفوع",
+        "unpaid": "غير مدفوع"
+      },
+      "paymentMethod": {
+        "cash": "الدفع عند الاستلام",
+        "card": "الدفع بالبطاقة"
+      },
+      "detail": {
+        "statusAndPayment": "الحالة والدفع",
+        "orderStatus": "حالة الطلب",
+        "paymentStatus": "حالة الدفع",
+        "paymentMethod": "طريقة الدفع",
+        "createdAt": "تاريخ الطلب",
+        "paidAt": "تاريخ الدفع",
+        "deliveredAt": "تاريخ التوصيل",
+        "cancelledAt": "تاريخ الإلغاء",
+        "customerAndShipping": "العميل وعنوان الشحن",
+        "customerName": "العميل",
+        "customerEmail": "البريد الإلكتروني",
+        "customerId": "معرّف العميل",
+        "shippingPhone": "الهاتف",
+        "shippingCity": "المدينة",
+        "shippingPostalCode": "الرمز البريدي",
+        "shippingDetails": "تفاصيل العنوان",
+        "itemsSection": "منتجات الطلب",
+        "itemsTitle": "المنتجات ({{count}})",
+        "itemQty": "الكمية {{count}}",
+        "itemColor": "اللون: {{color}}",
+        "priceBreakdown": "تفاصيل السعر",
+        "subtotal": "المجموع الفرعي",
+        "shipping": "الشحن",
+        "tax": "الضريبة",
+        "total": "الإجمالي",
+        "actionsSection": "إجراءات الطلب",
+        "codAutoPaidHint": "تتحول طلبات الدفع عند الاستلام تلقائياً إلى مدفوعة عند تأكيد التوصيل.",
+        "cancelledNotice": "تم إلغاء هذا الطلب وأُعيدت الكميات إلى المخزون تلقائياً.",
+        "deliveredNotice": "تم توصيل هذا الطلب."
+      },
+      "actions": {
+        "markDelivered": "تحديد كمُسلّم",
+        "markingDelivered": "جاري التحديث...",
+        "cancelOrder": "إلغاء الطلب",
+        "cancellingOrder": "جاري الإلغاء..."
+      },
+      "confirm": {
+        "deliverTitle": "تحديد الطلب كمُسلّم؟",
+        "deliverMessage": "سيتم تحديث حالة الطلب إلى تم التوصيل.",
+        "deliverCodMessage": "هذا الطلب بنظام الدفع عند الاستلام. سيؤدي تحديده كمُسلّم إلى اعتباره مدفوعاً تلقائياً.",
+        "deliverConfirm": "تأكيد التوصيل",
+        "cancelTitle": "إلغاء هذا الطلب؟",
+        "cancelMessage": "سيتم إلغاء الطلب وإعادة كميات المنتجات إلى المخزون تلقائياً.",
+        "cancelConfirm": "إلغاء الطلب"
+      },
+      "toasts": {
+        "deliveredSuccess": "تم تحديث الطلب إلى تم التوصيل.",
+        "cancelledSuccess": "تم إلغاء الطلب بنجاح."
+      }
+    },
+    "coupons": {
+      "title": "القسائم",
+      "titleWithCount": "القسائم ({{count}})",
+      "createTitle": "إنشاء قسيمة",
+      "editTitle": "تعديل القسيمة",
+      "searchPlaceholder": "ابحث عن قسيمة بالكود...",
+      "emptyTitle": "لا توجد قسائم بعد",
+      "emptySubtitle": "أنشئ قسيمة خصم ليتمكن العملاء من استخدامها عند الدفع.",
+      "noResultsTitle": "لا توجد قسائم مطابقة",
+      "noResultsSubtitle": "جرّب البحث بكود آخر أو غيّر تبويب الحالة.",
+      "tabs": {
+        "all": "الكل",
+        "active": "فعّالة",
+        "expired": "منتهية"
+      },
+      "status": {
+        "active": "فعّالة",
+        "expired": "منتهية"
+      },
+      "card": {
+        "offPercent": "خصم {{percent}}%",
+        "expiresOn": "تنتهي في {{date}}",
+        "expiredOn": "انتهت في {{date}}",
+        "createdOn": "أُنشئت في {{date}}"
+      },
+      "fields": {
+        "codeLabel": "كود القسيمة",
+        "codePlaceholder": "مثال: SAVE20",
+        "codeHint": "من 2 إلى 50 حرفاً. يُحفظ تلقائياً بأحرف كبيرة.",
+        "discountLabel": "نسبة الخصم (%)",
+        "discountPlaceholder": "0–100",
+        "expireLabel": "تاريخ الانتهاء (YYYY-MM-DD)",
+        "expirePlaceholder": "2027-12-31",
+        "expireHint": "يجب أن يكون تاريخاً مستقبلياً بصيغة YYYY-MM-DD."
+      },
+      "deleteTitle": "حذف القسيمة؟",
+      "deleteMessage": "لن يتمكن العملاء من استخدام هذا الكود بعد الحذف.",
+      "toasts": {
+        "createdSuccess": "تم إنشاء القسيمة بنجاح.",
+        "updatedSuccess": "تم تحديث القسيمة بنجاح.",
+        "deletedSuccess": "تم حذف القسيمة بنجاح."
+      }
+    },
+    "customers": {
+      "title": "العملاء",
+      "titleWithCount": "العملاء ({{count}})",
+      "detailTitle": "تفاصيل العميل",
+      "searchPlaceholder": "ابحث باسم العميل...",
+      "emptyTitle": "لا يوجد عملاء",
+      "emptySubtitle": "ستظهر حسابات المستخدمين المسجلة هنا.",
+      "noResultsTitle": "لا يوجد عملاء مطابقون",
+      "noResultsSubtitle": "جرّب البحث باسم آخر.",
+      "viewDetails": "عرض التفاصيل",
+      "status": {
+        "active": "نشط",
+        "inactive": "غير نشط"
+      },
+      "roles": {
+        "user": "عميل",
+        "manager": "مشرف",
+        "admin": "مدير"
+      },
+      "card": {
+        "joinedOn": "انضم في {{date}}",
+        "addressesCount": "{{count}} عناوين",
+        "wishlistCount": "{{count}} بالمفضلة",
+        "noPhone": "لا يوجد هاتف"
+      },
+      "detail": {
+        "profileSection": "ملخص الحساب",
+        "contactSection": "بيانات التواصل",
+        "addressesSection": "العناوين المحفوظة",
+        "addressesTitle": "العناوين المحفوظة ({{count}})",
+        "noAddresses": "لا توجد عناوين محفوظة لهذا الحساب.",
+        "wishlistCountLabel": "عناصر المفضلة",
+        "addressesCountLabel": "العناوين المحفوظة",
+        "editProfileSection": "تعديل البيانات",
+        "roleSection": "الدور والصلاحيات",
+        "roleLabel": "دور الحساب",
+        "roleHelper": "تغيير دور المستخدم يحدّث صلاحياته في لوحة الإدارة فوراً.",
+        "ownRoleLocked": "لا يمكنك تغيير دور حسابك الشخصي.",
+        "dangerZone": "حذف الحساب",
+        "deleteAccountHint": "يؤدي هذا الإجراء إلى حذف حساب المستخدم نهائياً من قاعدة البيانات ولا يمكن التراجع عنه.",
+        "ownAccountDeleteLocked": "لا يمكنك حذف حسابك الشخصي من هنا.",
+        "statusLabel": "حالة الحساب",
+        "joinedLabel": "تاريخ الانضمام",
+        "emailLabel": "البريد الإلكتروني",
+        "phoneLabel": "رقم الهاتف",
+        "nameLabel": "الاسم الكامل",
+        "namePlaceholder": "أدخل الاسم الكامل (2–20 حرفاً)",
+        "emailPlaceholder": "name@example.com",
+        "phonePlaceholder": "01012345678"
+      },
+      "actions": {
+        "editProfile": "تعديل البيانات",
+        "saveProfile": "حفظ البيانات",
+        "savingProfile": "جاري الحفظ...",
+        "updateRole": "تحديث الدور",
+        "updatingRole": "جاري التحديث...",
+        "deleteAccount": "حذف الحساب نهائياً",
+        "deletingAccount": "جاري الحذف..."
+      },
+      "confirm": {
+        "roleTitle": "تغيير دور المستخدم؟",
+        "roleMessage": "هل تريد تحديث دور {{name}} إلى {{role}}؟",
+        "roleConfirm": "تحديث الدور",
+        "deleteTitle": "حذف الحساب نهائياً؟",
+        "deleteMessage": "سيتم حذف حساب {{name}} نهائياً ولا يمكن التراجع عن ذلك.",
+        "deleteConfirm": "حذف نهائي"
+      },
+      "toasts": {
+        "profileUpdated": "تم تحديث بيانات العميل.",
+        "roleUpdated": "تم تحديث دور العميل.",
+        "deletedSuccess": "تم حذف حساب المستخدم."
+      }
+    },
+    "reviews": {
+      "title": "التقييمات",
+      "titleWithCount": "التقييمات ({{count}})",
+      "detailTitle": "تفاصيل التقييم",
+      "emptyTitle": "لا توجد تقييمات بعد",
+      "emptySubtitle": "ستظهر تقييمات العملاء للمنتجات هنا.",
+      "noResultsTitle": "لا توجد تقييمات لهذا المنتج",
+      "noResultsSubtitle": "امسح فلتر المنتج لعرض جميع التقييمات.",
+      "filters": {
+        "productLabel": "تصفية حسب المنتج",
+        "productPlaceholder": "كل المنتجات",
+        "allProducts": "كل المنتجات",
+        "clearFilter": "مسح"
+      },
+      "ownerOnlyBanner": "إدارة التقييمات للعرض فقط وفق قواعد الخادم الحالية. يمكنك فقط حذف التقييمات التي أضفتها بحسابك.",
+      "card": {
+        "productPrefix": "منتج #{{id}}",
+        "unknownAuthor": "عميل غير معروف",
+        "viewDetails": "التفاصيل",
+        "ownReviewBadge": "تقييمك"
+      },
+      "detail": {
+        "rating": "التقييم",
+        "author": "الكاتب",
+        "product": "المنتج",
+        "date": "التاريخ",
+        "comment": "التعليق"
+      },
+      "deleteTitle": "حذف تقييمك؟",
+      "deleteMessage": "سيتم حذف تقييمك نهائياً وإعادة احتساب تقييم المنتج.",
+      "toasts": {
+        "deletedSuccess": "تم حذف التقييم بنجاح."
+      }
+    },
     "validation": {
       "titleRequired": "اسم المنتج مطلوب.",
       "titleMin": "يجب أن لا يقل اسم المنتج عن حرفين.",
@@ -1260,7 +1506,20 @@
       "categoryRequired": "يرجى اختيار قسم.",
       "subCategoryRequired": "يرجى اختيار فئة فرعية.",
       "brandRequired": "يرجى اختيار علامة تجارية.",
-      "maxImages": "يمكنك رفع حتى 5 صور لمعرض المنتج."
+      "maxImages": "يمكنك رفع حتى 5 صور لمعرض المنتج.",
+      "couponCodeRequired": "كود القسيمة مطلوب.",
+      "couponCodeMin": "يجب أن لا يقل كود القسيمة عن حرفين.",
+      "couponCodeMax": "يجب أن لا يزيد كود القسيمة عن 50 حرفاً.",
+      "couponDiscountRequired": "نسبة الخصم مطلوبة.",
+      "couponDiscountRange": "يجب أن تكون نسبة الخصم بين 0 و 100.",
+      "couponExpireRequired": "تاريخ الانتهاء مطلوب.",
+      "couponExpireInvalid": "أدخل تاريخاً صحيحاً بصيغة YYYY-MM-DD.",
+      "couponExpireFuture": "يجب أن يكون تاريخ الانتهاء في المستقبل.",
+      "customerNameRequired": "الاسم الكامل مطلوب.",
+      "customerNameMin": "يجب أن لا يقل الاسم الكامل عن حرفين.",
+      "customerNameMax": "يجب أن لا يزيد الاسم الكامل عن 20 حرفاً.",
+      "customerEmailInvalid": "أدخل بريداً إلكترونياً صالحاً.",
+      "customerPhoneInvalid": "أدخل رقم هاتف مصري صحيحاً من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015."
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",

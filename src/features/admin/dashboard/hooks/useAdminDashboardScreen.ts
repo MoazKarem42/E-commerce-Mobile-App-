@@ -6,6 +6,7 @@ import { useDirection } from '@/hooks/useDirection';
 import {
   adminBrandFormRoute,
   adminCategoryFormRoute,
+  adminOrderDetailRoute,
   adminProductFormRoute,
   ROUTES,
 } from '@/navigation/routes';
@@ -98,6 +99,11 @@ export interface UseAdminDashboardScreenResult {
     openProducts: () => void;
     openCategories: () => void;
     openBrands: () => void;
+    openOrders: () => void;
+    openOrderDetail: (orderId: string) => void;
+    openCoupons: () => void;
+    openCustomers: () => void;
+    openReviews: () => void;
     openAddProduct: () => void;
     openAddCategory: () => void;
     openAddBrand: () => void;
@@ -144,6 +150,29 @@ export function useAdminDashboardScreen(): UseAdminDashboardScreenResult {
     router.replace(ROUTES.ADMIN_BRANDS);
   }, [router]);
 
+  const openOrders = useCallback(() => {
+    router.replace(ROUTES.ADMIN_ORDERS);
+  }, [router]);
+
+  const openOrderDetail = useCallback(
+    (orderId: string) => {
+      router.push(adminOrderDetailRoute(orderId));
+    },
+    [router],
+  );
+
+  const openCoupons = useCallback(() => {
+    router.push(ROUTES.ADMIN_COUPONS);
+  }, [router]);
+
+  const openCustomers = useCallback(() => {
+    router.push(ROUTES.ADMIN_CUSTOMERS);
+  }, [router]);
+
+  const openReviews = useCallback(() => {
+    router.push(ROUTES.ADMIN_REVIEWS);
+  }, [router]);
+
   const openAddProduct = useCallback(() => {
     router.push(adminProductFormRoute());
   }, [router]);
@@ -182,6 +211,11 @@ export function useAdminDashboardScreen(): UseAdminDashboardScreenResult {
       openProducts,
       openCategories,
       openBrands,
+      openOrders,
+      openOrderDetail,
+      openCoupons,
+      openCustomers,
+      openReviews,
       openAddProduct,
       openAddCategory,
       openAddBrand,

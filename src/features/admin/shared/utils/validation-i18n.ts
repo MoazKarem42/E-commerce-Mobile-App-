@@ -25,6 +25,19 @@ export function translateAdminValidationMessage(
     case 'admin.validation.subCategoryRequired':
     case 'admin.validation.brandRequired':
     case 'admin.validation.maxImages':
+    case 'admin.validation.couponCodeRequired':
+    case 'admin.validation.couponCodeMin':
+    case 'admin.validation.couponCodeMax':
+    case 'admin.validation.couponDiscountRequired':
+    case 'admin.validation.couponDiscountRange':
+    case 'admin.validation.couponExpireRequired':
+    case 'admin.validation.couponExpireInvalid':
+    case 'admin.validation.couponExpireFuture':
+    case 'admin.validation.customerNameRequired':
+    case 'admin.validation.customerNameMin':
+    case 'admin.validation.customerNameMax':
+    case 'admin.validation.customerEmailInvalid':
+    case 'admin.validation.customerPhoneInvalid':
       return t(message);
     default:
       return message;

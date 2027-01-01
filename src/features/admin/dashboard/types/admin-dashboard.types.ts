@@ -6,6 +6,8 @@ export interface AdminDashboardCounts {
   subCategoriesCount: number | null;
   brandsCount: number | null;
   ordersCount: number | null;
+  customersCount: number | null;
+  reviewsCount: number | null;
 }
 
 export interface AdminRecentOrderUser {

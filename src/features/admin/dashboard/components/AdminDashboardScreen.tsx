@@ -1,4 +1,12 @@
-import { FolderTree, Package, ShoppingBag, Tag } from 'lucide-react-native';
+import {
+  FolderTree,
+  MessageSquare,
+  Package,
+  ShoppingBag,
+  Tag,
+  Ticket,
+  Users,
+} from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
@@ -140,6 +148,7 @@ export function AdminDashboardScreen() {
                         icon={ShoppingBag}
                         sublabel={t('admin.dashboard.stats.ordersHint')}
                         loading={isCountsLoading}
+                        onPress={handlers.openOrders}
                       />
                     </View>
                   </View>
@@ -193,12 +202,59 @@ export function AdminDashboardScreen() {
               </ListGroup>
             </View>
 
+            <View style={{ gap: theme.spacing.md }}>
+              <SectionHeader title={t('admin.dashboard.modules.commerceTitle')} size="md" />
+              <ListGroup>
+                <ListRow
+                  title={t('admin.nav.orders')}
+                  subtitle={t('admin.dashboard.modules.ordersDesc')}
+                  leadingIcon={ShoppingBag}
+                  trailing={
+                    <AppText variant="bodySmall" color="textMuted" tabularNums>
+                      {formatCountValue(counts?.ordersCount)}
+                    </AppText>
+                  }
+                  onPress={handlers.openOrders}
+                />
+                <ListRow
+                  title={t('admin.nav.coupons')}
+                  subtitle={t('admin.dashboard.modules.couponsDesc')}
+                  leadingIcon={Ticket}
+                  onPress={handlers.openCoupons}
+                />
+                <ListRow
+                  title={t('admin.nav.customers')}
+                  subtitle={t('admin.dashboard.modules.customersDesc')}
+                  leadingIcon={Users}
+                  trailing={
+                    <AppText variant="bodySmall" color="textMuted" tabularNums>
+                      {formatCountValue(counts?.customersCount)}
+                    </AppText>
+                  }
+                  onPress={handlers.openCustomers}
+                />
+                <ListRow
+                  title={t('admin.nav.reviews')}
+                  subtitle={t('admin.dashboard.modules.reviewsDesc')}
+                  leadingIcon={MessageSquare}
+                  trailing={
+                    <AppText variant="bodySmall" color="textMuted" tabularNums>
+                      {formatCountValue(counts?.reviewsCount)}
+                    </AppText>
+                  }
+                  onPress={handlers.openReviews}
+                />
+              </ListGroup>
+            </View>
+
             <DashboardRecentOrders
               orders={recentOrders}
               isLoading={isOrdersLoading}
               isError={isOrdersError}
               error={ordersError}
               onRetry={handlers.retryOrders}
+              onOrderPress={handlers.openOrderDetail}
+              onViewAll={handlers.openOrders}
             />
           </>
         )}
