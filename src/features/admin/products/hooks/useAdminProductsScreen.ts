@@ -1,12 +1,16 @@
+import type { FlashListRef } from '@shopify/flash-list';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { type AdminSelectOption, mapAdminError } from '@/features/admin/shared';
 import type { ProductListItemDto } from '@/features/products';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useToast } from '@/hooks/useToast';
 import { adminProductFormRoute } from '@/navigation/routes';
+import { queryKeys } from '@/services/query/query-keys';
 
 import { ADMIN_PRODUCTS_DEFAULTS } from '../constants';
 import type { AdminProductsFilterState } from '../types';
@@ -14,17 +18,25 @@ import { useDeleteAdminProductMutation } from './useAdminProductMutations';
 import {
   useAdminBrandLookupQuery,
   useAdminCategoryLookupQuery,
-  useAdminInfiniteProductsQuery,
+  useAdminProductsListQuery,
 } from './useAdminProductsQueries';
 
 export interface UseAdminProductsScreenResult {
+  listRef: RefObject<FlashListRef<ProductListItemDto> | null>;
   searchInput: string;
   filters: AdminProductsFilterState;
   activeFilterCount: number;
   hasSearchOrFilters: boolean;
   isFilterSheetOpen: boolean;
   items: ProductListItemDto[];
+  page: number;
+  pageSize: number;
+  totalPages: number | undefined;
+  totalItems: number | undefined;
   totalCount: number | undefined;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  isFetchingPage: boolean;
   categoryOptions: AdminSelectOption[];
   brandOptions: AdminSelectOption[];
   categoryNameById: Readonly<Record<string, string>>;
@@ -33,8 +45,6 @@ export interface UseAdminProductsScreenResult {
   isBrandsLoading: boolean;
   isInitialLoading: boolean;
   isRefreshing: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
   isErrorState: boolean;
   errorMessage: string | undefined;
   productToDelete: ProductListItemDto | null;
@@ -48,7 +58,7 @@ export interface UseAdminProductsScreenResult {
     onResetFilters: () => void;
     onClearAllSearchAndFilters: () => void;
     onRefresh: () => void;
-    onLoadMore: () => void;
+    onPageChange: (nextPage: number) => void;
     onRetry: () => void;
     onAddProduct: () => void;
     onEditProduct: (product: ProductListItemDto) => void;
@@ -77,8 +87,10 @@ function countActiveFilters(filters: AdminProductsFilterState): number {
 
 export function useAdminProductsScreen(): UseAdminProductsScreenResult {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { notify } = useToast();
+  const listRef = useRef<FlashListRef<ProductListItemDto> | null>(null);
 
   const [searchInput, setSearchInput] = useState('');
   const [filters, setFilters] = useState<AdminProductsFilterState>({});
@@ -88,8 +100,12 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
 
   const debouncedSearch = useDebounce(searchInput, ADMIN_PRODUCTS_DEFAULTS.SEARCH_DEBOUNCE_MS);
   const trimmedSearch = debouncedSearch.trim();
+  const filterKey = `${trimmedSearch}|${filters.category ?? ''}|${filters.brand ?? ''}|${filters.minPrice ?? ''}|${filters.maxPrice ?? ''}`;
+  const [pagination, setPagination] = useState({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+  const page = pagination.key === filterKey ? pagination.page : DEFAULT_PAGE_NUMBER;
 
-  const productsQuery = useAdminInfiniteProductsQuery({
+  const productsQuery = useAdminProductsListQuery({
+    page,
     limit: ADMIN_PRODUCTS_DEFAULTS.PAGE_LIMIT,
     ...(trimmedSearch ? { search: trimmedSearch } : {}),
     ...(filters.category ? { category: filters.category } : {}),
@@ -102,24 +118,13 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
   const brandsQuery = useAdminBrandLookupQuery();
   const deleteMutation = useDeleteAdminProductMutation();
 
-  const items = useMemo<ProductListItemDto[]>(() => {
-    const pages = productsQuery.data?.pages ?? [];
-    const seen = new Set<string>();
-    const flat: ProductListItemDto[] = [];
-
-    for (const page of pages) {
-      for (const item of page.items) {
-        if (!seen.has(item._id)) {
-          seen.add(item._id);
-          flat.push(item);
-        }
-      }
-    }
-
-    return flat;
-  }, [productsQuery.data?.pages]);
-
-  const totalCount = productsQuery.data?.pages[0]?.meta.totalItems;
+  const items = useMemo(() => productsQuery.data?.items ?? [], [productsQuery.data?.items]);
+  const meta = productsQuery.data?.meta;
+  const totalItems = meta?.totalItems;
+  const totalPages = meta?.totalPages;
+  const hasNextPage = meta?.hasNextPage ?? false;
+  const hasPreviousPage = meta?.hasPreviousPage ?? page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = productsQuery.isPlaceholderData && productsQuery.isFetching;
 
   const { categoryOptions, categoryNameById } = useMemo(() => {
     const options: AdminSelectOption[] = [
@@ -151,11 +156,15 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
 
   const activeFilterCount = countActiveFilters(filters);
   const hasSearchOrFilters = trimmedSearch.length > 0 || activeFilterCount > 0;
-  const isInitialLoading = productsQuery.isPending && items.length === 0;
-  const isErrorState = productsQuery.isError && items.length === 0;
+  const isInitialLoading = productsQuery.isPending && !productsQuery.data;
+  const isErrorState = productsQuery.isError && !productsQuery.data;
   const errorMessage = productsQuery.isError
     ? mapAdminError(productsQuery.error, t).message
     : undefined;
+
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, []);
 
   const onChangeSearch = useCallback((value: string) => {
     setSearchInput(value);
@@ -163,7 +172,11 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
 
   const onClearSearch = useCallback(() => {
     setSearchInput('');
-  }, []);
+    setPagination({
+      key: `|${filters.category ?? ''}|${filters.brand ?? ''}|${filters.minPrice ?? ''}|${filters.maxPrice ?? ''}`,
+      page: DEFAULT_PAGE_NUMBER,
+    });
+  }, [filters.brand, filters.category, filters.maxPrice, filters.minPrice]);
 
   const onOpenFilters = useCallback(() => {
     setIsFilterSheetOpen(true);
@@ -173,33 +186,50 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
     setIsFilterSheetOpen(false);
   }, []);
 
-  const onApplyFilters = useCallback((nextFilters: AdminProductsFilterState) => {
-    setFilters(nextFilters);
-    setIsFilterSheetOpen(false);
-  }, []);
+  const onApplyFilters = useCallback(
+    (nextFilters: AdminProductsFilterState) => {
+      setFilters(nextFilters);
+      setPagination({
+        key: `${trimmedSearch}|${nextFilters.category ?? ''}|${nextFilters.brand ?? ''}|${nextFilters.minPrice ?? ''}|${nextFilters.maxPrice ?? ''}`,
+        page: DEFAULT_PAGE_NUMBER,
+      });
+      setIsFilterSheetOpen(false);
+    },
+    [trimmedSearch],
+  );
 
   const onResetFilters = useCallback(() => {
     setFilters({});
+    setPagination({ key: `${trimmedSearch}||||`, page: DEFAULT_PAGE_NUMBER });
     setIsFilterSheetOpen(false);
-  }, []);
+  }, [trimmedSearch]);
 
   const onClearAllSearchAndFilters = useCallback(() => {
     setSearchInput('');
     setFilters({});
+    setPagination({ key: '||||', page: DEFAULT_PAGE_NUMBER });
   }, []);
 
   const onRefresh = useCallback(() => {
     setIsRefreshing(true);
-    void productsQuery.refetch().finally(() => {
+    const task =
+      page !== DEFAULT_PAGE_NUMBER
+        ? (setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER }),
+          scrollToTop(),
+          queryClient.invalidateQueries({ queryKey: queryKeys.products.lists() }))
+        : productsQuery.refetch();
+    void task.finally(() => {
       setIsRefreshing(false);
     });
-  }, [productsQuery]);
+  }, [filterKey, page, productsQuery, queryClient, scrollToTop]);
 
-  const onLoadMore = useCallback(() => {
-    if (productsQuery.hasNextPage && !productsQuery.isFetchingNextPage) {
-      void productsQuery.fetchNextPage();
-    }
-  }, [productsQuery]);
+  const onPageChange = useCallback(
+    (nextPage: number) => {
+      setPagination({ key: filterKey, page: nextPage });
+      scrollToTop();
+    },
+    [filterKey, scrollToTop],
+  );
 
   const onRetry = useCallback(() => {
     void productsQuery.refetch();
@@ -245,13 +275,21 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
   }, [deleteMutation, notify, productToDelete, t]);
 
   return {
+    listRef,
     searchInput,
     filters,
     activeFilterCount,
     hasSearchOrFilters,
     isFilterSheetOpen,
     items,
-    totalCount,
+    page,
+    pageSize: ADMIN_PRODUCTS_DEFAULTS.PAGE_LIMIT,
+    totalPages,
+    totalItems,
+    totalCount: totalItems,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     categoryOptions,
     brandOptions,
     categoryNameById,
@@ -260,8 +298,6 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
     isBrandsLoading: brandsQuery.isPending,
     isInitialLoading,
     isRefreshing,
-    isFetchingNextPage: productsQuery.isFetchingNextPage,
-    hasNextPage: Boolean(productsQuery.hasNextPage),
     isErrorState,
     errorMessage,
     productToDelete,
@@ -275,7 +311,7 @@ export function useAdminProductsScreen(): UseAdminProductsScreenResult {
       onResetFilters,
       onClearAllSearchAndFilters,
       onRefresh,
-      onLoadMore,
+      onPageChange,
       onRetry,
       onAddProduct,
       onEditProduct,

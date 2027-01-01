@@ -1,43 +1,30 @@
+import type { FlashListRef } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { mapAdminError } from '@/features/admin/shared';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useToast } from '@/hooks/useToast';
 import { adminCouponFormRoute, ROUTES } from '@/navigation/routes';
-import { resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
+import { queryKeys } from '@/services/query/query-keys';
 
 import { ADMIN_COUPONS_PAGINATION, isCouponActive } from '../constants';
 import type { AdminCouponStatusFilter, CouponDto } from '../types';
 import { useDeleteAdminCouponMutation } from './useAdminCouponsMutations';
-import {
-  getAdminInfiniteCouponsQueryKey,
-  useAdminInfiniteCouponsQuery,
-} from './useAdminCouponsQueries';
-
-function dedupeCoupons(pages: readonly { items: CouponDto[] }[] | undefined): CouponDto[] {
-  if (!pages || pages.length === 0) {
-    return [];
-  }
-  const seen = new Set<string>();
-  const result: CouponDto[] = [];
-  for (const page of pages) {
-    for (const coupon of page.items) {
-      if (seen.has(coupon._id)) {
-        continue;
-      }
-      seen.add(coupon._id);
-      result.push(coupon);
-    }
-  }
-  return result;
-}
+import { useAdminCouponsListQuery } from './useAdminCouponsQueries';
 
 export interface UseAdminCouponsScreenResult {
+  listRef: RefObject<FlashListRef<CouponDto> | null>;
   coupons: CouponDto[];
   allLoadedCount: number;
+  page: number;
+  pageSize: number;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  isFetchingPage: boolean;
   searchQuery: string;
   statusFilter: AdminCouponStatusFilter;
   isSearching: boolean;
@@ -46,8 +33,6 @@ export interface UseAdminCouponsScreenResult {
   isErrorState: boolean;
   isRefreshing: boolean;
   isSearchUpdating: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
   error: unknown;
   couponToDelete: CouponDto | null;
   isDeleting: boolean;
@@ -65,7 +50,7 @@ export interface UseAdminCouponsScreenResult {
     onConfirmDelete: () => void;
     onRefresh: () => void;
     onRetry: () => void;
-    onEndReached: () => void;
+    onPageChange: (nextPage: number) => void;
   };
 }
 
@@ -74,6 +59,7 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
   const queryClient = useQueryClient();
   const { t, i18n } = useTranslation();
   const { notify } = useToast();
+  const listRef = useRef<FlashListRef<CouponDto> | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<AdminCouponStatusFilter>('all');
@@ -84,20 +70,25 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
     searchQuery.trim(),
     ADMIN_COUPONS_PAGINATION.SEARCH_DEBOUNCE_MS,
   );
+  const filterKey = `${statusFilter}:${debouncedSearch}`;
+  const [pagination, setPagination] = useState({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+  const page = pagination.key === filterKey ? pagination.page : DEFAULT_PAGE_NUMBER;
+
   const queryParams = useMemo(
     () => ({
+      page,
       limit: ADMIN_COUPONS_PAGINATION.DEFAULT_LIMIT,
       search: debouncedSearch || undefined,
     }),
-    [debouncedSearch],
+    [debouncedSearch, page],
   );
 
-  const query = useAdminInfiniteCouponsQuery(queryParams);
+  const query = useAdminCouponsListQuery(queryParams);
   const deleteMutation = useDeleteAdminCouponMutation();
 
-  const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = query;
+  const { refetch } = query;
 
-  const allCoupons = useMemo(() => dedupeCoupons(query.data?.pages), [query.data?.pages]);
+  const allCoupons = useMemo(() => query.data?.items ?? [], [query.data?.items]);
 
   const coupons = useMemo(() => {
     if (statusFilter === 'all') {
@@ -109,12 +100,18 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
     });
   }, [allCoupons, statusFilter]);
 
+  const hasNextPage = query.data?.hasNextPage ?? false;
+  const hasPreviousPage = page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = query.isPlaceholderData && query.isFetching;
   const isSearching = debouncedSearch.length > 0;
   const isFiltered = isSearching || statusFilter !== 'all';
-  const isInitialLoading = query.isLoading && allCoupons.length === 0;
-  const isErrorState = query.isError && allCoupons.length === 0;
-  const isSearchUpdating =
-    query.isFetching && !query.isLoading && !query.isFetchingNextPage && !isRefreshing;
+  const isInitialLoading = query.isLoading && !query.data;
+  const isErrorState = query.isError && !query.data;
+  const isSearchUpdating = query.isFetching && !query.isLoading && !isFetchingPage && !isRefreshing;
+
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, []);
 
   const onBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -130,15 +127,21 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
 
   const onClearSearch = useCallback(() => {
     setSearchQuery('');
-  }, []);
+    setPagination({ key: `${statusFilter}:`, page: DEFAULT_PAGE_NUMBER });
+  }, [statusFilter]);
 
-  const onStatusFilterChange = useCallback((status: AdminCouponStatusFilter) => {
-    setStatusFilter(status);
-  }, []);
+  const onStatusFilterChange = useCallback(
+    (status: AdminCouponStatusFilter) => {
+      setStatusFilter(status);
+      setPagination({ key: `${status}:${debouncedSearch}`, page: DEFAULT_PAGE_NUMBER });
+    },
+    [debouncedSearch],
+  );
 
   const onResetFilters = useCallback(() => {
     setSearchQuery('');
     setStatusFilter('all');
+    setPagination({ key: 'all:', page: DEFAULT_PAGE_NUMBER });
   }, []);
 
   const onAddCoupon = useCallback(() => {
@@ -183,27 +186,38 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
 
   const onRefresh = useCallback(() => {
     setIsRefreshing(true);
-    void resetInfiniteQueryToFirstPage(
-      queryClient,
-      getAdminInfiniteCouponsQueryKey(queryParams),
-    ).finally(() => {
+    const task =
+      page !== DEFAULT_PAGE_NUMBER
+        ? (setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER }),
+          scrollToTop(),
+          queryClient.invalidateQueries({ queryKey: queryKeys.coupons.lists() }))
+        : refetch();
+    void task.finally(() => {
       setIsRefreshing(false);
     });
-  }, [queryClient, queryParams]);
+  }, [filterKey, page, queryClient, refetch, scrollToTop]);
 
   const onRetry = useCallback(() => {
     void refetch();
   }, [refetch]);
 
-  const onEndReached = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  const onPageChange = useCallback(
+    (nextPage: number) => {
+      setPagination({ key: filterKey, page: nextPage });
+      scrollToTop();
+    },
+    [filterKey, scrollToTop],
+  );
 
   return {
+    listRef,
     coupons,
     allLoadedCount: allCoupons.length,
+    page,
+    pageSize: ADMIN_COUPONS_PAGINATION.DEFAULT_LIMIT,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     searchQuery,
     statusFilter,
     isSearching,
@@ -212,8 +226,6 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage,
-    hasNextPage: Boolean(hasNextPage),
     error: query.error,
     couponToDelete,
     isDeleting: deleteMutation.isPending,
@@ -231,7 +243,7 @@ export function useAdminCouponsScreen(): UseAdminCouponsScreenResult {
       onConfirmDelete,
       onRefresh,
       onRetry,
-      onEndReached,
+      onPageChange,
     },
   };
 }

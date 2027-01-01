@@ -6,14 +6,12 @@ import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { AppBadge } from '@/components/ui/AppBadge';
 import { FilterChip } from '@/components/ui/FilterChip';
 import { IconButton } from '@/components/ui/IconButton';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminBottomNav, AdminHeader } from '@/features/admin/shared';
+import { AdminBottomNav, AdminHeader, AdminPaginationBar } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useDirection } from '@/hooks/useDirection';
+import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { ADMIN_ORDER_STATUS_FILTER_LABEL_KEY, ADMIN_ORDER_STATUS_FILTERS } from '../constants';
 import { useAdminOrdersScreen } from '../hooks';
@@ -24,20 +22,26 @@ import { AdminOrdersSkeleton } from './AdminOrdersSkeleton';
 
 export function AdminOrdersScreen() {
   const { theme } = useAppTheme();
-  const { direction } = useDirection();
   const { t } = useTranslation();
 
   const {
+    listRef,
     statusFilter,
     paymentFilter,
     activeSheetFilterCount,
     hasActiveFilters,
     isFilterSheetOpen,
     items,
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
     totalCount,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     isInitialLoading,
     isRefreshing,
-    isFetchingNextPage,
     isErrorState,
     errorMessage,
     handlers,
@@ -53,17 +57,6 @@ export function AdminOrdersScreen() {
     ),
     [handlers.onOpenOrderDetail, theme.spacing.listGap],
   );
-
-  const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) {
-      return null;
-    }
-    return (
-      <View style={{ paddingVertical: theme.spacing.lg }}>
-        <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-      </View>
-    );
-  }, [isFetchingNextPage, t, theme.spacing.lg]);
 
   const renderEmpty = useCallback(() => {
     if (hasActiveFilters) {
@@ -91,14 +84,11 @@ export function AdminOrdersScreen() {
   }, [handlers.onClearAllFilters, hasActiveFilters, t]);
 
   return (
-    <View
-      style={[
-        styles.root,
-        {
-          backgroundColor: theme.colors.backgroundSecondary,
-          direction,
-        },
-      ]}
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['left', 'right']}
     >
       <AdminHeader
         variant="tab"
@@ -139,7 +129,7 @@ export function AdminOrdersScreen() {
           {ADMIN_ORDER_STATUS_FILTERS.map((option) => (
             <FilterChip
               key={option}
-              label={t(ADMIN_ORDER_STATUS_FILTER_LABEL_KEY[option] as never)}
+              label={t(ADMIN_ORDER_STATUS_FILTER_LABEL_KEY[option])}
               selected={statusFilter === option}
               onPress={() => handlers.onSelectStatus(option)}
             />
@@ -179,13 +169,12 @@ export function AdminOrdersScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={items}
             keyExtractor={keyExtractor}
             renderItem={renderItem}
-            ListFooterComponent={renderFooter}
             ListEmptyComponent={renderEmpty}
-            onEndReached={handlers.onLoadMore}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
+            keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
               paddingHorizontal: theme.spacing.screenPadding,
@@ -203,6 +192,19 @@ export function AdminOrdersScreen() {
         )}
       </View>
 
+      {!isInitialLoading && !isErrorState ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
+
       <AdminBottomNav activeTab="orders" />
 
       <AdminOrdersFilterSheet
@@ -212,14 +214,11 @@ export function AdminOrdersScreen() {
         onReset={handlers.onResetPaymentFilter}
         onClose={handlers.onCloseFilters}
       />
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
   filterBarRow: {
     flexDirection: 'row',
     alignItems: 'center',

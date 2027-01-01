@@ -34,11 +34,15 @@ export function AdminCustomersSkeleton({ count = 5 }: AdminCustomersSkeletonProp
             <Skeleton width={avatarSize} height={avatarSize} radius="full" />
             <View style={[styles.info, { gap: theme.spacing.xs }]}>
               <View style={[styles.spaceBetween, { flexDirection: rowDirection }]}>
-                <Skeleton width="52%" height={16} radius="xs" />
-                <Skeleton width={64} height={22} radius="pill" />
+                <Skeleton width="52%" height={theme.spacing.lg} radius="xs" />
+                <Skeleton
+                  width={theme.sizing.avatarSize.lg}
+                  height={theme.sizing.iconSize.xl}
+                  radius="pill"
+                />
               </View>
-              <Skeleton width="72%" height={12} radius="xs" />
-              <Skeleton width="42%" height={12} radius="xs" />
+              <Skeleton width="72%" height={theme.spacing.md} radius="xs" />
+              <Skeleton width="42%" height={theme.spacing.md} radius="xs" />
             </View>
           </View>
 
@@ -46,10 +50,22 @@ export function AdminCustomersSkeleton({ count = 5 }: AdminCustomersSkeletonProp
 
           <View style={[styles.spaceBetween, { flexDirection: rowDirection }]}>
             <View style={[styles.metaRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
-              <Skeleton width={68} height={20} radius="pill" />
-              <Skeleton width={96} height={12} radius="xs" />
+              <Skeleton
+                width={theme.sizing.avatarSize.lg}
+                height={theme.spacing.xl}
+                radius="pill"
+              />
+              <Skeleton
+                width={theme.sizing.thumbnailSize.xl}
+                height={theme.spacing.md}
+                radius="xs"
+              />
             </View>
-            <Skeleton width={92} height={theme.sizing.buttonHeight.sm} radius="button" />
+            <Skeleton
+              width={theme.sizing.thumbnailSize.xl}
+              height={theme.sizing.buttonHeight.sm}
+              radius="button"
+            />
           </View>
         </AppCard>
       ))}

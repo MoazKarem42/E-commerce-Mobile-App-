@@ -67,7 +67,7 @@ export function AdminBrandFormScreen() {
             <AppCard variant="surface" padding="lg" bordered>
               <View style={{ gap: theme.spacing.lg }}>
                 <View style={{ gap: theme.spacing.xs }}>
-                  <Skeleton width="40%" height={14} radius="xs" />
+                  <Skeleton width="40%" height={theme.sizing.iconSize.xs} radius="xs" />
                   <Skeleton
                     width="100%"
                     height={theme.sizing.thumbnailSize.xl + theme.spacing.xl}
@@ -75,7 +75,7 @@ export function AdminBrandFormScreen() {
                   />
                 </View>
                 <View style={{ gap: theme.spacing.xs }}>
-                  <Skeleton width="35%" height={14} radius="xs" />
+                  <Skeleton width="35%" height={theme.sizing.iconSize.xs} radius="xs" />
                   <Skeleton width="100%" height={theme.sizing.inputHeight.md} radius="input" />
                 </View>
               </View>

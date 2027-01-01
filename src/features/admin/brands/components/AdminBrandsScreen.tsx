@@ -7,10 +7,8 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminBottomNav, AdminHeader } from '@/features/admin/shared';
+import { AdminBottomNav, AdminHeader, AdminPaginationBar } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -23,15 +21,22 @@ export function AdminBrandsScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
   const {
+    listRef,
     brands,
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
     totalCount,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     searchQuery,
     isSearching,
     isInitialLoading,
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage,
     error,
     brandToDelete,
     isDeleting,
@@ -66,7 +71,7 @@ export function AdminBrandsScreen() {
           icon={Search}
           title={t('admin.common.noResults')}
           description={t('admin.common.noResultsSubtitle')}
-          actionLabel={t('brands.clearSearch')}
+          actionLabel={t('admin.common.clear')}
           onAction={handlers.onClearSearch}
         />
       );
@@ -84,18 +89,6 @@ export function AdminBrandsScreen() {
       />
     );
   }, [handlers.onAddBrand, handlers.onClearSearch, isSearching, t]);
-
-  const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) {
-      return null;
-    }
-
-    return (
-      <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
-        <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-      </View>
-    );
-  }, [isFetchingNextPage, t, theme.spacing.lg]);
 
   return (
     <ScreenContainer
@@ -128,7 +121,7 @@ export function AdminBrandsScreen() {
           onChangeText={handlers.onSearchChange}
           onClear={handlers.onClearSearch}
           placeholder={t('admin.brands.searchPlaceholder')}
-          clearAccessibilityLabel={t('brands.clearSearch')}
+          clearAccessibilityLabel={t('admin.common.clear')}
           loading={isSearchUpdating}
         />
       </View>
@@ -149,11 +142,10 @@ export function AdminBrandsScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={brands}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            onEndReached={handlers.onEndReached}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
@@ -169,10 +161,22 @@ export function AdminBrandsScreen() {
               />
             }
             ListEmptyComponent={renderEmpty}
-            ListFooterComponent={renderFooter}
           />
         )}
       </View>
+
+      {!isInitialLoading && !isErrorState ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
 
       <AdminBottomNav activeTab="brands" />
 
@@ -198,10 +202,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     width: '100%',
-  },
-  footer: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

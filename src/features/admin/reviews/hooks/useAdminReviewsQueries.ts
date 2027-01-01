@@ -1,15 +1,7 @@
-import {
-  type InfiniteData,
-  keepPreviousData,
-  useInfiniteQuery,
-  type UseInfiniteQueryResult,
-  useQuery,
-  type UseQueryResult,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { DEFAULT_PAGE_LIMIT, DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { productsService, type ProductListItemDto } from '@/features/products';
-import { getNextPageParamFromMeta } from '@/services/query/pagination';
 import { queryKeys } from '@/services/query/query-keys';
 import type { PaginatedResponse } from '@/types/common';
 
@@ -17,43 +9,35 @@ import { ADMIN_REVIEWS_PAGINATION, ADMIN_REVIEWS_QUERY_TIMINGS } from '../consta
 import { adminReviewsService } from '../services';
 import type { AdminReviewsListParams, ReviewDto } from '../types';
 
-export type AdminInfiniteReviewsParams = Omit<AdminReviewsListParams, 'page'>;
-
-function normalizeParams(params?: AdminInfiniteReviewsParams): Record<string, unknown> {
+function normalizeParams(params?: AdminReviewsListParams): Record<string, unknown> {
   const product = params?.product?.trim();
   return {
+    page: params?.page ?? DEFAULT_PAGE_NUMBER,
     limit: params?.limit ?? DEFAULT_PAGE_LIMIT,
     ...(product ? { product } : {}),
   };
 }
 
-export function getAdminInfiniteReviewsQueryKey(params?: AdminInfiniteReviewsParams) {
-  return queryKeys.reviews.adminInfinite(normalizeParams(params));
+export function getAdminReviewsListQueryKey(params?: AdminReviewsListParams) {
+  return queryKeys.reviews.adminList(normalizeParams(params));
 }
 
-export function useAdminInfiniteReviewsQuery(
-  params?: AdminInfiniteReviewsParams,
-): UseInfiniteQueryResult<InfiniteData<PaginatedResponse<ReviewDto>, number>> {
+export function useAdminReviewsListQuery(
+  params?: AdminReviewsListParams,
+): UseQueryResult<PaginatedResponse<ReviewDto>, Error> {
+  const page = params?.page ?? DEFAULT_PAGE_NUMBER;
   const limit = params?.limit ?? DEFAULT_PAGE_LIMIT;
   const product = params?.product?.trim() || undefined;
-  const normalized = normalizeParams({ limit, product });
+  const normalized = normalizeParams({ page, limit, product });
 
-  return useInfiniteQuery<
-    PaginatedResponse<ReviewDto>,
-    Error,
-    InfiniteData<PaginatedResponse<ReviewDto>, number>,
-    ReturnType<typeof queryKeys.reviews.adminInfinite>,
-    number
-  >({
-    queryKey: queryKeys.reviews.adminInfinite(normalized),
-    initialPageParam: DEFAULT_PAGE_NUMBER,
-    queryFn: ({ pageParam }) =>
+  return useQuery<PaginatedResponse<ReviewDto>, Error>({
+    queryKey: queryKeys.reviews.adminList(normalized),
+    queryFn: () =>
       adminReviewsService.list({
-        page: pageParam,
+        page,
         limit,
         product,
       }),
-    getNextPageParam: getNextPageParamFromMeta,
     placeholderData: keepPreviousData,
     staleTime: ADMIN_REVIEWS_QUERY_TIMINGS.STALE_TIME_MS,
     gcTime: ADMIN_REVIEWS_QUERY_TIMINGS.GC_TIME_MS,

@@ -1,14 +1,16 @@
+import type { FlashListRef } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { mapAdminError, type AdminSelectOption } from '@/features/admin/shared';
 import { useCurrentUserQuery } from '@/features/auth';
 import { useDirection } from '@/hooks/useDirection';
 import { useToast } from '@/hooks/useToast';
 import { ROUTES } from '@/navigation/routes';
-import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
+import { queryKeys } from '@/services/query/query-keys';
 import type { AppLanguage } from '@/types/common';
 import { formatTimestamp } from '@/utils/format';
 
@@ -16,8 +18,8 @@ import { ADMIN_REVIEWS_PAGINATION, ADMIN_REVIEWS_UI } from '../constants';
 import type { ReviewDto } from '../types';
 import { useDeleteAdminReviewMutation } from './useAdminReviewsMutations';
 import {
-  getAdminInfiniteReviewsQueryKey,
-  useAdminInfiniteReviewsQuery,
+  useAdminReviewDetailQuery,
+  useAdminReviewsListQuery,
   useAdminReviewsProductLookupQuery,
 } from './useAdminReviewsQueries';
 
@@ -63,8 +65,16 @@ export function formatAdminReviewDate(isoDate: string | undefined, language: App
 }
 
 export interface UseAdminReviewsScreenResult {
+  listRef: RefObject<FlashListRef<ReviewDto> | null>;
   reviews: ReviewDto[];
+  page: number;
+  pageSize: number;
+  totalPages: number | undefined;
+  totalItems: number | undefined;
   totalCount: number | undefined;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  isFetchingPage: boolean;
   selectedProductId: string;
   selectedProductLabel: string;
   productOptions: AdminSelectOption[];
@@ -73,9 +83,12 @@ export interface UseAdminReviewsScreenResult {
   isInitialLoading: boolean;
   isErrorState: boolean;
   isRefreshing: boolean;
-  isFetchingNextPage: boolean;
   error: unknown;
   selectedReviewId: string | null;
+  selectedReview: ReviewDto | undefined;
+  isDetailLoading: boolean;
+  isDetailError: boolean;
+  detailError: unknown;
   reviewToDelete: ReviewDto | null;
   isDeleting: boolean;
   isOwnReview: (review: ReviewDto) => boolean;
@@ -89,12 +102,13 @@ export interface UseAdminReviewsScreenResult {
     onClearProductFilter: () => void;
     onOpenDetails: (review: ReviewDto) => void;
     onCloseDetails: () => void;
+    onRetryDetail: () => void;
     onRequestDelete: (review: ReviewDto) => void;
     onCancelDelete: () => void;
     onConfirmDelete: () => void;
     onRefresh: () => void;
     onRetry: () => void;
-    onEndReached: () => void;
+    onPageChange: (nextPage: number) => void;
   };
 }
 
@@ -104,32 +118,35 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
   const { t } = useTranslation();
   const { language } = useDirection();
   const { notify } = useToast();
+  const listRef = useRef<FlashListRef<ReviewDto> | null>(null);
 
   const [selectedProductId, setSelectedProductId] = useState('');
   const [selectedReviewId, setSelectedReviewId] = useState<string | null>(null);
   const [reviewToDelete, setReviewToDelete] = useState<ReviewDto | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const filterKey = selectedProductId;
+  const [pagination, setPagination] = useState({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+  const page = pagination.key === filterKey ? pagination.page : DEFAULT_PAGE_NUMBER;
 
   const currentUserQuery = useCurrentUserQuery();
   const productLookupQuery = useAdminReviewsProductLookupQuery();
+  const detailQuery = useAdminReviewDetailQuery(selectedReviewId ?? undefined);
 
   const queryParams = useMemo(
     () => ({
+      page,
       limit: ADMIN_REVIEWS_PAGINATION.DEFAULT_LIMIT,
       ...(selectedProductId ? { product: selectedProductId } : {}),
     }),
-    [selectedProductId],
+    [page, selectedProductId],
   );
 
-  const reviewsQuery = useAdminInfiniteReviewsQuery(queryParams);
+  const reviewsQuery = useAdminReviewsListQuery(queryParams);
   const deleteMutation = useDeleteAdminReviewMutation();
 
-  const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = reviewsQuery;
+  const { refetch } = reviewsQuery;
 
-  const reviews = useMemo(
-    () => flattenPaginatedPages(reviewsQuery.data?.pages, (review) => review._id),
-    [reviewsQuery.data?.pages],
-  );
+  const reviews = useMemo(() => reviewsQuery.data?.items ?? [], [reviewsQuery.data?.items]);
 
   const productTitleMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -203,11 +220,20 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
     [language],
   );
 
-  const totalCount = reviewsQuery.data?.pages[0]?.meta.totalItems;
+  const meta = reviewsQuery.data?.meta;
+  const totalItems = meta?.totalItems;
+  const totalPages = meta?.totalPages;
+  const hasNextPage = meta?.hasNextPage ?? false;
+  const hasPreviousPage = meta?.hasPreviousPage ?? page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = reviewsQuery.isPlaceholderData && reviewsQuery.isFetching;
   const isFiltered = selectedProductId.length > 0;
   const selectedProductLabel = isFiltered ? getProductLabel(selectedProductId) : '';
-  const isInitialLoading = reviewsQuery.isLoading && reviews.length === 0;
-  const isErrorState = reviewsQuery.isError && reviews.length === 0;
+  const isInitialLoading = reviewsQuery.isLoading && !reviewsQuery.data;
+  const isErrorState = reviewsQuery.isError && !reviewsQuery.data;
+
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, []);
 
   const onBack = useCallback(() => {
     if (router.canGoBack()) {
@@ -218,11 +244,14 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
   }, [router]);
 
   const onSelectProduct = useCallback((productId: string) => {
-    setSelectedProductId(productId.trim());
+    const trimmed = productId.trim();
+    setSelectedProductId(trimmed);
+    setPagination({ key: trimmed, page: DEFAULT_PAGE_NUMBER });
   }, []);
 
   const onClearProductFilter = useCallback(() => {
     setSelectedProductId('');
+    setPagination({ key: '', page: DEFAULT_PAGE_NUMBER });
   }, []);
 
   const onOpenDetails = useCallback((review: ReviewDto) => {
@@ -235,11 +264,16 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
     }
   }, [deleteMutation.isPending]);
 
+  const onRetryDetail = useCallback(() => {
+    void detailQuery.refetch();
+  }, [detailQuery]);
+
   const onRequestDelete = useCallback(
     (review: ReviewDto) => {
       if (!isOwnReview(review)) {
         return;
       }
+      setSelectedReviewId(null);
       setReviewToDelete(review);
     },
     [isOwnReview],
@@ -275,27 +309,40 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
 
   const onRefresh = useCallback(() => {
     setIsRefreshing(true);
-    void Promise.allSettled([
-      resetInfiniteQueryToFirstPage(queryClient, getAdminInfiniteReviewsQueryKey(queryParams)),
-      productLookupQuery.refetch(),
-    ]).finally(() => {
+    const listTask =
+      page !== DEFAULT_PAGE_NUMBER
+        ? (setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER }),
+          scrollToTop(),
+          queryClient.invalidateQueries({ queryKey: queryKeys.reviews.adminLists() }))
+        : refetch();
+    void Promise.allSettled([listTask, productLookupQuery.refetch()]).finally(() => {
       setIsRefreshing(false);
     });
-  }, [productLookupQuery, queryClient, queryParams]);
+  }, [filterKey, page, productLookupQuery, queryClient, refetch, scrollToTop]);
 
   const onRetry = useCallback(() => {
     void refetch();
   }, [refetch]);
 
-  const onEndReached = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  const onPageChange = useCallback(
+    (nextPage: number) => {
+      setPagination({ key: filterKey, page: nextPage });
+      scrollToTop();
+    },
+    [filterKey, scrollToTop],
+  );
 
   return {
+    listRef,
     reviews,
-    totalCount,
+    page,
+    pageSize: ADMIN_REVIEWS_PAGINATION.DEFAULT_LIMIT,
+    totalPages,
+    totalItems,
+    totalCount: totalItems,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     selectedProductId,
     selectedProductLabel,
     productOptions,
@@ -304,9 +351,12 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
     isInitialLoading,
     isErrorState,
     isRefreshing,
-    isFetchingNextPage,
     error: reviewsQuery.error,
     selectedReviewId,
+    selectedReview: detailQuery.data,
+    isDetailLoading: detailQuery.isLoading,
+    isDetailError: detailQuery.isError,
+    detailError: detailQuery.error,
     reviewToDelete,
     isDeleting: deleteMutation.isPending,
     isOwnReview,
@@ -320,12 +370,13 @@ export function useAdminReviewsScreen(): UseAdminReviewsScreenResult {
       onClearProductFilter,
       onOpenDetails,
       onCloseDetails,
+      onRetryDetail,
       onRequestDelete,
       onCancelDelete,
       onConfirmDelete,
       onRefresh,
       onRetry,
-      onEndReached,
+      onPageChange,
     },
   };
 }

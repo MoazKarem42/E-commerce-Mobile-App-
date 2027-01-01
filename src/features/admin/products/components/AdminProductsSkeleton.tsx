@@ -32,17 +32,29 @@ export function AdminProductsSkeleton({
               radius="sm"
             />
             <View style={[styles.infoColumn, { gap: theme.spacing.xs }]}>
-              <Skeleton width="85%" height={16} radius="xs" />
-              <Skeleton width="55%" height={12} radius="xs" />
-              <Skeleton width="40%" height={16} radius="xs" />
+              <Skeleton width="85%" height={theme.spacing.lg} radius="xs" />
+              <Skeleton width="55%" height={theme.spacing.md} radius="xs" />
+              <Skeleton width="40%" height={theme.spacing.lg} radius="xs" />
             </View>
           </View>
           <AppDivider />
           <View style={styles.footerRow}>
-            <Skeleton width={92} height={24} radius="pill" />
+            <Skeleton
+              width={theme.sizing.thumbnailSize.xl}
+              height={theme.spacing.xxl}
+              radius="pill"
+            />
             <View style={[styles.actionsRow, { gap: theme.spacing.sm }]}>
-              <Skeleton width={64} height={theme.sizing.buttonHeight.sm} radius="button" />
-              <Skeleton width={68} height={theme.sizing.buttonHeight.sm} radius="button" />
+              <Skeleton
+                width={theme.sizing.avatarSize.lg}
+                height={theme.sizing.buttonHeight.sm}
+                radius="button"
+              />
+              <Skeleton
+                width={theme.sizing.avatarSize.lg}
+                height={theme.sizing.buttonHeight.sm}
+                radius="button"
+              />
             </View>
           </View>
         </AppCard>

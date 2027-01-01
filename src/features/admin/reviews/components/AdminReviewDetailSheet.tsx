@@ -14,11 +14,16 @@ import { AppText } from '@/components/ui/AppText';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 
-import { formatReviewShortProductId, useAdminReviewDetailQuery } from '../hooks';
+import { formatReviewShortProductId } from '../hooks';
 import type { ReviewDto } from '../types';
 
 export interface AdminReviewDetailSheetProps {
-  reviewId: string | null;
+  visible: boolean;
+  review: ReviewDto | undefined;
+  isLoading: boolean;
+  isError: boolean;
+  error: unknown;
+  onRetry: () => void;
   onClose: () => void;
   isOwnReview: (review: ReviewDto) => boolean;
   getAuthorName: (review: ReviewDto) => string;
@@ -79,7 +84,12 @@ function DetailSheetSkeleton() {
 }
 
 export function AdminReviewDetailSheet({
-  reviewId,
+  visible,
+  review,
+  isLoading,
+  isError,
+  error,
+  onRetry,
   onClose,
   isOwnReview,
   getAuthorName,
@@ -93,9 +103,6 @@ export function AdminReviewDetailSheet({
   const { rowDirection } = useDirection();
   const { t } = useTranslation();
 
-  const visible = reviewId !== null;
-  const detailQuery = useAdminReviewDetailQuery(reviewId ?? undefined);
-  const review = detailQuery.data;
   const owned = review ? isOwnReview(review) : false;
 
   const productTitle = review ? getProductTitle(review.product) : undefined;
@@ -120,16 +127,14 @@ export function AdminReviewDetailSheet({
       title={t('admin.reviews.detailTitle')}
       footer={footer}
     >
-      {detailQuery.isLoading ? (
+      {isLoading ? (
         <DetailSheetSkeleton />
-      ) : detailQuery.isError && !review ? (
+      ) : isError && !review ? (
         <ErrorState
-          error={detailQuery.error}
+          error={error}
           title={t('admin.errors.loadFailed')}
           retryLabel={t('admin.common.retry')}
-          onRetry={() => {
-            void detailQuery.refetch();
-          }}
+          onRetry={onRetry}
         />
       ) : review ? (
         <View style={{ gap: theme.spacing.md }}>

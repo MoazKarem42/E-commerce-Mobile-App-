@@ -21,29 +21,29 @@ export function AdminCustomerDetailSkeleton() {
         <View style={[styles.profileRow, { flexDirection: rowDirection, gap: theme.spacing.md }]}>
           <Skeleton width={avatarSize} height={avatarSize} radius="full" />
           <View style={[styles.profileInfo, { gap: theme.spacing.xs }]}>
-            <Skeleton width="58%" height={20} radius="xs" />
-            <Skeleton width="76%" height={14} radius="xs" />
-            <Skeleton width="44%" height={14} radius="xs" />
+            <Skeleton width="58%" height={theme.spacing.xl} radius="xs" />
+            <Skeleton width="76%" height={theme.sizing.iconSize.xs} radius="xs" />
+            <Skeleton width="44%" height={theme.sizing.iconSize.xs} radius="xs" />
           </View>
         </View>
 
         <View style={[styles.kpiRow, { flexDirection: rowDirection, gap: theme.spacing.sm }]}>
           <View style={styles.flexOne}>
-            <Skeleton width="100%" height={84} radius="card" />
+            <Skeleton width="100%" height={theme.sizing.thumbnailSize.lg} radius="card" />
           </View>
           <View style={styles.flexOne}>
-            <Skeleton width="100%" height={84} radius="card" />
+            <Skeleton width="100%" height={theme.sizing.thumbnailSize.lg} radius="card" />
           </View>
         </View>
       </AppCard>
 
       <AppCard variant="surface" padding="lg" bordered style={{ gap: theme.spacing.md }}>
-        <Skeleton width="48%" height={18} radius="xs" />
-        <Skeleton width="100%" height={76} radius="card" />
+        <Skeleton width="48%" height={theme.sizing.iconSize.md} radius="xs" />
+        <Skeleton width="100%" height={theme.sizing.thumbnailSize.lg} radius="card" />
       </AppCard>
 
       <AppCard variant="surface" padding="lg" bordered style={{ gap: theme.spacing.md }}>
-        <Skeleton width="40%" height={18} radius="xs" />
+        <Skeleton width="40%" height={theme.sizing.iconSize.md} radius="xs" />
         <Skeleton width="100%" height={theme.sizing.inputHeight.md} radius="input" />
         <Skeleton width="100%" height={theme.sizing.inputHeight.md} radius="input" />
         <Skeleton width="100%" height={theme.sizing.inputHeight.md} radius="input" />
@@ -51,7 +51,7 @@ export function AdminCustomerDetailSkeleton() {
       </AppCard>
 
       <AppCard variant="surface" padding="lg" bordered style={{ gap: theme.spacing.md }}>
-        <Skeleton width="44%" height={18} radius="xs" />
+        <Skeleton width="44%" height={theme.sizing.iconSize.md} radius="xs" />
         <Skeleton width="100%" height={theme.sizing.inputHeight.md} radius="input" />
         <Skeleton width="100%" height={theme.sizing.buttonHeight.md} radius="button" />
       </AppCard>

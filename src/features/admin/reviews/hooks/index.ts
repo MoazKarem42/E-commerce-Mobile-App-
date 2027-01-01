@@ -1,9 +1,8 @@
 export { useDeleteAdminReviewMutation } from './useAdminReviewsMutations';
 export {
-  type AdminInfiniteReviewsParams,
-  getAdminInfiniteReviewsQueryKey,
-  useAdminInfiniteReviewsQuery,
+  getAdminReviewsListQueryKey,
   useAdminReviewDetailQuery,
+  useAdminReviewsListQuery,
   useAdminReviewsProductLookupQuery,
 } from './useAdminReviewsQueries';
 export {

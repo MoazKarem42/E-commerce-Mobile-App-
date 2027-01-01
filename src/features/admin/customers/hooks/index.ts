@@ -10,10 +10,9 @@ export {
   useUpdateAdminCustomerRoleMutation,
 } from './useAdminCustomersMutations';
 export {
-  type AdminInfiniteCustomersParams,
-  getAdminInfiniteCustomersQueryKey,
+  getAdminCustomersListQueryKey,
   useAdminCustomerQuery,
-  useAdminInfiniteCustomersQuery,
+  useAdminCustomersListQuery,
 } from './useAdminCustomersQueries';
 export {
   type UseAdminCustomersScreenResult,

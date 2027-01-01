@@ -2,12 +2,14 @@ import { TicketPercent } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CouponCard } from '@/components/commerce/CouponCard';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { ScreenHeader } from '@/components/layout/ScreenHeader';
 import { AppText } from '@/components/ui/AppText';
+import { Pagination } from '@/components/ui/Pagination';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
@@ -19,9 +21,16 @@ export function CouponsScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
   const { direction } = useDirection();
+  const insets = useSafeAreaInsets();
 
   const {
     coupons,
+    scrollViewRef,
+    page,
+    pageSize,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     appliedCouponId,
     copiedCouponId,
     applyingCouponId,
@@ -42,8 +51,27 @@ export function CouponsScreen() {
       </AppText>
     ) : undefined;
 
+  const showPagination = !isInitialLoading && !isError && (coupons.length > 0 || page > 1);
+
   return (
-    <ScreenContainer scroll={false} padded={false}>
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      stickyFooter={
+        showPagination ? (
+          <Pagination
+            page={page}
+            totalPages={undefined}
+            pageSize={pageSize}
+            hasNextPage={hasNextPage}
+            hasPreviousPage={hasPreviousPage}
+            isLoading={isFetchingPage}
+            onPageChange={handlers.handlePageChange}
+            style={{ paddingBottom: Math.max(insets.bottom, theme.spacing.md) }}
+          />
+        ) : undefined
+      }
+    >
       <ScreenHeader
         variant="stack"
         showBack
@@ -53,6 +81,7 @@ export function CouponsScreen() {
       />
 
       <ScrollView
+        ref={scrollViewRef}
         style={[styles.flex, { direction }]}
         contentContainerStyle={[
           styles.scrollContent,

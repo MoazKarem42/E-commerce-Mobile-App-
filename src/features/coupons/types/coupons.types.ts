@@ -13,6 +13,13 @@ export interface GetCouponsParams {
   search?: string;
 }
 
+export interface CouponsPage {
+  items: CouponDto[];
+  page: number;
+  limit: number;
+  hasNextPage: boolean;
+}
+
 export interface ApplyCouponPayload {
   couponName: string;
 }

@@ -6,9 +6,8 @@ export {
   useUpdateAdminBrandMutation,
 } from './useAdminBrandMutations';
 export {
-  type AdminInfiniteBrandsParams,
-  getAdminInfiniteBrandsQueryKey,
+  getAdminBrandsListQueryKey,
   useAdminBrandQuery,
-  useAdminInfiniteBrandsQuery,
+  useAdminBrandsListQuery,
 } from './useAdminBrandsQueries';
 export { useAdminBrandsScreen, type UseAdminBrandsScreenResult } from './useAdminBrandsScreen';

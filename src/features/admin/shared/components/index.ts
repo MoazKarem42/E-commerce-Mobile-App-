@@ -1,3 +1,8 @@
+export {
+  Pagination,
+  Pagination as AdminPaginationBar,
+  type PaginationProps,
+} from '@/components/ui/Pagination';
 export { AdminBottomNav, type AdminBottomNavProps, type AdminTabKey } from './AdminBottomNav';
 export { AdminHeader, type AdminHeaderProps, type AdminHeaderVariant } from './AdminHeader';
 export {

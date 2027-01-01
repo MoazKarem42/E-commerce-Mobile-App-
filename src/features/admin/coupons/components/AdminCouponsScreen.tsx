@@ -7,11 +7,9 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { SegmentedControl, type SegmentedOption } from '@/components/forms/SegmentedControl';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminHeader } from '@/features/admin/shared';
+import { AdminHeader, AdminPaginationBar } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -24,8 +22,14 @@ export function AdminCouponsScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
   const {
+    listRef,
     coupons,
     allLoadedCount,
+    page,
+    pageSize,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     searchQuery,
     statusFilter,
     isFiltered,
@@ -33,8 +37,6 @@ export function AdminCouponsScreen() {
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage,
-    hasNextPage,
     error,
     couponToDelete,
     isDeleting,
@@ -51,9 +53,9 @@ export function AdminCouponsScreen() {
     [t],
   );
 
-  // GET /coupons omits pagination totals, so only display a count once all pages are loaded.
+  // GET /coupons omits pagination totals, so only display a count when the single first page holds everything.
   const headerTitle =
-    !isInitialLoading && !isErrorState && !hasNextPage && !isFiltered
+    !isInitialLoading && !isErrorState && page === 1 && !hasNextPage && !isFiltered
       ? t('admin.coupons.titleWithCount', { count: allLoadedCount })
       : t('admin.coupons.title');
 
@@ -100,18 +102,6 @@ export function AdminCouponsScreen() {
     );
   }, [handlers.onAddCoupon, handlers.onResetFilters, isFiltered, t]);
 
-  const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) {
-      return null;
-    }
-
-    return (
-      <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
-        <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-      </View>
-    );
-  }, [isFetchingNextPage, t, theme.spacing.lg]);
-
   return (
     <ScreenContainer
       scroll={false}
@@ -144,7 +134,7 @@ export function AdminCouponsScreen() {
           onChangeText={handlers.onSearchChange}
           onClear={handlers.onClearSearch}
           placeholder={t('admin.coupons.searchPlaceholder')}
-          clearAccessibilityLabel={t('components.clearSearch')}
+          clearAccessibilityLabel={t('admin.common.clear')}
           loading={isSearchUpdating}
         />
 
@@ -171,11 +161,10 @@ export function AdminCouponsScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={coupons}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            onEndReached={handlers.onEndReached}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
@@ -191,10 +180,21 @@ export function AdminCouponsScreen() {
               />
             }
             ListEmptyComponent={renderEmpty}
-            ListFooterComponent={renderFooter}
           />
         )}
       </View>
+
+      {!isInitialLoading && !isErrorState && (allLoadedCount > 0 || page > 1) ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={undefined}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
 
       <ConfirmationDialog
         visible={couponToDelete !== null}
@@ -218,10 +218,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     width: '100%',
-  },
-  footer: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

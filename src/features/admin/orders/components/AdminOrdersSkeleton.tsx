@@ -26,21 +26,29 @@ export function AdminOrdersSkeleton({
       {Array.from({ length: count }).map((_, index) => (
         <AppCard key={index} padding="md" style={{ gap: theme.spacing.sm }}>
           <View style={styles.spaceBetweenRow}>
-            <Skeleton width="38%" height={18} radius="xs" />
-            <Skeleton width="24%" height={12} radius="xs" />
+            <Skeleton width="38%" height={theme.sizing.iconSize.md} radius="xs" />
+            <Skeleton width="24%" height={theme.spacing.md} radius="xs" />
           </View>
           <View style={styles.spaceBetweenRow}>
-            <Skeleton width="60%" height={14} radius="xs" />
-            <Skeleton width="18%" height={12} radius="xs" />
+            <Skeleton width="60%" height={theme.sizing.iconSize.xs} radius="xs" />
+            <Skeleton width="18%" height={theme.spacing.md} radius="xs" />
           </View>
           <View style={[styles.badgeRow, { gap: theme.spacing.xs }]}>
-            <Skeleton width={72} height={24} radius="pill" />
-            <Skeleton width={56} height={24} radius="pill" />
+            <Skeleton
+              width={theme.sizing.thumbnailSize.md + theme.spacing.sm}
+              height={theme.spacing.xxl}
+              radius="pill"
+            />
+            <Skeleton width={theme.sizing.avatarSize.md} height={theme.spacing.xxl} radius="pill" />
           </View>
           <AppDivider />
           <View style={styles.spaceBetweenRow}>
-            <Skeleton width="28%" height={18} radius="xs" />
-            <Skeleton width={76} height={theme.sizing.buttonHeight.sm} radius="button" />
+            <Skeleton width="28%" height={theme.sizing.iconSize.md} radius="xs" />
+            <Skeleton
+              width={theme.sizing.thumbnailSize.lg}
+              height={theme.sizing.buttonHeight.sm}
+              radius="button"
+            />
           </View>
         </AppCard>
       ))}

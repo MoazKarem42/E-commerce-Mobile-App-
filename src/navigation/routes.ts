@@ -40,6 +40,18 @@ export const ROUTES = {
   ADMIN_COUPON_FORM: '/admin/coupons/form',
   ADMIN_CUSTOMERS: '/admin/customers',
   ADMIN_REVIEWS: '/admin/reviews',
+  ADMIN_BLOGS: '/admin/blogs',
+  ADMIN_BLOG_FORM: '/admin/blogs/form',
+  ADMIN_CONTENT: '/admin/content',
+  ADMIN_CONTENT_ABOUT: '/admin/content/about',
+  ADMIN_CONTENT_FAQS: '/admin/content/faqs',
+  ADMIN_CONTENT_FAQ_FORM: '/admin/content/faqs/form',
+  ADMIN_CONTENT_CONTACT: '/admin/content/contact',
+  ADMIN_CONTENT_TERMS: '/admin/content/terms',
+  ADMIN_CONTENT_PRIVACY: '/admin/content/privacy',
+  ADMIN_SETTINGS: '/admin/settings',
+  ADMIN_SETTINGS_STORE: '/admin/settings/store',
+  ADMIN_SETTINGS_APP: '/admin/settings/app',
 } as const;
 
 export function getProductDetailRoute(id: string): `/products/${string}` {
@@ -110,4 +122,18 @@ export function adminCouponFormRoute(id?: string) {
 
 export function adminCustomerDetailRoute(id: string): `/admin/customers/${string}` {
   return `/admin/customers/${encodeURIComponent(id)}`;
+}
+
+export function adminBlogFormRoute(id?: string) {
+  return {
+    pathname: ROUTES.ADMIN_BLOG_FORM,
+    params: id ? { id } : {},
+  } as const;
+}
+
+export function adminFaqFormRoute(id?: string) {
+  return {
+    pathname: ROUTES.ADMIN_CONTENT_FAQ_FORM,
+    params: id ? { id } : {},
+  } as const;
 }

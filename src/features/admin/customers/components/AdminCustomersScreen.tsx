@@ -6,11 +6,9 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { AppBadge } from '@/components/ui/AppBadge';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminHeader } from '@/features/admin/shared';
+import { AdminHeader, AdminPaginationBar } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -23,15 +21,22 @@ export function AdminCustomersScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
   const {
+    listRef,
     customers,
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
     totalCount,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     searchQuery,
     isSearching,
     isInitialLoading,
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage,
     error,
     handlers,
   } = useAdminCustomersScreen();
@@ -70,18 +75,6 @@ export function AdminCustomersScreen() {
     );
   }, [handlers.onClearSearch, isSearching, t]);
 
-  const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) {
-      return null;
-    }
-
-    return (
-      <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
-        <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-      </View>
-    );
-  }, [isFetchingNextPage, t, theme.spacing.lg]);
-
   const countBadge =
     totalCount !== undefined ? (
       <AppBadge label={String(totalCount)} tone="neutral" size="sm" shape="pill" />
@@ -117,7 +110,7 @@ export function AdminCustomersScreen() {
           onChangeText={handlers.onSearchChange}
           onClear={handlers.onClearSearch}
           placeholder={t('admin.customers.searchPlaceholder')}
-          clearAccessibilityLabel={t('common.clear')}
+          clearAccessibilityLabel={t('admin.common.clear')}
           loading={isSearchUpdating}
         />
       </View>
@@ -138,11 +131,10 @@ export function AdminCustomersScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={customers}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            onEndReached={handlers.onEndReached}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
@@ -158,10 +150,22 @@ export function AdminCustomersScreen() {
               />
             }
             ListEmptyComponent={renderEmpty}
-            ListFooterComponent={renderFooter}
           />
         )}
       </View>
+
+      {!isInitialLoading && !isErrorState ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
     </ScreenContainer>
   );
 }
@@ -173,10 +177,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     width: '100%',
-  },
-  footer: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

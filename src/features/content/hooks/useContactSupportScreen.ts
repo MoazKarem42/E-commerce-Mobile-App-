@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import {
   type ComponentRef,
@@ -16,6 +17,7 @@ import { Linking, type TextInput } from 'react-native';
 import { useCurrentUserQuery } from '@/features/auth';
 import { useToast } from '@/hooks/useToast';
 import { ROUTES } from '@/navigation/routes';
+import { queryKeys } from '@/services/query/query-keys';
 
 import { contactFormSchema, type ContactFormValues } from '../schemas';
 import { mapContentApiError } from '../services';
@@ -59,6 +61,7 @@ export interface UseContactSupportScreenResult {
 
 export function useContactSupportScreen(): UseContactSupportScreenResult {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { notify } = useToast();
   const { subject: subjectParam } = useLocalSearchParams<{ subject?: string | string[] }>();
@@ -187,6 +190,11 @@ export function useContactSupportScreen(): UseContactSupportScreenResult {
         setSubmittedMessage(confirmationMessage);
         notify(t('content.contact.successToast'), { tone: 'success' });
 
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: queryKeys.admin.contacts.lists() }),
+          queryClient.invalidateQueries({ queryKey: queryKeys.admin.counts() }),
+        ]);
+
         reset({
           name: user?.name ?? values.name.trim(),
           email: user?.email ?? values.email.trim(),
@@ -210,7 +218,7 @@ export function useContactSupportScreen(): UseContactSupportScreenResult {
         }
       }
     },
-    [contactMutation, notify, reset, setError, t, user],
+    [contactMutation, notify, queryClient, reset, setError, t, user],
   );
 
   const submitForm = useCallback(() => {

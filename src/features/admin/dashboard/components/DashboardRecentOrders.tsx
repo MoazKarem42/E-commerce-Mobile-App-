@@ -31,7 +31,12 @@ const ORDER_STATUS_TONE: Record<AdminOrderStatus, BadgeTone> = {
   cancelled: 'error',
 };
 
-const ORDER_STATUS_LABEL_KEY: Record<AdminOrderStatus, string> = {
+type OrderStatusLabelKey =
+  | 'admin.dashboard.recentOrders.pending'
+  | 'admin.dashboard.recentOrders.delivered'
+  | 'admin.dashboard.recentOrders.cancelled';
+
+const ORDER_STATUS_LABEL_KEY: Record<AdminOrderStatus, OrderStatusLabelKey> = {
   pending: 'admin.dashboard.recentOrders.pending',
   delivered: 'admin.dashboard.recentOrders.delivered',
   cancelled: 'admin.dashboard.recentOrders.cancelled',
@@ -126,7 +131,7 @@ export function DashboardRecentOrders({
             <View style={[styles.spaceBetweenRow, { gap: theme.spacing.sm }]}>
               <View style={[styles.badgeRow, { gap: theme.spacing.xs }]}>
                 <StatusBadge
-                  label={t(ORDER_STATUS_LABEL_KEY[order.status] as never)}
+                  label={t(ORDER_STATUS_LABEL_KEY[order.status])}
                   tone={ORDER_STATUS_TONE[order.status]}
                 />
                 <StatusBadge

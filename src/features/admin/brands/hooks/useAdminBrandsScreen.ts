@@ -1,33 +1,38 @@
+import type { FlashListRef } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { mapAdminError } from '@/features/admin/shared';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useToast } from '@/hooks/useToast';
 import { adminBrandFormRoute } from '@/navigation/routes';
-import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
+import { queryKeys } from '@/services/query/query-keys';
 
 import { ADMIN_BRANDS_PAGINATION } from '../constants';
 import type { BrandDto } from '../types';
 import { useDeleteAdminBrandMutation } from './useAdminBrandMutations';
-import {
-  getAdminInfiniteBrandsQueryKey,
-  useAdminInfiniteBrandsQuery,
-} from './useAdminBrandsQueries';
+import { useAdminBrandsListQuery } from './useAdminBrandsQueries';
 
 export interface UseAdminBrandsScreenResult {
+  listRef: RefObject<FlashListRef<BrandDto> | null>;
   brands: BrandDto[];
+  page: number;
+  pageSize: number;
+  totalPages: number | undefined;
+  totalItems: number | undefined;
   totalCount: number | undefined;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  isFetchingPage: boolean;
   searchQuery: string;
   isSearching: boolean;
   isInitialLoading: boolean;
   isErrorState: boolean;
   isRefreshing: boolean;
   isSearchUpdating: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
   error: unknown;
   brandToDelete: BrandDto | null;
   isDeleting: boolean;
@@ -41,7 +46,7 @@ export interface UseAdminBrandsScreenResult {
     onConfirmDelete: () => void;
     onRefresh: () => void;
     onRetry: () => void;
-    onEndReached: () => void;
+    onPageChange: (nextPage: number) => void;
   };
 }
 
@@ -50,6 +55,7 @@ export function useAdminBrandsScreen(): UseAdminBrandsScreenResult {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { notify } = useToast();
+  const listRef = useRef<FlashListRef<BrandDto> | null>(null);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -59,30 +65,39 @@ export function useAdminBrandsScreen(): UseAdminBrandsScreenResult {
     searchQuery.trim(),
     ADMIN_BRANDS_PAGINATION.SEARCH_DEBOUNCE_MS,
   );
+  const filterKey = debouncedSearch;
+  const [pagination, setPagination] = useState({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+  const page = pagination.key === filterKey ? pagination.page : DEFAULT_PAGE_NUMBER;
+
   const queryParams = useMemo(
     () => ({
+      page,
       limit: ADMIN_BRANDS_PAGINATION.DEFAULT_LIMIT,
       search: debouncedSearch || undefined,
     }),
-    [debouncedSearch],
+    [debouncedSearch, page],
   );
 
-  const query = useAdminInfiniteBrandsQuery(queryParams);
+  const query = useAdminBrandsListQuery(queryParams);
   const deleteMutation = useDeleteAdminBrandMutation();
 
-  const { refetch, fetchNextPage, hasNextPage, isFetchingNextPage } = query;
+  const { refetch } = query;
 
-  const brands = useMemo(
-    () => flattenPaginatedPages(query.data?.pages, (brand) => brand._id),
-    [query.data?.pages],
-  );
-
-  const totalCount = query.data?.pages[0]?.meta.totalItems;
+  const brands = useMemo(() => query.data?.items ?? [], [query.data?.items]);
+  const meta = query.data?.meta;
+  const totalItems = meta?.totalItems;
+  const totalPages = meta?.totalPages;
+  const hasNextPage = meta?.hasNextPage ?? false;
+  const hasPreviousPage = meta?.hasPreviousPage ?? page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = query.isPlaceholderData && query.isFetching;
   const isSearching = debouncedSearch.length > 0;
-  const isInitialLoading = query.isLoading && brands.length === 0;
-  const isErrorState = query.isError && brands.length === 0;
-  const isSearchUpdating =
-    query.isFetching && !query.isLoading && !query.isFetchingNextPage && !isRefreshing;
+  const isInitialLoading = query.isLoading && !query.data;
+  const isErrorState = query.isError && !query.data;
+  const isSearchUpdating = query.isFetching && !query.isLoading && !isFetchingPage && !isRefreshing;
+
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
+  }, []);
 
   const onSearchChange = useCallback((text: string) => {
     setSearchQuery(text);
@@ -90,6 +105,7 @@ export function useAdminBrandsScreen(): UseAdminBrandsScreenResult {
 
   const onClearSearch = useCallback(() => {
     setSearchQuery('');
+    setPagination({ key: '', page: DEFAULT_PAGE_NUMBER });
   }, []);
 
   const onAddBrand = useCallback(() => {
@@ -134,35 +150,46 @@ export function useAdminBrandsScreen(): UseAdminBrandsScreenResult {
 
   const onRefresh = useCallback(() => {
     setIsRefreshing(true);
-    void resetInfiniteQueryToFirstPage(
-      queryClient,
-      getAdminInfiniteBrandsQueryKey(queryParams),
-    ).finally(() => {
+    const task =
+      page !== DEFAULT_PAGE_NUMBER
+        ? (setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER }),
+          scrollToTop(),
+          queryClient.invalidateQueries({ queryKey: queryKeys.brands.lists() }))
+        : refetch();
+    void task.finally(() => {
       setIsRefreshing(false);
     });
-  }, [queryClient, queryParams]);
+  }, [filterKey, page, queryClient, refetch, scrollToTop]);
 
   const onRetry = useCallback(() => {
     void refetch();
   }, [refetch]);
 
-  const onEndReached = useCallback(() => {
-    if (hasNextPage && !isFetchingNextPage) {
-      void fetchNextPage();
-    }
-  }, [fetchNextPage, hasNextPage, isFetchingNextPage]);
+  const onPageChange = useCallback(
+    (nextPage: number) => {
+      setPagination({ key: filterKey, page: nextPage });
+      scrollToTop();
+    },
+    [filterKey, scrollToTop],
+  );
 
   return {
+    listRef,
     brands,
-    totalCount,
+    page,
+    pageSize: ADMIN_BRANDS_PAGINATION.DEFAULT_LIMIT,
+    totalPages,
+    totalItems,
+    totalCount: totalItems,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     searchQuery,
     isSearching,
     isInitialLoading,
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage,
-    hasNextPage: Boolean(hasNextPage),
     error: query.error,
     brandToDelete,
     isDeleting: deleteMutation.isPending,
@@ -176,7 +203,7 @@ export function useAdminBrandsScreen(): UseAdminBrandsScreenResult {
       onConfirmDelete,
       onRefresh,
       onRetry,
-      onEndReached,
+      onPageChange,
     },
   };
 }

@@ -1,10 +1,12 @@
+import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+
 export const COUPONS_ENDPOINTS = {
   COUPONS: '/coupons',
   COUPON_BY_ID: (couponId: string) => `/coupons/${encodeURIComponent(couponId)}`,
   CART_COUPON: '/cart/coupon',
 } as const;
 
-export const COUPONS_DEFAULT_LIMIT = 50;
+export const COUPONS_DEFAULT_LIMIT = DEFAULT_PAGE_LIMIT;
 export const COUPONS_STALE_TIME_MS = 5 * 60_000;
 export const COUPON_EXPIRING_SOON_DAYS = 7;
 export const COUPON_COPY_FEEDBACK_MS = 2500;

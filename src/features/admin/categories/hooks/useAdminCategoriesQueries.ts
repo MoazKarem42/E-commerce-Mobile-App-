@@ -1,14 +1,6 @@
-import {
-  type InfiniteData,
-  keepPreviousData,
-  useInfiniteQuery,
-  type UseInfiniteQueryResult,
-  useQuery,
-  type UseQueryResult,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { DEFAULT_PAGE_LIMIT, DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
-import { getNextPageParamFromMeta } from '@/services/query/pagination';
 import { queryKeys } from '@/services/query/query-keys';
 import type { PaginatedResponse } from '@/types/common';
 
@@ -21,26 +13,29 @@ import type {
   SubCategoriesListParams,
 } from '../types';
 
-export interface AdminInfiniteCategoriesParams extends Omit<CategoriesListParams, 'page'> {
+export interface AdminCategoriesListQueryParams extends CategoriesListParams {
   enabled?: boolean;
 }
 
-export interface AdminInfiniteSubCategoriesParams extends Omit<SubCategoriesListParams, 'page'> {
+export interface AdminSubCategoriesListQueryParams extends SubCategoriesListParams {
   enabled?: boolean;
 }
 
 function normalizeCategoryParams(params: {
+  page: number;
   limit: number;
   search?: string;
 }): Record<string, unknown> {
   const search = params.search?.trim();
   return {
+    page: params.page,
     limit: params.limit,
     ...(search ? { search } : {}),
   };
 }
 
 function normalizeSubCategoryParams(params: {
+  page: number;
   limit: number;
   search?: string;
   category?: string;
@@ -48,35 +43,29 @@ function normalizeSubCategoryParams(params: {
   const search = params.search?.trim();
   const category = params.category?.trim();
   return {
+    page: params.page,
     limit: params.limit,
     ...(search ? { search } : {}),
     ...(category ? { category } : {}),
   };
 }
 
-export function useAdminInfiniteCategoriesQuery(
-  params?: AdminInfiniteCategoriesParams,
-): UseInfiniteQueryResult<InfiniteData<PaginatedResponse<CategoryDto>, number>> {
+export function useAdminCategoriesListQuery(
+  params?: AdminCategoriesListQueryParams,
+): UseQueryResult<PaginatedResponse<CategoryDto>, Error> {
+  const page = params?.page ?? DEFAULT_PAGE_NUMBER;
   const limit = params?.limit ?? DEFAULT_PAGE_LIMIT;
   const search = params?.search?.trim() || undefined;
-  const normalized = normalizeCategoryParams({ limit, search });
+  const normalized = normalizeCategoryParams({ page, limit, search });
 
-  return useInfiniteQuery<
-    PaginatedResponse<CategoryDto>,
-    Error,
-    InfiniteData<PaginatedResponse<CategoryDto>, number>,
-    ReturnType<typeof queryKeys.categories.infinite>,
-    number
-  >({
-    queryKey: queryKeys.categories.infinite(normalized),
-    initialPageParam: DEFAULT_PAGE_NUMBER,
-    queryFn: ({ pageParam }) =>
+  return useQuery<PaginatedResponse<CategoryDto>, Error>({
+    queryKey: queryKeys.categories.list(normalized),
+    queryFn: () =>
       adminCategoriesService.listCategories({
-        page: pageParam,
+        page,
         limit,
         search,
       }),
-    getNextPageParam: getNextPageParamFromMeta,
     placeholderData: keepPreviousData,
     enabled: params?.enabled ?? true,
     staleTime: ADMIN_CATEGORIES_QUERY_TIMINGS.STALE_TIME_MS,
@@ -84,31 +73,24 @@ export function useAdminInfiniteCategoriesQuery(
   });
 }
 
-export function useAdminInfiniteSubCategoriesQuery(
-  params?: AdminInfiniteSubCategoriesParams,
-): UseInfiniteQueryResult<InfiniteData<PaginatedResponse<AdminSubCategoryDto>, number>> {
+export function useAdminSubCategoriesListQuery(
+  params?: AdminSubCategoriesListQueryParams,
+): UseQueryResult<PaginatedResponse<AdminSubCategoryDto>, Error> {
+  const page = params?.page ?? DEFAULT_PAGE_NUMBER;
   const limit = params?.limit ?? DEFAULT_PAGE_LIMIT;
   const search = params?.search?.trim() || undefined;
   const category = params?.category?.trim() || undefined;
-  const normalized = normalizeSubCategoryParams({ limit, search, category });
+  const normalized = normalizeSubCategoryParams({ page, limit, search, category });
 
-  return useInfiniteQuery<
-    PaginatedResponse<AdminSubCategoryDto>,
-    Error,
-    InfiniteData<PaginatedResponse<AdminSubCategoryDto>, number>,
-    ReturnType<typeof queryKeys.subCategories.infinite>,
-    number
-  >({
-    queryKey: queryKeys.subCategories.infinite(normalized),
-    initialPageParam: DEFAULT_PAGE_NUMBER,
-    queryFn: ({ pageParam }) =>
+  return useQuery<PaginatedResponse<AdminSubCategoryDto>, Error>({
+    queryKey: queryKeys.subCategories.list(normalized),
+    queryFn: () =>
       adminCategoriesService.listSubCategories({
-        page: pageParam,
+        page,
         limit,
         search,
         category,
       }),
-    getNextPageParam: getNextPageParamFromMeta,
     placeholderData: keepPreviousData,
     enabled: params?.enabled ?? true,
     staleTime: ADMIN_CATEGORIES_QUERY_TIMINGS.STALE_TIME_MS,

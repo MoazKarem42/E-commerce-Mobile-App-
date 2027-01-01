@@ -49,24 +49,24 @@ export const ADMIN_ORDER_STATUS_TONE: Record<OrderStatus, BadgeTone> = {
   cancelled: 'error',
 };
 
-export const ADMIN_ORDER_STATUS_LABEL_KEY: Record<OrderStatus, string> = {
+export const ADMIN_ORDER_STATUS_LABEL_KEY = {
   pending: 'admin.orders.status.pending',
   delivered: 'admin.orders.status.delivered',
   cancelled: 'admin.orders.status.cancelled',
-};
+} as const satisfies Record<OrderStatus, string>;
 
-export const ADMIN_ORDER_STATUS_FILTER_LABEL_KEY: Record<AdminOrderStatusFilter, string> = {
+export const ADMIN_ORDER_STATUS_FILTER_LABEL_KEY = {
   all: 'admin.orders.filters.all',
   pending: 'admin.orders.filters.pending',
   delivered: 'admin.orders.filters.delivered',
   cancelled: 'admin.orders.filters.cancelled',
-};
+} as const satisfies Record<AdminOrderStatusFilter, string>;
 
-export const ADMIN_ORDER_PAYMENT_FILTER_LABEL_KEY: Record<AdminOrderPaymentFilter, string> = {
+export const ADMIN_ORDER_PAYMENT_FILTER_LABEL_KEY = {
   all: 'admin.orders.filters.paymentAll',
   paid: 'admin.orders.filters.paymentPaid',
   unpaid: 'admin.orders.filters.paymentUnpaid',
-};
+} as const satisfies Record<AdminOrderPaymentFilter, string>;
 
 export function buildAdminOrdersFilterParams(
   status: AdminOrderStatusFilter,

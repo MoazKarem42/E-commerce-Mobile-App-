@@ -142,7 +142,9 @@ export function AdminHeader({
       ]}
     >
       <AppText variant="label" color="textPrimary" numberOfLines={1}>
-        {language === 'en' ? 'AR' : 'EN'}
+        {language === 'en'
+          ? t('admin.common.languageSwitchAr')
+          : t('admin.common.languageSwitchEn')}
       </AppText>
     </Pressable>
   ) : null;

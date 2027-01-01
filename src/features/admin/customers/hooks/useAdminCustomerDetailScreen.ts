@@ -56,6 +56,7 @@ export interface UseAdminCustomerDetailScreenResult {
   isSelf: boolean;
   isDirty: boolean;
   isLoadingDetail: boolean;
+  isRefreshing: boolean;
   isDetailError: boolean;
   detailError: unknown;
   isUpdatingProfile: boolean;
@@ -71,6 +72,7 @@ export interface UseAdminCustomerDetailScreenResult {
   handlers: {
     clearServerError: () => void;
     onBack: () => void;
+    onRefresh: () => void;
     onRetryDetail: () => void;
     onSubmitProfile: () => void;
     onRoleSelect: (value: string) => void;
@@ -97,6 +99,7 @@ export function useAdminCustomerDetailScreen(): UseAdminCustomerDetailScreenResu
   const updateRoleMutation = useUpdateAdminCustomerRoleMutation();
   const deleteMutation = useDeleteAdminCustomerMutation();
 
+  const [isRefreshing, setIsRefreshing] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const [selectedRole, setSelectedRole] = useState<UserRole>('user');
   const [isRoleConfirmVisible, setIsRoleConfirmVisible] = useState(false);
@@ -174,6 +177,16 @@ export function useAdminCustomerDetailScreen(): UseAdminCustomerDetailScreenResu
     }
     router.replace(ROUTES.ADMIN_CUSTOMERS);
   }, [router]);
+
+  const onRefresh = useCallback(() => {
+    if (!customerId) {
+      return;
+    }
+    setIsRefreshing(true);
+    void detailQuery.refetch().finally(() => {
+      setIsRefreshing(false);
+    });
+  }, [customerId, detailQuery]);
 
   const onRetryDetail = useCallback(() => {
     if (customerId) {
@@ -328,6 +341,7 @@ export function useAdminCustomerDetailScreen(): UseAdminCustomerDetailScreenResu
     isSelf,
     isDirty,
     isLoadingDetail,
+    isRefreshing,
     isDetailError,
     detailError: detailQuery.error,
     isUpdatingProfile,
@@ -343,6 +357,7 @@ export function useAdminCustomerDetailScreen(): UseAdminCustomerDetailScreenResu
     handlers: {
       clearServerError,
       onBack,
+      onRefresh,
       onRetryDetail,
       onSubmitProfile,
       onRoleSelect,

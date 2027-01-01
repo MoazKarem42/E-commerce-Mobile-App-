@@ -28,8 +28,6 @@ export type AdminCategoryRowProps =
       disabled?: boolean;
     };
 
-const THUMBNAIL_SIZE = 48;
-
 export function AdminCategoryRow(props: AdminCategoryRowProps) {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
@@ -69,6 +67,8 @@ export function AdminCategoryRow(props: AdminCategoryRowProps) {
             style={[
               styles.thumbnail,
               {
+                width: theme.sizing.thumbnailSize.sm,
+                height: theme.sizing.thumbnailSize.sm,
                 borderColor: theme.colors.border,
                 borderWidth: theme.sizing.borderWidth,
               },
@@ -79,6 +79,8 @@ export function AdminCategoryRow(props: AdminCategoryRowProps) {
             style={[
               styles.iconBox,
               {
+                width: theme.sizing.thumbnailSize.sm,
+                height: theme.sizing.thumbnailSize.sm,
                 backgroundColor: theme.colors.accentSoft,
                 borderColor: theme.colors.accentBorder,
                 borderWidth: theme.sizing.borderWidth,
@@ -131,13 +133,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   thumbnail: {
-    width: THUMBNAIL_SIZE,
-    height: THUMBNAIL_SIZE,
     flexShrink: 0,
   },
   iconBox: {
-    width: THUMBNAIL_SIZE,
-    height: THUMBNAIL_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
     flexShrink: 0,

@@ -1,7 +1,14 @@
-import React from 'react';
+import React, { type ComponentRef, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
+  StyleSheet,
+  type TextInput,
+  View,
+} from 'react-native';
 
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { InlineBanner } from '@/components/feedback/InlineBanner';
@@ -18,6 +25,8 @@ import { useAdminCouponForm } from '../hooks';
 export function AdminCouponFormScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
+  const discountInputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const expireInputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const {
     control,
     isEditMode,
@@ -119,6 +128,8 @@ export function AdminCouponFormScreen() {
                         autoCapitalize="characters"
                         autoCorrect={false}
                         returnKeyType="next"
+                        blurOnSubmit={false}
+                        onSubmitEditing={() => discountInputRef.current?.focus()}
                         editable={!isSubmitting}
                         error={translateAdminValidationMessage(fieldState.error?.message, t)}
                       />
@@ -130,6 +141,7 @@ export function AdminCouponFormScreen() {
                     name="discount"
                     render={({ field: { onChange, onBlur, value }, fieldState }) => (
                       <AppInput
+                        ref={discountInputRef}
                         label={t('admin.coupons.fields.discountLabel')}
                         labelColor="textPrimary"
                         required
@@ -143,6 +155,8 @@ export function AdminCouponFormScreen() {
                         onBlur={onBlur}
                         keyboardType="decimal-pad"
                         returnKeyType="next"
+                        blurOnSubmit={false}
+                        onSubmitEditing={() => expireInputRef.current?.focus()}
                         editable={!isSubmitting}
                         error={translateAdminValidationMessage(fieldState.error?.message, t)}
                       />
@@ -154,6 +168,7 @@ export function AdminCouponFormScreen() {
                     name="expire"
                     render={({ field: { onChange, onBlur, value }, fieldState }) => (
                       <AppInput
+                        ref={expireInputRef}
                         label={t('admin.coupons.fields.expireLabel')}
                         labelColor="textPrimary"
                         required

@@ -1,12 +1,15 @@
+import type { FlashListRef } from '@shopify/flash-list';
+import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
-import { DEFAULT_PAGE_LIMIT } from '@/constants/pagination';
+import { DEFAULT_PAGE_LIMIT, DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { getSingleParam, mapAdminError } from '@/features/admin/shared';
 import { useDebounce } from '@/hooks/useDebounce';
 import { useToast } from '@/hooks/useToast';
 import { adminCategoryFormRoute } from '@/navigation/routes';
+import { queryKeys } from '@/services/query/query-keys';
 
 import { ADMIN_CATEGORIES_LIMITS } from '../constants';
 import {
@@ -17,9 +20,9 @@ import {
   resolveSubCategoryParentName,
 } from '../types';
 import {
+  useAdminCategoriesListQuery,
   useAdminCategoryOptionsQuery,
-  useAdminInfiniteCategoriesQuery,
-  useAdminInfiniteSubCategoriesQuery,
+  useAdminSubCategoriesListQuery,
 } from './useAdminCategoriesQueries';
 import {
   useDeleteCategoryMutation,
@@ -31,8 +34,16 @@ export type AdminCategoryListItem =
   | { type: 'subcategory'; item: AdminSubCategoryDto; parentName?: string };
 
 export interface UseAdminCategoriesScreenResult {
+  listRef: RefObject<FlashListRef<AdminCategoryListItem> | null>;
   activeTab: AdminCategoryTab;
   items: AdminCategoryListItem[];
+  page: number;
+  pageSize: number;
+  totalPages: number | undefined;
+  totalItems: number | undefined;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  isFetchingPage: boolean;
   categoriesCount: number | undefined;
   subCategoriesCount: number | undefined;
   searchQuery: string;
@@ -41,8 +52,6 @@ export interface UseAdminCategoriesScreenResult {
   isErrorState: boolean;
   isRefreshing: boolean;
   isSearchUpdating: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
   error: unknown;
   deleteTarget: DeleteCategoryTarget | null;
   isDeleting: boolean;
@@ -59,14 +68,16 @@ export interface UseAdminCategoriesScreenResult {
     onConfirmDelete: () => void;
     onRefresh: () => Promise<void>;
     onRetry: () => void;
-    onEndReached: () => void;
+    onPageChange: (nextPage: number) => void;
   };
 }
 
 export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { notify } = useToast();
+  const listRef = useRef<FlashListRef<AdminCategoryListItem> | null>(null);
   const params = useLocalSearchParams<{ type?: string | string[] }>();
   const initialTab: AdminCategoryTab =
     getSingleParam(params.type) === 'subcategory' ? 'subcategory' : 'category';
@@ -88,13 +99,20 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
     searchByTab.subcategory.trim(),
     ADMIN_CATEGORIES_LIMITS.SEARCH_DEBOUNCE_MS,
   );
+  const activeDebouncedSearch =
+    activeTab === 'category' ? debouncedCategorySearch : debouncedSubCategorySearch;
+  const filterKey = `${activeTab}:${activeDebouncedSearch}`;
+  const [pagination, setPagination] = useState({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+  const page = pagination.key === filterKey ? pagination.page : DEFAULT_PAGE_NUMBER;
 
-  const categoriesQuery = useAdminInfiniteCategoriesQuery({
+  const categoriesQuery = useAdminCategoriesListQuery({
+    page: activeTab === 'category' ? page : DEFAULT_PAGE_NUMBER,
     limit: DEFAULT_PAGE_LIMIT,
     search: debouncedCategorySearch || undefined,
   });
 
-  const subCategoriesQuery = useAdminInfiniteSubCategoriesQuery({
+  const subCategoriesQuery = useAdminSubCategoriesListQuery({
+    page: activeTab === 'subcategory' ? page : DEFAULT_PAGE_NUMBER,
     limit: DEFAULT_PAGE_LIMIT,
     search: debouncedSubCategorySearch || undefined,
   });
@@ -108,13 +126,13 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
   const deleteSubCategoryMutation = useDeleteSubCategoryMutation();
 
   const categories = useMemo(
-    () => categoriesQuery.data?.pages.flatMap((page) => page.items) ?? [],
-    [categoriesQuery.data?.pages],
+    () => categoriesQuery.data?.items ?? [],
+    [categoriesQuery.data?.items],
   );
 
   const subCategories = useMemo(
-    () => subCategoriesQuery.data?.pages.flatMap((page) => page.items) ?? [],
-    [subCategoriesQuery.data?.pages],
+    () => subCategoriesQuery.data?.items ?? [],
+    [subCategoriesQuery.data?.items],
   );
 
   const categoryLookup = useMemo(() => {
@@ -140,23 +158,36 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
   }, [activeTab, categories, categoryLookup, subCategories]);
 
   const activeQuery = activeTab === 'category' ? categoriesQuery : subCategoriesQuery;
-  const activeDebouncedSearch =
-    activeTab === 'category' ? debouncedCategorySearch : debouncedSubCategorySearch;
+  const activeMeta = activeQuery.data?.meta;
+  const totalItems = activeMeta?.totalItems;
+  const totalPages = activeMeta?.totalPages;
+  const hasNextPage = activeMeta?.hasNextPage ?? false;
+  const hasPreviousPage = activeMeta?.hasPreviousPage ?? page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = activeQuery.isPlaceholderData && activeQuery.isFetching;
   const isSearching = searchQuery.trim().length > 0 || activeDebouncedSearch.length > 0;
-  const isInitialLoading = activeQuery.isPending && items.length === 0;
-  const isErrorState = activeQuery.isError && items.length === 0;
+  const isInitialLoading = activeQuery.isPending && !activeQuery.data;
+  const isErrorState = activeQuery.isError && !activeQuery.data;
   const isSearchUpdating =
     !isRefreshing &&
-    !activeQuery.isFetchingNextPage &&
+    !isFetchingPage &&
     (searchQuery.trim() !== activeDebouncedSearch || activeQuery.isFetching);
   const isDeleting = deleteCategoryMutation.isPending || deleteSubCategoryMutation.isPending;
 
-  const categoriesCount = categoriesQuery.data?.pages[0]?.meta.totalItems;
-  const subCategoriesCount = subCategoriesQuery.data?.pages[0]?.meta.totalItems;
+  const categoriesCount = categoriesQuery.data?.meta.totalItems;
+  const subCategoriesCount = subCategoriesQuery.data?.meta.totalItems;
 
-  const onTabChange = useCallback((tab: AdminCategoryTab) => {
-    setActiveTab(tab);
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }, []);
+
+  const onTabChange = useCallback(
+    (tab: AdminCategoryTab) => {
+      setActiveTab(tab);
+      setPagination({ key: `${tab}:`, page: DEFAULT_PAGE_NUMBER });
+      scrollToTop();
+    },
+    [scrollToTop],
+  );
 
   const onSearchChange = useCallback(
     (text: string) => {
@@ -173,6 +204,7 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
       ...prev,
       [activeTab]: '',
     }));
+    setPagination({ key: `${activeTab}:`, page: DEFAULT_PAGE_NUMBER });
   }, [activeTab]);
 
   const onAdd = useCallback(() => {
@@ -238,28 +270,60 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
     setIsRefreshing(true);
     try {
       if (activeTab === 'category') {
-        await categoriesQuery.refetch();
+        if (page !== DEFAULT_PAGE_NUMBER) {
+          setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+          scrollToTop();
+          await queryClient.invalidateQueries({ queryKey: queryKeys.categories.lists() });
+        } else {
+          await categoriesQuery.refetch();
+        }
+      } else if (page !== DEFAULT_PAGE_NUMBER) {
+        setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+        scrollToTop();
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: queryKeys.subCategories.all }),
+          categoryOptionsQuery.refetch(),
+        ]);
       } else {
         await Promise.all([subCategoriesQuery.refetch(), categoryOptionsQuery.refetch()]);
       }
     } finally {
       setIsRefreshing(false);
     }
-  }, [activeTab, categoriesQuery, categoryOptionsQuery, subCategoriesQuery]);
+  }, [
+    activeTab,
+    categoriesQuery,
+    categoryOptionsQuery,
+    filterKey,
+    page,
+    queryClient,
+    scrollToTop,
+    subCategoriesQuery,
+  ]);
 
   const onRetry = useCallback(() => {
     void activeQuery.refetch();
   }, [activeQuery]);
 
-  const onEndReached = useCallback(() => {
-    if (activeQuery.hasNextPage && !activeQuery.isFetchingNextPage && !activeQuery.isError) {
-      void activeQuery.fetchNextPage();
-    }
-  }, [activeQuery]);
+  const onPageChange = useCallback(
+    (nextPage: number) => {
+      setPagination({ key: filterKey, page: nextPage });
+      scrollToTop();
+    },
+    [filterKey, scrollToTop],
+  );
 
   return {
+    listRef,
     activeTab,
     items,
+    page,
+    pageSize: DEFAULT_PAGE_LIMIT,
+    totalPages,
+    totalItems,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     categoriesCount,
     subCategoriesCount,
     searchQuery,
@@ -268,8 +332,6 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage: activeQuery.isFetchingNextPage,
-    hasNextPage: Boolean(activeQuery.hasNextPage),
     error: activeQuery.error,
     deleteTarget,
     isDeleting,
@@ -286,7 +348,7 @@ export function useAdminCategoriesScreen(): UseAdminCategoriesScreenResult {
       onConfirmDelete,
       onRefresh,
       onRetry,
-      onEndReached,
+      onPageChange,
     },
   };
 }

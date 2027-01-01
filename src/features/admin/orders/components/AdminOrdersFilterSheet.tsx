@@ -79,7 +79,7 @@ function FilterSheetSession({
             key={option}
             variant="card"
             selected={payment === option}
-            label={t(ADMIN_ORDER_PAYMENT_FILTER_LABEL_KEY[option] as never)}
+            label={t(ADMIN_ORDER_PAYMENT_FILTER_LABEL_KEY[option])}
             onSelect={() => setPayment(option)}
           />
         ))}

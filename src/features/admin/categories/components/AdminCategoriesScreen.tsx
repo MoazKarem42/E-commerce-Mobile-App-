@@ -7,12 +7,9 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { SegmentedControl, type SegmentedOption } from '@/components/forms/SegmentedControl';
-import { AppText } from '@/components/ui/AppText';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminBottomNav, AdminHeader } from '@/features/admin/shared';
+import { AdminBottomNav, AdminHeader, AdminPaginationBar } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
 
@@ -25,8 +22,16 @@ export function AdminCategoriesScreen() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
   const {
+    listRef,
     activeTab,
     items,
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     categoriesCount,
     subCategoriesCount,
     searchQuery,
@@ -35,8 +40,6 @@ export function AdminCategoriesScreen() {
     isErrorState,
     isRefreshing,
     isSearchUpdating,
-    isFetchingNextPage,
-    hasNextPage,
     error,
     deleteTarget,
     isDeleting,
@@ -101,28 +104,6 @@ export function AdminCategoriesScreen() {
     [],
   );
 
-  const renderFooter = useCallback(() => {
-    if (isFetchingNextPage) {
-      return (
-        <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
-          <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-        </View>
-      );
-    }
-
-    if (!hasNextPage && items.length > 0) {
-      return (
-        <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
-          <AppText variant="caption" color="textMuted" align="center">
-            {t('categories.endOfList')}
-          </AppText>
-        </View>
-      );
-    }
-
-    return null;
-  }, [hasNextPage, isFetchingNextPage, items.length, t, theme.spacing.lg]);
-
   const renderEmpty = useCallback(() => {
     if (isSearching) {
       return (
@@ -130,7 +111,7 @@ export function AdminCategoriesScreen() {
           icon={Search}
           title={t('admin.common.noResults')}
           description={t('admin.common.noResultsSubtitle')}
-          actionLabel={t('categories.clearSearch')}
+          actionLabel={t('admin.common.clear')}
           onAction={handlers.onClearSearch}
         />
       );
@@ -214,7 +195,7 @@ export function AdminCategoriesScreen() {
           onChangeText={handlers.onSearchChange}
           onClear={handlers.onClearSearch}
           placeholder={searchPlaceholder}
-          clearAccessibilityLabel={t('categories.clearSearch')}
+          clearAccessibilityLabel={t('admin.common.clear')}
           loading={isSearchUpdating}
         />
       </View>
@@ -234,11 +215,10 @@ export function AdminCategoriesScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={items}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            onEndReached={handlers.onEndReached}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
@@ -254,10 +234,22 @@ export function AdminCategoriesScreen() {
               />
             }
             ListEmptyComponent={renderEmpty}
-            ListFooterComponent={renderFooter}
           />
         )}
       </View>
+
+      {!isInitialLoading && !isErrorState ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
 
       <AdminBottomNav activeTab="categories" />
 
@@ -283,10 +275,5 @@ const styles = StyleSheet.create({
   listArea: {
     flex: 1,
     width: '100%',
-  },
-  footer: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

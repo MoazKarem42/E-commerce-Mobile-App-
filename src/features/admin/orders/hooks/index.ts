@@ -10,6 +10,6 @@ export {
   buildAdminOrdersFilterKey,
   buildAdminOrdersQueryKey,
   useAdminOrderDetailQuery,
-  useAdminOrdersInfiniteQuery,
+  useAdminOrdersListQuery,
 } from './useAdminOrdersQueries';
 export { useAdminOrdersScreen, type UseAdminOrdersScreenResult } from './useAdminOrdersScreen';

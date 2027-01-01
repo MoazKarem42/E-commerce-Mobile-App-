@@ -8,6 +8,8 @@ export interface AdminDashboardCounts {
   ordersCount: number | null;
   customersCount: number | null;
   reviewsCount: number | null;
+  blogsCount: number | null;
+  contactsCount: number | null;
 }
 
 export interface AdminRecentOrderUser {

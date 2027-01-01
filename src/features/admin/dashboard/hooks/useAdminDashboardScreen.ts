@@ -104,6 +104,9 @@ export interface UseAdminDashboardScreenResult {
     openCoupons: () => void;
     openCustomers: () => void;
     openReviews: () => void;
+    openBlogs: () => void;
+    openContent: () => void;
+    openSettings: () => void;
     openAddProduct: () => void;
     openAddCategory: () => void;
     openAddBrand: () => void;
@@ -173,6 +176,18 @@ export function useAdminDashboardScreen(): UseAdminDashboardScreenResult {
     router.push(ROUTES.ADMIN_REVIEWS);
   }, [router]);
 
+  const openBlogs = useCallback(() => {
+    router.push(ROUTES.ADMIN_BLOGS);
+  }, [router]);
+
+  const openContent = useCallback(() => {
+    router.push(ROUTES.ADMIN_CONTENT);
+  }, [router]);
+
+  const openSettings = useCallback(() => {
+    router.push(ROUTES.ADMIN_SETTINGS);
+  }, [router]);
+
   const openAddProduct = useCallback(() => {
     router.push(adminProductFormRoute());
   }, [router]);
@@ -216,6 +231,9 @@ export function useAdminDashboardScreen(): UseAdminDashboardScreenResult {
       openCoupons,
       openCustomers,
       openReviews,
+      openBlogs,
+      openContent,
+      openSettings,
       openAddProduct,
       openAddCategory,
       openAddBrand,

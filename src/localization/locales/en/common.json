@@ -75,7 +75,15 @@
     "discount": "Discount",
     "apply": "Apply",
     "applied": "Applied",
-    "remove": "Remove"
+    "remove": "Remove",
+    "pagination": {
+      "previous": "Previous",
+      "next": "Next",
+      "pageOf": "Page {{page}} of {{totalPages}}",
+      "pageCompact": "{{page}} / {{totalPages}}",
+      "pageOnly": "Page {{page}}",
+      "showingRange": "Showing {{start}}–{{end}} of {{total}}"
+    }
   },
   "errors": {
     "unexpectedTitle": "Something went wrong",
@@ -1013,6 +1021,9 @@
       "products": "Products",
       "categories": "Categories",
       "brands": "Brands",
+      "blogs": "Blogs",
+      "content": "Content",
+      "settings": "Settings",
       "backToStore": "Back to Store",
       "storeButton": "Store",
       "panelEyebrow": "Admin Panel",
@@ -1067,7 +1078,16 @@
       "outOfStock": "Out of stock",
       "itemsCount": "{{count}} items",
       "colorsCount": "{{count}} colors",
-      "noItems": "No items yet"
+      "noItems": "No items yet",
+      "languageSwitchEn": "EN",
+      "languageSwitchAr": "AR",
+      "all": "All",
+      "clear": "Clear",
+      "close": "Close",
+      "back": "Back",
+      "optional": "Optional",
+      "readOnly": "Read-only",
+      "allCategories": "All categories"
     },
     "dashboard": {
       "eyebrow": "Admin · {{name}}",
@@ -1104,7 +1124,11 @@
         "ordersDesc": "Track orders, mark delivered, or cancel",
         "couponsDesc": "Create, edit, and remove discount coupons",
         "customersDesc": "View profiles, update roles, or remove users",
-        "reviewsDesc": "Browse customer reviews and product feedback"
+        "reviewsDesc": "Browse customer reviews and product feedback",
+        "contentAndSettingsTitle": "Content & Settings",
+        "blogsDesc": "Write, edit, filter, and publish journal articles",
+        "contentDesc": "Manage FAQs, About sections, contact messages & legal info",
+        "settingsDesc": "Configure store contact info and app preferences"
       },
       "recentOrders": {
         "title": "Recent Orders",
@@ -1490,6 +1514,236 @@
         "deletedSuccess": "Review deleted successfully."
       }
     },
+    "blogs": {
+      "title": "Blogs",
+      "titleWithCount": "Blogs ({{count}})",
+      "createTitle": "New Article",
+      "editTitle": "Edit Article",
+      "searchPlaceholder": "Search articles by title...",
+      "emptyTitle": "No articles yet",
+      "emptySubtitle": "Create your first blog article to share updates with customers.",
+      "noResultsTitle": "No matching articles",
+      "noResultsSubtitle": "Try another title search or clear the category filter.",
+      "allCategories": "All",
+      "defaultCategory": "General",
+      "deleteTitle": "Delete article?",
+      "deleteMessage": "This will permanently delete \"{{title}}\" from the store journal.",
+      "unknownAuthor": "Store Admin",
+      "fields": {
+        "coverImage": "Cover image",
+        "coverImageHint": "Optional 16:9 image displayed on journal cards and article header.",
+        "title": "Title",
+        "titlePlaceholder": "Enter article title (3–150 chars)",
+        "category": "Category",
+        "categoryPlaceholder": "e.g. Buying Guide",
+        "categoryHelper": "Optional. Defaults to \"General\" if left blank.",
+        "description": "Content",
+        "descriptionPlaceholder": "Write the full article content..."
+      },
+      "actions": {
+        "create": "Publish article",
+        "creating": "Publishing...",
+        "save": "Save changes",
+        "saving": "Saving..."
+      },
+      "toasts": {
+        "created": "Article created successfully.",
+        "updated": "Article updated successfully.",
+        "deleted": "Article deleted successfully."
+      },
+      "errors": {
+        "duplicateTitle": "An article with this title already exists."
+      }
+    },
+    "content": {
+      "hub": {
+        "title": "Content",
+        "subtitle": "Manage FAQs, About Us sections, customer inquiries, and view legal documents.",
+        "editableSection": "Manageable Content",
+        "legalSection": "Legal Documents",
+        "faqsTitle": "FAQs",
+        "faqsSubtitle": "Create, edit, delete, and reorder questions",
+        "aboutTitle": "About Us",
+        "aboutSubtitle": "Edit up to 3 store story sections",
+        "contactTitle": "Contact Messages",
+        "contactSubtitle": "Review, reply to, and manage customer inquiries",
+        "termsTitle": "Terms & Conditions",
+        "termsSubtitle": "App-bundled document (read-only preview)",
+        "privacyTitle": "Privacy Policy",
+        "privacySubtitle": "App-bundled document (read-only preview)",
+        "readOnlyBadge": "Read-only"
+      },
+      "faqs": {
+        "title": "FAQs",
+        "createTitle": "Add FAQ",
+        "editTitle": "Edit FAQ",
+        "emptyTitle": "No FAQs yet",
+        "emptySubtitle": "Add frequently asked questions to help customers quickly.",
+        "orderBadge": "#{{order}}",
+        "moveUp": "Move up",
+        "moveDown": "Move down",
+        "deleteTitle": "Delete FAQ?",
+        "deleteMessage": "This FAQ item will be permanently removed.",
+        "fields": {
+          "question": "Question",
+          "questionPlaceholder": "Enter the question",
+          "answer": "Answer",
+          "answerPlaceholder": "Write a clear, helpful answer...",
+          "order": "Display order",
+          "orderPlaceholder": "0",
+          "orderHelper": "Lower numbers appear first on the customer FAQs screen."
+        },
+        "actions": {
+          "create": "Add FAQ",
+          "creating": "Adding...",
+          "save": "Save FAQ",
+          "saving": "Saving..."
+        },
+        "toasts": {
+          "created": "FAQ added successfully.",
+          "updated": "FAQ updated successfully.",
+          "reordered": "FAQ order updated.",
+          "deleted": "FAQ deleted successfully."
+        }
+      },
+      "about": {
+        "title": "About Us",
+        "slotsBadge": "{{count}} / {{max}}",
+        "infoBanner": "The store displays up to 3 About Us sections. You can edit sections individually, add a missing slot, or save all 3 together.",
+        "sectionLabel": "Section {{index}}",
+        "emptyTitle": "No About sections yet",
+        "emptySubtitle": "Add up to 3 sections describing your store.",
+        "deleteTitle": "Delete section?",
+        "deleteMessage": "Remove \"{{title}}\" from About Us?",
+        "fields": {
+          "title": "Section title",
+          "titlePlaceholder": "Enter title (2–100 chars)",
+          "description": "Description",
+          "descriptionPlaceholder": "Write section details..."
+        },
+        "actions": {
+          "addSection": "Add section",
+          "addingSection": "Adding...",
+          "saveSection": "Save section",
+          "savingSection": "Saving...",
+          "saveAll": "Save all 3 sections",
+          "savingAll": "Saving all..."
+        },
+        "toasts": {
+          "created": "Section added successfully.",
+          "updated": "Section updated successfully.",
+          "savedAll": "All About Us sections saved.",
+          "deleted": "Section deleted successfully."
+        }
+      },
+      "legal": {
+        "termsTitle": "Terms & Conditions",
+        "privacyTitle": "Privacy Policy",
+        "readOnlyBanner": "Terms & Conditions and Privacy Policy are currently app-bundled static documents. No backend CRUD endpoint exists to edit them yet.",
+        "previewSectionTitle": "Current Document Preview",
+        "openCustomerView": "Open Customer Page"
+      },
+      "contact": {
+        "title": "Contact Messages",
+        "titleWithCount": "Contact Messages ({{count}})",
+        "searchPlaceholder": "Search by name, email, subject, or message...",
+        "emptyTitle": "No messages yet",
+        "emptySubtitle": "Customer contact submissions will appear here.",
+        "noResultsTitle": "No matching messages",
+        "noResultsSubtitle": "Try adjusting your search or clearing status filters.",
+        "statusAll": "All",
+        "statusPending": "Pending",
+        "statusInProgress": "In Progress",
+        "statusResolved": "Resolved",
+        "readAll": "All",
+        "readUnread": "Unread",
+        "readRead": "Read",
+        "unreadBadge": "Unread",
+        "readBadge": "Read",
+        "detailTitle": "Message Details",
+        "senderInfo": "Sender Information",
+        "nameLabel": "Name",
+        "emailLabel": "Email",
+        "phoneLabel": "Phone",
+        "linkedAccount": "Linked customer account",
+        "subjectLabel": "Subject",
+        "messageLabel": "Message",
+        "dateLabel": "Received",
+        "statusLabel": "Status",
+        "markAsReadLabel": "Marked as read",
+        "replyLabel": "Admin reply / notes",
+        "replyPlaceholder": "Write a reply or internal resolution note...",
+        "saveChanges": "Save changes",
+        "savingChanges": "Saving...",
+        "deleteMessage": "Delete message",
+        "deleteTitle": "Delete contact message?",
+        "deleteConfirmMessage": "This contact submission will be permanently deleted.",
+        "toasts": {
+          "updated": "Message updated successfully.",
+          "deleted": "Message deleted successfully."
+        }
+      }
+    },
+    "settings": {
+      "hub": {
+        "title": "Settings",
+        "storeSection": "Store Configuration",
+        "storeTitle": "Store Settings",
+        "storeSubtitle": "Email, phone, address, store days & working hours",
+        "contentSection": "Content & Legal",
+        "contentTitle": "Content Hub",
+        "contentSubtitle": "FAQs, About Us, Contact Messages & Legal preview",
+        "appSection": "Device Preferences",
+        "appTitle": "App Settings",
+        "appSubtitle": "Appearance, language & app details",
+        "quickNavSection": "Navigation",
+        "returnToStore": "Return to Customer Store"
+      },
+      "store": {
+        "title": "Store Settings",
+        "scopeBanner": "Only store contact and operating-hour fields (email, phone, address, store days, working hours) are backed by the API. Store name, description, logo, social links, shipping fee, tax rate, currency, payment toggles, maintenance mode, and app version are not exposed by the backend yet.",
+        "fields": {
+          "email": "Support email",
+          "emailPlaceholder": "support@example.com",
+          "phone": "Support phone",
+          "phonePlaceholder": "+20 100 000 0000",
+          "address": "Store address",
+          "addressPlaceholder": "Enter store street address and city...",
+          "storeDays": "Store days",
+          "storeDaysPlaceholder": "e.g. Sat - Thu",
+          "workingHours": "Working hours",
+          "workingHoursPlaceholder": "e.g. 10:00 AM - 10:00 PM"
+        },
+        "saveButton": "Save settings",
+        "savingButton": "Saving...",
+        "dangerZoneTitle": "Reset Settings",
+        "dangerZoneDescription": "Restore all 5 store contact and operating-hour fields to backend defaults.",
+        "resetButton": "Reset to defaults",
+        "resettingButton": "Resetting...",
+        "resetConfirmTitle": "Reset store settings?",
+        "resetConfirmMessage": "This will overwrite your current email, phone, address, store days, and working hours with backend defaults.",
+        "toasts": {
+          "updated": "Store settings saved successfully.",
+          "reset": "Store settings reset to defaults."
+        }
+      },
+      "app": {
+        "title": "App Settings",
+        "appearanceTitle": "Appearance",
+        "appearanceDark": "Dark",
+        "appearanceLight": "Light",
+        "appearanceSystem": "System",
+        "languageTitle": "Language & Direction",
+        "languageEn": "English (LTR)",
+        "languageAr": "العربية (RTL)",
+        "appInfoTitle": "App Information",
+        "appName": "App name",
+        "appVersion": "Version",
+        "environment": "API environment",
+        "currentRole": "Current role",
+        "switchToStore": "Switch to Customer Store"
+      }
+    },
     "validation": {
       "titleRequired": "Product title is required.",
       "titleMin": "Product title must be at least 2 characters.",
@@ -1519,7 +1773,27 @@
       "customerNameMin": "Full name must be at least 2 characters.",
       "customerNameMax": "Full name must be at most 20 characters.",
       "customerEmailInvalid": "Enter a valid email address.",
-      "customerPhoneInvalid": "Enter a valid 11-digit Egyptian phone number starting with 010, 011, 012, or 015."
+      "customerPhoneInvalid": "Enter a valid 11-digit Egyptian phone number starting with 010, 011, 012, or 015.",
+      "blogTitleRequired": "Article title is required.",
+      "blogTitleMin": "Article title must be at least 3 characters.",
+      "blogTitleMax": "Article title must be at most 150 characters.",
+      "blogDescriptionRequired": "Article content is required.",
+      "blogDescriptionMin": "Article content must be at least 10 characters.",
+      "blogCategoryMin": "Category must be at least 2 characters.",
+      "blogCategoryMax": "Category must be at most 50 characters.",
+      "faqQuestionRequired": "Question is required.",
+      "faqAnswerRequired": "Answer is required.",
+      "faqOrderInvalid": "Display order must be a non-negative whole number.",
+      "aboutTitleRequired": "Section title is required.",
+      "aboutTitleMin": "Section title must be at least 2 characters.",
+      "aboutTitleMax": "Section title must be at most 100 characters.",
+      "aboutDescriptionRequired": "Section description is required.",
+      "aboutDescriptionMin": "Section description must be at least 5 characters.",
+      "settingsEmailInvalid": "Enter a valid support email address.",
+      "settingsPhoneRequired": "Support phone number is required.",
+      "settingsAddressRequired": "Store address is required.",
+      "settingsStoreDaysRequired": "Store days are required.",
+      "settingsWorkingHoursRequired": "Working hours are required."
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",

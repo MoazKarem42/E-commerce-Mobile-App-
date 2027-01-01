@@ -1,8 +1,16 @@
 import { Heart, MapPin, ShieldAlert } from 'lucide-react-native';
-import React from 'react';
+import React, { type ComponentRef, useRef } from 'react';
 import { Controller } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  KeyboardAvoidingView,
+  Platform,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  type TextInput,
+  View,
+} from 'react-native';
 
 import { AddressCard } from '@/components/commerce/AddressCard';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
@@ -41,6 +49,8 @@ export function AdminCustomerDetailScreen() {
   const { theme } = useAppTheme();
   const { rowDirection } = useDirection();
   const { t } = useTranslation();
+  const emailInputRef = useRef<ComponentRef<typeof TextInput>>(null);
+  const phoneInputRef = useRef<ComponentRef<typeof TextInput>>(null);
 
   const {
     customer,
@@ -49,6 +59,7 @@ export function AdminCustomerDetailScreen() {
     isSelf,
     isDirty,
     isLoadingDetail,
+    isRefreshing,
     isDetailError,
     detailError,
     isUpdatingProfile,
@@ -107,6 +118,14 @@ export function AdminCustomerDetailScreen() {
           ]}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
+          refreshControl={
+            <RefreshControl
+              refreshing={isRefreshing}
+              onRefresh={handlers.onRefresh}
+              tintColor={theme.colors.accentBrand}
+              colors={[theme.colors.accentBrand]}
+            />
+          }
         >
           {isLoadingDetail ? (
             <AdminCustomerDetailSkeleton />
@@ -248,6 +267,8 @@ export function AdminCustomerDetailScreen() {
                         onBlur={onBlur}
                         autoCapitalize="words"
                         returnKeyType="next"
+                        blurOnSubmit={false}
+                        onSubmitEditing={() => emailInputRef.current?.focus()}
                         editable={!isAnyPending}
                         error={translateAdminValidationMessage(fieldState.error?.message, t)}
                       />
@@ -259,6 +280,7 @@ export function AdminCustomerDetailScreen() {
                     name="email"
                     render={({ field: { onChange, onBlur, value }, fieldState }) => (
                       <AppInput
+                        ref={emailInputRef}
                         label={t('admin.customers.detail.emailLabel')}
                         labelColor="textPrimary"
                         required
@@ -274,6 +296,8 @@ export function AdminCustomerDetailScreen() {
                         autoCapitalize="none"
                         autoCorrect={false}
                         returnKeyType="next"
+                        blurOnSubmit={false}
+                        onSubmitEditing={() => phoneInputRef.current?.focus()}
                         editable={!isAnyPending}
                         error={translateAdminValidationMessage(fieldState.error?.message, t)}
                       />
@@ -285,6 +309,7 @@ export function AdminCustomerDetailScreen() {
                     name="phone"
                     render={({ field: { onChange, onBlur, value }, fieldState }) => (
                       <AppInput
+                        ref={phoneInputRef}
                         label={t('admin.customers.detail.phoneLabel')}
                         labelColor="textPrimary"
                         forceLTR

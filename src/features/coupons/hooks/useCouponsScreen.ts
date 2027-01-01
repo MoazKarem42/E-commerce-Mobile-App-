@@ -1,20 +1,22 @@
 import { useQueryClient } from '@tanstack/react-query';
 import * as Clipboard from 'expo-clipboard';
 import { router } from 'expo-router';
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { type ComponentRef, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import type { ScrollView } from 'react-native';
 
+import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { useToast } from '@/hooks/useToast';
 import { ROUTES } from '@/navigation/routes';
 import { useAuthSession } from '@/navigation/useAuthSession';
 import { queryKeys } from '@/services/query/query-keys';
 import { formatTimestamp } from '@/utils/format';
 
-import { COUPON_COPY_FEEDBACK_MS, isCouponExpiringSoon } from '../constants';
+import { COUPON_COPY_FEEDBACK_MS, COUPONS_DEFAULT_LIMIT, isCouponExpiringSoon } from '../constants';
 import { mapCouponError } from '../services';
 import type { CouponDto } from '../types';
 import { useApplyCouponMutation } from './useCouponsMutations';
-import { useActiveCouponsQuery } from './useCouponsQueries';
+import { useActiveCouponsPageQuery } from './useCouponsQueries';
 
 interface CachedCartCouponShape {
   coupon?: string | null;
@@ -44,14 +46,16 @@ export function useCouponsScreen() {
   const { isAuthenticated, setPendingRedirect } = useAuthSession();
   const queryClient = useQueryClient();
 
-  const couponsQuery = useActiveCouponsQuery();
-  const applyMutation = useApplyCouponMutation();
-
+  const [page, setPage] = useState(DEFAULT_PAGE_NUMBER);
   const [copiedCouponId, setCopiedCouponId] = useState<string | null>(null);
   const [applyingCouponId, setApplyingCouponId] = useState<string | null>(null);
   const [localAppliedCouponId, setLocalAppliedCouponId] = useState<string | null>(null);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  const couponsQuery = useActiveCouponsPageQuery({ page, limit: COUPONS_DEFAULT_LIMIT });
+  const applyMutation = useApplyCouponMutation();
+
+  const scrollViewRef = useRef<ComponentRef<typeof ScrollView> | null>(null);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -67,7 +71,10 @@ export function useCouponsScreen() {
   const appliedCouponId =
     localAppliedCouponId ?? cachedCart?.couponId ?? cachedCart?.coupon ?? null;
 
-  const coupons = useMemo(() => couponsQuery.data ?? [], [couponsQuery.data]);
+  const coupons = useMemo(() => couponsQuery.data?.items ?? [], [couponsQuery.data?.items]);
+  const hasNextPage = couponsQuery.data?.hasNextPage ?? false;
+  const hasPreviousPage = page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = couponsQuery.isPlaceholderData && couponsQuery.isFetching;
   const isInitialLoading = couponsQuery.isLoading && !couponsQuery.data;
   const isError = couponsQuery.isError && !couponsQuery.data;
 
@@ -86,14 +93,25 @@ export function useCouponsScreen() {
     router.replace(ROUTES.HOME);
   }, []);
 
+  const handlePageChange = useCallback((nextPage: number) => {
+    setPage(nextPage);
+    scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+  }, []);
+
   const handleRefresh = useCallback(async () => {
     setIsRefreshing(true);
     try {
-      await couponsQuery.refetch();
+      if (page !== DEFAULT_PAGE_NUMBER) {
+        setPage(DEFAULT_PAGE_NUMBER);
+        scrollViewRef.current?.scrollTo({ y: 0, animated: true });
+        await queryClient.invalidateQueries({ queryKey: queryKeys.coupons.lists() });
+      } else {
+        await couponsQuery.refetch();
+      }
     } finally {
       setIsRefreshing(false);
     }
-  }, [couponsQuery]);
+  }, [couponsQuery, page, queryClient]);
 
   const handleRetry = useCallback(() => {
     void couponsQuery.refetch();
@@ -169,6 +187,12 @@ export function useCouponsScreen() {
 
   return {
     coupons,
+    scrollViewRef,
+    page,
+    pageSize: COUPONS_DEFAULT_LIMIT,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     appliedCouponId,
     copiedCouponId,
     applyingCouponId,
@@ -181,6 +205,7 @@ export function useCouponsScreen() {
     getValidUntilLabel,
     handlers: {
       handleBack,
+      handlePageChange,
       handleRefresh,
       handleRetry,
       handleCopyCoupon,

@@ -75,7 +75,15 @@
     "discount": "خصم",
     "apply": "تطبيق",
     "applied": "تم التطبيق",
-    "remove": "حذف"
+    "remove": "حذف",
+    "pagination": {
+      "previous": "السابق",
+      "next": "التالي",
+      "pageOf": "صفحة {{page}} من {{totalPages}}",
+      "pageCompact": "{{page}} / {{totalPages}}",
+      "pageOnly": "صفحة {{page}}",
+      "showingRange": "عرض {{start}}–{{end}} من {{total}}"
+    }
   },
   "errors": {
     "unexpectedTitle": "حدث خطأ غير متوقع",
@@ -1013,6 +1021,9 @@
       "products": "المنتجات",
       "categories": "الأقسام",
       "brands": "العلامات",
+      "blogs": "المدونة",
+      "content": "المحتوى",
+      "settings": "الإعدادات",
       "backToStore": "العودة للمتجر",
       "storeButton": "المتجر",
       "panelEyebrow": "لوحة الإدارة",
@@ -1067,7 +1078,16 @@
       "outOfStock": "نفد من المخزون",
       "itemsCount": "{{count}} عناصر",
       "colorsCount": "{{count}} ألوان",
-      "noItems": "لا توجد عناصر بعد"
+      "noItems": "لا توجد عناصر بعد",
+      "languageSwitchEn": "EN",
+      "languageSwitchAr": "AR",
+      "all": "الكل",
+      "clear": "مسح",
+      "close": "إغلاق",
+      "back": "رجوع",
+      "optional": "اختياري",
+      "readOnly": "للعرض فقط",
+      "allCategories": "كل التصنيفات"
     },
     "dashboard": {
       "eyebrow": "الإدارة · {{name}}",
@@ -1104,7 +1124,11 @@
         "ordersDesc": "متابعة الطلبات وتحديث التوصيل أو الإلغاء",
         "couponsDesc": "إنشاء وتعديل وحذف قسائم الخصم",
         "customersDesc": "عرض الحسابات وتعديل الأدوار أو حذف المستخدمين",
-        "reviewsDesc": "استعراض تقييمات العملاء وآراء المنتجات"
+        "reviewsDesc": "استعراض تقييمات العملاء وآراء المنتجات",
+        "contentAndSettingsTitle": "المحتوى والإعدادات",
+        "blogsDesc": "إنشاء وتعديل وتصفية وحذف مقالات المدونة",
+        "contentDesc": "إدارة الأسئلة الشائعة وعن المتجر والرسائل والسياسات",
+        "settingsDesc": "تحديث بيانات التواصل للمتجر وتفضيلات التطبيق"
       },
       "recentOrders": {
         "title": "أحدث الطلبات",
@@ -1490,6 +1514,236 @@
         "deletedSuccess": "تم حذف التقييم بنجاح."
       }
     },
+    "blogs": {
+      "title": "المدونة",
+      "titleWithCount": "المدونة ({{count}})",
+      "createTitle": "مقال جديد",
+      "editTitle": "تعديل المقال",
+      "searchPlaceholder": "ابحث في المقالات بالعنوان...",
+      "emptyTitle": "لا توجد مقالات بعد",
+      "emptySubtitle": "أنشئ أول مقال لمشاركة الأخبار والنصائح مع العملاء.",
+      "noResultsTitle": "لا توجد مقالات مطابقة",
+      "noResultsSubtitle": "جرّب البحث بعنوان آخر أو امسح فلتر التصنيف.",
+      "allCategories": "الكل",
+      "defaultCategory": "عام",
+      "deleteTitle": "حذف المقال؟",
+      "deleteMessage": "سيتم حذف المقال \"{{title}}\" نهائياً من المجلة.",
+      "unknownAuthor": "إدارة المتجر",
+      "fields": {
+        "coverImage": "صورة الغلاف",
+        "coverImageHint": "صورة اختيارية بنسبة 16:9 تظهر في البطاقات وأعلى المقال.",
+        "title": "العنوان",
+        "titlePlaceholder": "أدخل عنوان المقال (3–150 حرفاً)",
+        "category": "التصنيف",
+        "categoryPlaceholder": "مثال: دليل الشراء",
+        "categoryHelper": "اختياري. يُعيّن تلقائياً إلى \"عام\" عند تركه فارغاً.",
+        "description": "المحتوى",
+        "descriptionPlaceholder": "اكتب محتوى المقال كاملاً..."
+      },
+      "actions": {
+        "create": "نشر المقال",
+        "creating": "جاري النشر...",
+        "save": "حفظ التعديلات",
+        "saving": "جاري الحفظ..."
+      },
+      "toasts": {
+        "created": "تم إنشاء المقال بنجاح.",
+        "updated": "تم تحديث المقال بنجاح.",
+        "deleted": "تم حذف المقال بنجاح."
+      },
+      "errors": {
+        "duplicateTitle": "يوجد مقال بهذا العنوان بالفعل."
+      }
+    },
+    "content": {
+      "hub": {
+        "title": "المحتوى",
+        "subtitle": "إدارة الأسئلة الشائعة وأقسام عن المتجر ورسائل العملاء وعرض السياسات.",
+        "editableSection": "محتوى قابل للإدارة",
+        "legalSection": "المستندات القانونية",
+        "faqsTitle": "الأسئلة الشائعة",
+        "faqsSubtitle": "إضافة وتعديل وحذف وترتيب الأسئلة",
+        "aboutTitle": "عن المتجر",
+        "aboutSubtitle": "تعديل حتى 3 أقسام تعريفية للمتجر",
+        "contactTitle": "رسائل التواصل",
+        "contactSubtitle": "مراجعة رسائل العملاء والرد عليها وإدارتها",
+        "termsTitle": "الشروط والأحكام",
+        "termsSubtitle": "مستند مضمّن بالتطبيق (معاينة فقط)",
+        "privacyTitle": "سياسة الخصوصية",
+        "privacySubtitle": "مستند مضمّن بالتطبيق (معاينة فقط)",
+        "readOnlyBadge": "للعرض فقط"
+      },
+      "faqs": {
+        "title": "الأسئلة الشائعة",
+        "createTitle": "إضافة سؤال",
+        "editTitle": "تعديل السؤال",
+        "emptyTitle": "لا توجد أسئلة شائعة بعد",
+        "emptySubtitle": "أضف الأسئلة المتكررة لمساعدة العملاء بسرعة.",
+        "orderBadge": "#{{order}}",
+        "moveUp": "تحريك لأعلى",
+        "moveDown": "تحريك لأسفل",
+        "deleteTitle": "حذف السؤال؟",
+        "deleteMessage": "سيتم حذف هذا السؤال الشائع نهائياً.",
+        "fields": {
+          "question": "السؤال",
+          "questionPlaceholder": "أدخل السؤال",
+          "answer": "الإجابة",
+          "answerPlaceholder": "اكتب إجابة واضحة ومفيدة...",
+          "order": "ترتيب العرض",
+          "orderPlaceholder": "0",
+          "orderHelper": "الأرقام الأصغر تظهر أولاً في صفحة الأسئلة الشائعة للعملاء."
+        },
+        "actions": {
+          "create": "إضافة السؤال",
+          "creating": "جاري الإضافة...",
+          "save": "حفظ السؤال",
+          "saving": "جاري الحفظ..."
+        },
+        "toasts": {
+          "created": "تمت إضافة السؤال بنجاح.",
+          "updated": "تم تحديث السؤال بنجاح.",
+          "reordered": "تم تحديث ترتيب الأسئلة.",
+          "deleted": "تم حذف السؤال بنجاح."
+        }
+      },
+      "about": {
+        "title": "عن المتجر",
+        "slotsBadge": "{{count}} / {{max}}",
+        "infoBanner": "يعرض المتجر حتى 3 أقسام تعريفية. يمكنك تعديل كل قسم على حدة أو إضافة قسم ناقص أو حفظ الأقسام الثلاثة معاً.",
+        "sectionLabel": "القسم {{index}}",
+        "emptyTitle": "لا توجد أقسام تعريفية بعد",
+        "emptySubtitle": "أضف حتى 3 أقسام للتعريف بمتجرك.",
+        "deleteTitle": "حذف القسم؟",
+        "deleteMessage": "هل تريد إزالة \"{{title}}\" من صفحة عن المتجر؟",
+        "fields": {
+          "title": "عنوان القسم",
+          "titlePlaceholder": "أدخل العنوان (2–100 حرف)",
+          "description": "الوصف",
+          "descriptionPlaceholder": "اكتب تفاصيل القسم..."
+        },
+        "actions": {
+          "addSection": "إضافة قسم",
+          "addingSection": "جاري الإضافة...",
+          "saveSection": "حفظ القسم",
+          "savingSection": "جاري الحفظ...",
+          "saveAll": "حفظ الأقسام الثلاثة",
+          "savingAll": "جاري حفظ الكل..."
+        },
+        "toasts": {
+          "created": "تمت إضافة القسم بنجاح.",
+          "updated": "تم تحديث القسم بنجاح.",
+          "savedAll": "تم حفظ جميع أقسام عن المتجر.",
+          "deleted": "تم حذف القسم بنجاح."
+        }
+      },
+      "legal": {
+        "termsTitle": "الشروط والأحكام",
+        "privacyTitle": "سياسة الخصوصية",
+        "readOnlyBanner": "تُخزّن الشروط والأحكام وسياسة الخصوصية حالياً كمستندات ثابتة داخل التطبيق ولا يوجد لها مسار تعديل في الخادم بعد.",
+        "previewSectionTitle": "معاينة المستند الحالي",
+        "openCustomerView": "فتح صفحة العملاء"
+      },
+      "contact": {
+        "title": "رسائل التواصل",
+        "titleWithCount": "رسائل التواصل ({{count}})",
+        "searchPlaceholder": "ابحث بالاسم أو البريد أو الموضوع أو الرسالة...",
+        "emptyTitle": "لا توجد رسائل بعد",
+        "emptySubtitle": "ستظهر رسائل العملاء الواردة هنا.",
+        "noResultsTitle": "لا توجد رسائل مطابقة",
+        "noResultsSubtitle": "جرّب تعديل البحث أو مسح فلاتر الحالة.",
+        "statusAll": "الكل",
+        "statusPending": "قيد الانتظار",
+        "statusInProgress": "قيد المعالجة",
+        "statusResolved": "تم الحل",
+        "readAll": "الكل",
+        "readUnread": "غير مقروءة",
+        "readRead": "مقروءة",
+        "unreadBadge": "غير مقروءة",
+        "readBadge": "مقروءة",
+        "detailTitle": "تفاصيل الرسالة",
+        "senderInfo": "بيانات المرسل",
+        "nameLabel": "الاسم",
+        "emailLabel": "البريد الإلكتروني",
+        "phoneLabel": "الهاتف",
+        "linkedAccount": "حساب عميل مرتبط",
+        "subjectLabel": "الموضوع",
+        "messageLabel": "الرسالة",
+        "dateLabel": "تاريخ الاستلام",
+        "statusLabel": "الحالة",
+        "markAsReadLabel": "معلّم كمقروء",
+        "replyLabel": "رد الإدارة / ملاحظات",
+        "replyPlaceholder": "اكتب رداً أو ملاحظة داخلية للمتابعة...",
+        "saveChanges": "حفظ التغييرات",
+        "savingChanges": "جاري الحفظ...",
+        "deleteMessage": "حذف الرسالة",
+        "deleteTitle": "حذف رسالة التواصل؟",
+        "deleteConfirmMessage": "سيتم حذف هذه الرسالة نهائياً.",
+        "toasts": {
+          "updated": "تم تحديث الرسالة بنجاح.",
+          "deleted": "تم حذف الرسالة بنجاح."
+        }
+      }
+    },
+    "settings": {
+      "hub": {
+        "title": "الإعدادات",
+        "storeSection": "إعدادات المتجر",
+        "storeTitle": "بيانات المتجر",
+        "storeSubtitle": "البريد والهاتف والعنوان وأيام وساعات العمل",
+        "contentSection": "المحتوى والسياسات",
+        "contentTitle": "مركز المحتوى",
+        "contentSubtitle": "الأسئلة الشائعة وعن المتجر والرسائل ومعاينة السياسات",
+        "appSection": "تفضيلات الجهاز",
+        "appTitle": "إعدادات التطبيق",
+        "appSubtitle": "المظهر واللغة ومعلومات التطبيق",
+        "quickNavSection": "التنقل",
+        "returnToStore": "العودة إلى متجر العملاء"
+      },
+      "store": {
+        "title": "إعدادات المتجر",
+        "scopeBanner": "يدعم الخادم حالياً حقول التواصل وساعات العمل فقط (البريد، الهاتف، العنوان، أيام العمل، ساعات العمل). اسم المتجر والوصف والشعار وروابط التواصل ورسوم الشحن والضريبة والعملة وخيارات الدفع ووضع الصيانة وإصدار التطبيق غير متاحة عبر الخادم بعد.",
+        "fields": {
+          "email": "بريد الدعم",
+          "emailPlaceholder": "support@example.com",
+          "phone": "هاتف الدعم",
+          "phonePlaceholder": "+20 100 000 0000",
+          "address": "عنوان المتجر",
+          "addressPlaceholder": "أدخل عنوان المتجر والمدينة...",
+          "storeDays": "أيام العمل",
+          "storeDaysPlaceholder": "مثال: السبت - الخميس",
+          "workingHours": "ساعات العمل",
+          "workingHoursPlaceholder": "مثال: 10:00 AM - 10:00 PM"
+        },
+        "saveButton": "حفظ الإعدادات",
+        "savingButton": "جاري الحفظ...",
+        "dangerZoneTitle": "إعادة ضبط الإعدادات",
+        "dangerZoneDescription": "استعادة جميع حقول التواصل وساعات العمل الخمسة إلى القيم الافتراضية بالخادم.",
+        "resetButton": "إعادة الضبط للافتراضي",
+        "resettingButton": "جاري إعادة الضبط...",
+        "resetConfirmTitle": "إعادة ضبط إعدادات المتجر؟",
+        "resetConfirmMessage": "سيؤدي ذلك إلى استبدال البريد والهاتف والعنوان وأيام وساعات العمل بالقيم الافتراضية للخادم.",
+        "toasts": {
+          "updated": "تم حفظ إعدادات المتجر بنجاح.",
+          "reset": "تمت إعادة ضبط إعدادات المتجر."
+        }
+      },
+      "app": {
+        "title": "إعدادات التطبيق",
+        "appearanceTitle": "المظهر",
+        "appearanceDark": "داكن",
+        "appearanceLight": "فاتح",
+        "appearanceSystem": "النظام",
+        "languageTitle": "اللغة والاتجاه",
+        "languageEn": "English (LTR)",
+        "languageAr": "العربية (RTL)",
+        "appInfoTitle": "معلومات التطبيق",
+        "appName": "اسم التطبيق",
+        "appVersion": "الإصدار",
+        "environment": "بيئة الخادم",
+        "currentRole": "الدور الحالي",
+        "switchToStore": "الانتقال إلى متجر العملاء"
+      }
+    },
     "validation": {
       "titleRequired": "اسم المنتج مطلوب.",
       "titleMin": "يجب أن لا يقل اسم المنتج عن حرفين.",
@@ -1519,7 +1773,27 @@
       "customerNameMin": "يجب أن لا يقل الاسم الكامل عن حرفين.",
       "customerNameMax": "يجب أن لا يزيد الاسم الكامل عن 20 حرفاً.",
       "customerEmailInvalid": "أدخل بريداً إلكترونياً صالحاً.",
-      "customerPhoneInvalid": "أدخل رقم هاتف مصري صحيحاً من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015."
+      "customerPhoneInvalid": "أدخل رقم هاتف مصري صحيحاً من 11 رقماً يبدأ بـ 010 أو 011 أو 012 أو 015.",
+      "blogTitleRequired": "عنوان المقال مطلوب.",
+      "blogTitleMin": "يجب أن لا يقل عنوان المقال عن 3 أحرف.",
+      "blogTitleMax": "يجب أن لا يزيد عنوان المقال عن 150 حرفاً.",
+      "blogDescriptionRequired": "محتوى المقال مطلوب.",
+      "blogDescriptionMin": "يجب أن لا يقل محتوى المقال عن 10 أحرف.",
+      "blogCategoryMin": "يجب أن لا يقل التصنيف عن حرفين.",
+      "blogCategoryMax": "يجب أن لا يزيد التصنيف عن 50 حرفاً.",
+      "faqQuestionRequired": "السؤال مطلوب.",
+      "faqAnswerRequired": "الإجابة مطلوبة.",
+      "faqOrderInvalid": "يجب أن يكون ترتيب العرض عدداً صحيحاً غير سالب.",
+      "aboutTitleRequired": "عنوان القسم مطلوب.",
+      "aboutTitleMin": "يجب أن لا يقل عنوان القسم عن حرفين.",
+      "aboutTitleMax": "يجب أن لا يزيد عنوان القسم عن 100 حرف.",
+      "aboutDescriptionRequired": "وصف القسم مطلوب.",
+      "aboutDescriptionMin": "يجب أن لا يقل وصف القسم عن 5 أحرف.",
+      "settingsEmailInvalid": "أدخل بريد دعم إلكتروني صالحاً.",
+      "settingsPhoneRequired": "رقم هاتف الدعم مطلوب.",
+      "settingsAddressRequired": "عنوان المتجر مطلوب.",
+      "settingsStoreDaysRequired": "أيام العمل مطلوبة.",
+      "settingsWorkingHoursRequired": "ساعات العمل مطلوبة."
     },
     "errors": {
       "generic": "حدث خطأ ما. يرجى المحاولة مرة أخرى.",

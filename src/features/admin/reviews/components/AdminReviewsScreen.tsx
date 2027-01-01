@@ -8,11 +8,9 @@ import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
 import { InlineBanner } from '@/components/feedback/InlineBanner';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { AppBadge } from '@/components/ui/AppBadge';
 import { FilterChip } from '@/components/ui/FilterChip';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminHeader, AdminSelectField } from '@/features/admin/shared';
+import { AdminHeader, AdminPaginationBar, AdminSelectField } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
 import { useDirection } from '@/hooks/useDirection';
 import { ScreenContainer } from '@/layouts/ScreenContainer';
@@ -28,8 +26,16 @@ export function AdminReviewsScreen() {
   const { rowDirection } = useDirection();
   const { t } = useTranslation();
   const {
+    listRef,
     reviews,
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
     totalCount,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     selectedProductId,
     selectedProductLabel,
     productOptions,
@@ -38,9 +44,12 @@ export function AdminReviewsScreen() {
     isInitialLoading,
     isErrorState,
     isRefreshing,
-    isFetchingNextPage,
     error,
     selectedReviewId,
+    selectedReview,
+    isDetailLoading,
+    isDetailError,
+    detailError,
     reviewToDelete,
     isDeleting,
     isOwnReview,
@@ -103,18 +112,6 @@ export function AdminReviewsScreen() {
     );
   }, [handlers.onClearProductFilter, isFiltered, t]);
 
-  const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) {
-      return null;
-    }
-
-    return (
-      <View style={[styles.footer, { paddingVertical: theme.spacing.lg }]}>
-        <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-      </View>
-    );
-  }, [isFetchingNextPage, t, theme.spacing.lg]);
-
   const countBadge =
     totalCount !== undefined ? (
       <AppBadge
@@ -133,6 +130,7 @@ export function AdminReviewsScreen() {
     >
       <AdminHeader
         variant="subpage"
+        eyebrow={t('admin.nav.managementEyebrow')}
         title={t('admin.reviews.title')}
         onBackPress={handlers.onBack}
         rightSlot={countBadge}
@@ -189,11 +187,10 @@ export function AdminReviewsScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={reviews}
             renderItem={renderItem}
             keyExtractor={keyExtractor}
-            onEndReached={handlers.onEndReached}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
             keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
@@ -209,13 +206,30 @@ export function AdminReviewsScreen() {
               />
             }
             ListEmptyComponent={renderEmpty}
-            ListFooterComponent={renderFooter}
           />
         )}
       </View>
 
+      {!isInitialLoading && !isErrorState ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
+
       <AdminReviewDetailSheet
-        reviewId={selectedReviewId}
+        visible={selectedReviewId !== null}
+        review={selectedReview}
+        isLoading={isDetailLoading}
+        isError={isDetailError}
+        error={detailError}
+        onRetry={handlers.onRetryDetail}
         onClose={handlers.onCloseDetails}
         isOwnReview={isOwnReview}
         getAuthorName={getAuthorName}
@@ -252,10 +266,5 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     width: '100%',
-  },
-  footer: {
-    width: '100%',
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

@@ -1,14 +1,6 @@
-import {
-  type InfiniteData,
-  keepPreviousData,
-  useInfiniteQuery,
-  type UseInfiniteQueryResult,
-  useQuery,
-  type UseQueryResult,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery, type UseQueryResult } from '@tanstack/react-query';
 
 import { DEFAULT_PAGE_LIMIT, DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
-import { getNextPageParamFromMeta } from '@/services/query/pagination';
 import { queryKeys } from '@/services/query/query-keys';
 import type { PaginatedResponse } from '@/types/common';
 
@@ -16,43 +8,35 @@ import { ADMIN_BRANDS_QUERY_TIMINGS } from '../constants';
 import { adminBrandsService } from '../services';
 import type { AdminBrandsListParams, BrandDto } from '../types';
 
-export type AdminInfiniteBrandsParams = Omit<AdminBrandsListParams, 'page'>;
-
-function normalizeParams(params?: AdminInfiniteBrandsParams): Record<string, unknown> {
+function normalizeParams(params?: AdminBrandsListParams): Record<string, unknown> {
   const search = params?.search?.trim();
   return {
+    page: params?.page ?? DEFAULT_PAGE_NUMBER,
     limit: params?.limit ?? DEFAULT_PAGE_LIMIT,
     ...(search ? { search } : {}),
   };
 }
 
-export function getAdminInfiniteBrandsQueryKey(params?: AdminInfiniteBrandsParams) {
-  return queryKeys.brands.infinite(normalizeParams(params));
+export function getAdminBrandsListQueryKey(params?: AdminBrandsListParams) {
+  return queryKeys.brands.list(normalizeParams(params));
 }
 
-export function useAdminInfiniteBrandsQuery(
-  params?: AdminInfiniteBrandsParams,
-): UseInfiniteQueryResult<InfiniteData<PaginatedResponse<BrandDto>, number>> {
+export function useAdminBrandsListQuery(
+  params?: AdminBrandsListParams,
+): UseQueryResult<PaginatedResponse<BrandDto>, Error> {
+  const page = params?.page ?? DEFAULT_PAGE_NUMBER;
   const limit = params?.limit ?? DEFAULT_PAGE_LIMIT;
   const search = params?.search?.trim() || undefined;
-  const normalized = normalizeParams({ limit, search });
+  const normalized = normalizeParams({ page, limit, search });
 
-  return useInfiniteQuery<
-    PaginatedResponse<BrandDto>,
-    Error,
-    InfiniteData<PaginatedResponse<BrandDto>, number>,
-    ReturnType<typeof queryKeys.brands.infinite>,
-    number
-  >({
-    queryKey: queryKeys.brands.infinite(normalized),
-    initialPageParam: DEFAULT_PAGE_NUMBER,
-    queryFn: ({ pageParam }) =>
+  return useQuery<PaginatedResponse<BrandDto>, Error>({
+    queryKey: queryKeys.brands.list(normalized),
+    queryFn: () =>
       adminBrandsService.list({
-        page: pageParam,
+        page,
         limit,
         search,
       }),
-    getNextPageParam: getNextPageParamFromMeta,
     placeholderData: keepPreviousData,
     staleTime: ADMIN_BRANDS_QUERY_TIMINGS.STALE_TIME_MS,
     gcTime: ADMIN_BRANDS_QUERY_TIMINGS.GC_TIME_MS,

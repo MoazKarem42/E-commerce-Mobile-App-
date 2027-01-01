@@ -38,6 +38,26 @@ export function translateAdminValidationMessage(
     case 'admin.validation.customerNameMax':
     case 'admin.validation.customerEmailInvalid':
     case 'admin.validation.customerPhoneInvalid':
+    case 'admin.validation.blogTitleRequired':
+    case 'admin.validation.blogTitleMin':
+    case 'admin.validation.blogTitleMax':
+    case 'admin.validation.blogDescriptionRequired':
+    case 'admin.validation.blogDescriptionMin':
+    case 'admin.validation.blogCategoryMin':
+    case 'admin.validation.blogCategoryMax':
+    case 'admin.validation.faqQuestionRequired':
+    case 'admin.validation.faqAnswerRequired':
+    case 'admin.validation.faqOrderInvalid':
+    case 'admin.validation.aboutTitleRequired':
+    case 'admin.validation.aboutTitleMin':
+    case 'admin.validation.aboutTitleMax':
+    case 'admin.validation.aboutDescriptionRequired':
+    case 'admin.validation.aboutDescriptionMin':
+    case 'admin.validation.settingsEmailInvalid':
+    case 'admin.validation.settingsPhoneRequired':
+    case 'admin.validation.settingsAddressRequired':
+    case 'admin.validation.settingsStoreDaysRequired':
+    case 'admin.validation.settingsWorkingHoursRequired':
       return t(message);
     default:
       return message;

@@ -1,6 +1,7 @@
 export {
   applyCouponToCart,
   getActiveCoupons,
+  getActiveCouponsPage,
   getCouponById,
   getCoupons,
   removeCouponFromCart,

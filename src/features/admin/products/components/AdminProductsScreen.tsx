@@ -7,14 +7,12 @@ import { RefreshControl, StyleSheet, View } from 'react-native';
 import { ConfirmationDialog } from '@/components/feedback/ConfirmationDialog';
 import { EmptyState } from '@/components/feedback/EmptyState';
 import { ErrorState } from '@/components/feedback/ErrorState';
-import { LoadingIndicator } from '@/components/feedback/LoadingIndicator';
 import { SearchInput } from '@/components/forms/SearchInput';
 import { IconButton } from '@/components/ui/IconButton';
-import { DEFAULT_END_REACHED_THRESHOLD } from '@/constants/pagination';
-import { AdminBottomNav, AdminHeader } from '@/features/admin/shared';
+import { AdminBottomNav, AdminHeader, AdminPaginationBar } from '@/features/admin/shared';
 import type { ProductListItemDto } from '@/features/products';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useDirection } from '@/hooks/useDirection';
+import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { useAdminProductsScreen } from '../hooks';
 import { AdminProductRow } from './AdminProductRow';
@@ -23,17 +21,24 @@ import { AdminProductsSkeleton } from './AdminProductsSkeleton';
 
 export function AdminProductsScreen() {
   const { theme } = useAppTheme();
-  const { direction } = useDirection();
   const { t } = useTranslation();
 
   const {
+    listRef,
     searchInput,
     filters,
     activeFilterCount,
     hasSearchOrFilters,
     isFilterSheetOpen,
     items,
+    page,
+    pageSize,
+    totalPages,
+    totalItems,
     totalCount,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     categoryOptions,
     brandOptions,
     categoryNameById,
@@ -42,7 +47,6 @@ export function AdminProductsScreen() {
     isBrandsLoading,
     isInitialLoading,
     isRefreshing,
-    isFetchingNextPage,
     isErrorState,
     errorMessage,
     productToDelete,
@@ -72,17 +76,6 @@ export function AdminProductsScreen() {
       theme.spacing.listGap,
     ],
   );
-
-  const renderFooter = useCallback(() => {
-    if (!isFetchingNextPage) {
-      return null;
-    }
-    return (
-      <View style={{ paddingVertical: theme.spacing.lg }}>
-        <LoadingIndicator size="sm" label={t('admin.common.loadingMore')} />
-      </View>
-    );
-  }, [isFetchingNextPage, t, theme.spacing.lg]);
 
   const renderEmpty = useCallback(() => {
     if (hasSearchOrFilters) {
@@ -118,14 +111,11 @@ export function AdminProductsScreen() {
       : t('admin.products.title');
 
   return (
-    <View
-      style={[
-        styles.root,
-        {
-          backgroundColor: theme.colors.backgroundSecondary,
-          direction,
-        },
-      ]}
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['left', 'right']}
     >
       <AdminHeader
         variant="tab"
@@ -189,13 +179,12 @@ export function AdminProductsScreen() {
           </View>
         ) : (
           <FlashList
+            ref={listRef}
             data={items}
             keyExtractor={keyExtractor}
             renderItem={renderItem}
-            ListFooterComponent={renderFooter}
             ListEmptyComponent={renderEmpty}
-            onEndReached={handlers.onLoadMore}
-            onEndReachedThreshold={DEFAULT_END_REACHED_THRESHOLD}
+            keyboardShouldPersistTaps="handled"
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{
               paddingHorizontal: theme.spacing.screenPadding,
@@ -212,6 +201,19 @@ export function AdminProductsScreen() {
           />
         )}
       </View>
+
+      {!isInitialLoading && !isErrorState ? (
+        <AdminPaginationBar
+          page={page}
+          totalPages={totalPages}
+          totalItems={totalItems}
+          pageSize={pageSize}
+          hasNextPage={hasNextPage}
+          hasPreviousPage={hasPreviousPage}
+          isLoading={isFetchingPage}
+          onPageChange={handlers.onPageChange}
+        />
+      ) : null}
 
       <AdminBottomNav activeTab="products" />
 
@@ -238,14 +240,11 @@ export function AdminProductsScreen() {
         onConfirm={handlers.onConfirmDelete}
         onCancel={handlers.onCancelDelete}
       />
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
   searchRow: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,9 +1,4 @@
-import {
-  type InfiniteData,
-  keepPreviousData,
-  useInfiniteQuery,
-  useQuery,
-} from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 
 import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { brandsService, type BrandDto } from '@/features/brands';
@@ -13,7 +8,6 @@ import {
   type ProductDetailDto,
   type ProductListItemDto,
 } from '@/features/products';
-import { getNextPageParamFromMeta } from '@/services/query/pagination';
 import { queryKeys } from '@/services/query/query-keys';
 import type { PaginatedResponse } from '@/types/common';
 
@@ -21,35 +15,16 @@ import { ADMIN_PRODUCTS_DEFAULTS } from '../constants';
 import { adminProductsService } from '../services';
 import type { AdminProductsListParams } from '../types';
 
-function buildAdminProductsFilterKey(
-  params?: Omit<AdminProductsListParams, 'page'>,
-): Omit<AdminProductsListParams, 'page'> {
+export function useAdminProductsListQuery(params?: AdminProductsListParams) {
   const normalized = normalizeProductListParams({
     ...params,
+    page: params?.page ?? DEFAULT_PAGE_NUMBER,
     limit: params?.limit ?? ADMIN_PRODUCTS_DEFAULTS.PAGE_LIMIT,
   });
-  const { page: _ignoredPage, ...filterKey } = normalized;
-  return filterKey;
-}
 
-export function useAdminInfiniteProductsQuery(params?: Omit<AdminProductsListParams, 'page'>) {
-  const filterKey = buildAdminProductsFilterKey(params);
-
-  return useInfiniteQuery<
-    PaginatedResponse<ProductListItemDto>,
-    Error,
-    InfiniteData<PaginatedResponse<ProductListItemDto>, number>,
-    ReturnType<typeof queryKeys.products.infinite>,
-    number
-  >({
-    queryKey: queryKeys.products.infinite(filterKey as Record<string, unknown>),
-    initialPageParam: DEFAULT_PAGE_NUMBER,
-    queryFn: ({ pageParam }) =>
-      adminProductsService.list({
-        ...filterKey,
-        page: pageParam,
-      }),
-    getNextPageParam: getNextPageParamFromMeta,
+  return useQuery<PaginatedResponse<ProductListItemDto>, Error>({
+    queryKey: queryKeys.products.list(normalized as Record<string, unknown>),
+    queryFn: () => adminProductsService.list(normalized),
     placeholderData: keepPreviousData,
     staleTime: ADMIN_PRODUCTS_DEFAULTS.STALE_TIME_LIST_MS,
     gcTime: ADMIN_PRODUCTS_DEFAULTS.GC_TIME_MS,

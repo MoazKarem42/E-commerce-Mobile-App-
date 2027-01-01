@@ -2,6 +2,7 @@ import { Package, PackageX } from 'lucide-react-native';
 import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { RefreshControl, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { OrderSummaryCard } from '@/components/commerce/OrderSummaryCard';
 import { PriceDisplay } from '@/components/commerce/PriceDisplay';
@@ -19,7 +20,7 @@ import { AppText } from '@/components/ui/AppText';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { AdminHeader } from '@/features/admin/shared';
 import { useAppTheme } from '@/hooks/useAppTheme';
-import { useDirection } from '@/hooks/useDirection';
+import { ScreenContainer } from '@/layouts/ScreenContainer';
 
 import { useAdminOrderDetailScreen } from '../hooks';
 import { AdminOrderDetailSkeleton } from './AdminOrderDetailSkeleton';
@@ -42,8 +43,8 @@ function renderLtrValue(value: string) {
 
 export function AdminOrderDetailScreen() {
   const { theme } = useAppTheme();
-  const { direction } = useDirection();
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
 
   const {
     order,
@@ -79,14 +80,11 @@ export function AdminOrderDetailScreen() {
   } = useAdminOrderDetailScreen();
 
   return (
-    <View
-      style={[
-        styles.root,
-        {
-          backgroundColor: theme.colors.backgroundSecondary,
-          direction,
-        },
-      ]}
+    <ScreenContainer
+      scroll={false}
+      padded={false}
+      backgroundVariant="primary"
+      edges={['left', 'right']}
     >
       <AdminHeader
         variant="subpage"
@@ -100,7 +98,7 @@ export function AdminOrderDetailScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             padding: theme.spacing.screenPadding,
-            paddingBottom: theme.spacing.xxxl,
+            paddingBottom: theme.spacing.xxxl + insets.bottom,
           }}
         >
           <AdminOrderDetailSkeleton />
@@ -131,7 +129,7 @@ export function AdminOrderDetailScreen() {
           showsVerticalScrollIndicator={false}
           contentContainerStyle={{
             padding: theme.spacing.screenPadding,
-            paddingBottom: theme.spacing.xxxl,
+            paddingBottom: theme.spacing.xxxl + insets.bottom,
             gap: theme.spacing.lg,
           }}
           refreshControl={
@@ -361,14 +359,11 @@ export function AdminOrderDetailScreen() {
         onConfirm={handlers.onConfirmCancel}
         onCancel={handlers.onCloseCancelDialog}
       />
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  root: {
-    flex: 1,
-  },
   scroll: {
     flex: 1,
   },

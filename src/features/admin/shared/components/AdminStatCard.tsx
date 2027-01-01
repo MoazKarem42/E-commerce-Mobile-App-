@@ -50,8 +50,8 @@ export function AdminStatCard({
 
       {loading ? (
         <View style={{ gap: theme.spacing.xs }}>
-          <Skeleton width="48%" height={28} radius="xs" />
-          <Skeleton width="72%" height={14} radius="xs" />
+          <Skeleton width="48%" height={theme.spacing.xl + theme.spacing.xs} radius="xs" />
+          <Skeleton width="72%" height={theme.spacing.md + theme.spacing.xxs} radius="xs" />
         </View>
       ) : (
         <View style={{ gap: theme.spacing.xxs }}>

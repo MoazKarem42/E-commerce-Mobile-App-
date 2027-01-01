@@ -101,7 +101,7 @@ export function useAdminOrderDetailScreen(): UseAdminOrderDetailScreenResult {
     : t('admin.orders.detailTitle');
 
   const status: OrderStatus = order ? getOrderStatus(order) : 'pending';
-  const statusLabel = t(ADMIN_ORDER_STATUS_LABEL_KEY[status] as never);
+  const statusLabel = t(ADMIN_ORDER_STATUS_LABEL_KEY[status]);
   const statusTone = ADMIN_ORDER_STATUS_TONE[status];
 
   const paymentStatusLabel = order?.isPaid
@@ -200,7 +200,7 @@ export function useAdminOrderDetailScreen(): UseAdminOrderDetailScreenResult {
   );
 
   const canDeliver = Boolean(order && !order.isDelivered && !order.isCancelled);
-  const canCancel = Boolean(order && !order.isCancelled);
+  const canCancel = Boolean(order && !order.isCancelled && !order.isDelivered);
   const showCodHint = Boolean(canDeliver && order?.paymentMethodType === 'cash');
 
   const deliverDialogDescription =

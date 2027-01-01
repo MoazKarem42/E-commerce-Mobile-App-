@@ -22,5 +22,6 @@ export {
   type IconButtonSize,
   type IconButtonVariant,
 } from './IconButton';
+export { Pagination, type PaginationProps } from './Pagination';
 export { StatusBadge, type BadgeTone, type StatusBadgeProps } from './StatusBadge';
 export { StepProgress, type StepProgressProps } from './StepProgress';

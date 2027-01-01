@@ -10,8 +10,6 @@ import { useAppTheme } from '@/hooks/useAppTheme';
 
 import type { BrandDto } from '../types';
 
-const THUMBNAIL_SIZE = 48;
-
 export interface AdminBrandRowProps {
   brand: BrandDto;
   onEdit: (brand: BrandDto) => void;
@@ -42,6 +40,8 @@ export function AdminBrandRow({ brand, onEdit, onDelete, disabled = false }: Adm
           style={[
             styles.thumbnail,
             {
+              width: theme.sizing.thumbnailSize.sm,
+              height: theme.sizing.thumbnailSize.sm,
               backgroundColor: theme.colors.surfaceControl,
               borderColor: theme.colors.border,
               borderWidth: theme.sizing.borderWidth,
@@ -104,8 +104,6 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   thumbnail: {
-    width: THUMBNAIL_SIZE,
-    height: THUMBNAIL_SIZE,
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'hidden',

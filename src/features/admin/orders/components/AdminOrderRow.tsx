@@ -22,7 +22,7 @@ export function AdminOrderRow({ order, onPressDetails }: AdminOrderRowProps) {
   const { theme } = useAppTheme();
   const { t } = useTranslation();
 
-  const statusLabel = t(ADMIN_ORDER_STATUS_LABEL_KEY[order.status] as never);
+  const statusLabel = t(ADMIN_ORDER_STATUS_LABEL_KEY[order.status]);
   const statusTone = ADMIN_ORDER_STATUS_TONE[order.status];
   const paymentLabel = order.isPaid
     ? t('admin.orders.status.paid')

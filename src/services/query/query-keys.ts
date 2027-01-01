@@ -44,6 +44,7 @@ export const queryKeys = {
     infinite: (limit = DEFAULT_PAGE_LIMIT) => ['orders', 'infinite', limit] as const,
     detail: (id: string) => ['orders', 'detail', id] as const,
     adminLists: () => ['orders', 'admin', 'list'] as const,
+    adminList: (params: Record<string, unknown>) => ['orders', 'admin', 'list', params] as const,
     adminInfinite: (params: Record<string, unknown>) =>
       ['orders', 'admin', 'infinite', params] as const,
   },
@@ -62,6 +63,7 @@ export const queryKeys = {
     infiniteByProduct: (productId: string, limit = DEFAULT_PAGE_LIMIT) =>
       ['reviews', 'product', productId, 'infinite', limit] as const,
     adminLists: () => ['reviews', 'admin', 'list'] as const,
+    adminList: (params: Record<string, unknown>) => ['reviews', 'admin', 'list', params] as const,
     adminInfinite: (params: Record<string, unknown>) =>
       ['reviews', 'admin', 'infinite', params] as const,
     detail: (id: string) => ['reviews', 'detail', id] as const,
@@ -95,9 +97,16 @@ export const queryKeys = {
     users: {
       all: () => ['admin', 'users'] as const,
       lists: () => ['admin', 'users', 'list'] as const,
+      list: (params: Record<string, unknown>) => ['admin', 'users', 'list', params] as const,
       infinite: (params: Record<string, unknown>) =>
         ['admin', 'users', 'infinite', params] as const,
       detail: (id: string) => ['admin', 'users', 'detail', id] as const,
+    },
+    contacts: {
+      all: () => ['admin', 'contacts'] as const,
+      lists: () => ['admin', 'contacts', 'list'] as const,
+      list: (params: Record<string, unknown>) => ['admin', 'contacts', 'list', params] as const,
+      detail: (id: string) => ['admin', 'contacts', 'detail', id] as const,
     },
   },
 } as const;

@@ -1,4 +1,4 @@
-import { axiosInstance } from '@/api';
+import { axiosInstance, normalizeApiError } from '@/api';
 import type { ApiPaginatedResponse } from '@/types/api';
 
 import type { AdminDashboardCounts, AdminRecentOrderDto } from '../types';
@@ -26,6 +26,8 @@ export const adminDashboardService = {
       fetchResourceCount('/orders/admin'),
       fetchResourceCount('/admin/users'),
       fetchResourceCount('/reviews'),
+      fetchResourceCount('/blogs'),
+      fetchResourceCount('/contact'),
     ]);
 
     const allRejected = results.every((result) => result.status === 'rejected');
@@ -33,7 +35,7 @@ export const adminDashboardService = {
       const firstRejected = results.find(
         (result): result is PromiseRejectedResult => result.status === 'rejected',
       );
-      throw firstRejected ? firstRejected.reason : new Error('Failed to load dashboard counts');
+      throw firstRejected ? firstRejected.reason : normalizeApiError(null);
     }
 
     return {
@@ -44,6 +46,8 @@ export const adminDashboardService = {
       ordersCount: readSettledCount(results[4]),
       customersCount: readSettledCount(results[5]),
       reviewsCount: readSettledCount(results[6]),
+      blogsCount: readSettledCount(results[7]),
+      contactsCount: readSettledCount(results[8]),
     };
   },
 

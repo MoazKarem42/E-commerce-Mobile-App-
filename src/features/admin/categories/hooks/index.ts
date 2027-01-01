@@ -1,10 +1,10 @@
 export {
+  type AdminCategoriesListQueryParams,
+  type AdminSubCategoriesListQueryParams,
+  useAdminCategoriesListQuery,
   useAdminCategoryDetailQuery,
   useAdminCategoryOptionsQuery,
-  useAdminInfiniteCategoriesQuery,
-  type AdminInfiniteCategoriesParams,
-  useAdminInfiniteSubCategoriesQuery,
-  type AdminInfiniteSubCategoriesParams,
+  useAdminSubCategoriesListQuery,
   useAdminSubCategoryDetailQuery,
 } from './useAdminCategoriesQueries';
 export {

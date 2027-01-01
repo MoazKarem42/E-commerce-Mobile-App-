@@ -1,7 +1,10 @@
 import {
+  FileText,
   FolderTree,
   MessageSquare,
+  Newspaper,
   Package,
+  Settings,
   ShoppingBag,
   Tag,
   Ticket,
@@ -243,6 +246,45 @@ export function AdminDashboardScreen() {
                     </AppText>
                   }
                   onPress={handlers.openReviews}
+                />
+              </ListGroup>
+            </View>
+
+            <View style={{ gap: theme.spacing.md }}>
+              <SectionHeader
+                title={t('admin.dashboard.modules.contentAndSettingsTitle')}
+                size="md"
+              />
+              <ListGroup>
+                <ListRow
+                  title={t('admin.nav.blogs')}
+                  subtitle={t('admin.dashboard.modules.blogsDesc')}
+                  leadingIcon={Newspaper}
+                  trailing={
+                    <AppText variant="bodySmall" color="textMuted" tabularNums>
+                      {formatCountValue(counts?.blogsCount)}
+                    </AppText>
+                  }
+                  onPress={handlers.openBlogs}
+                />
+                <ListRow
+                  title={t('admin.nav.content')}
+                  subtitle={t('admin.dashboard.modules.contentDesc')}
+                  leadingIcon={FileText}
+                  trailing={
+                    counts?.contactsCount != null ? (
+                      <AppText variant="bodySmall" color="textMuted" tabularNums>
+                        {formatCountValue(counts.contactsCount)}
+                      </AppText>
+                    ) : undefined
+                  }
+                  onPress={handlers.openContent}
+                />
+                <ListRow
+                  title={t('admin.nav.settings')}
+                  subtitle={t('admin.dashboard.modules.settingsDesc')}
+                  leadingIcon={Settings}
+                  onPress={handlers.openSettings}
                 />
               </ListGroup>
             </View>

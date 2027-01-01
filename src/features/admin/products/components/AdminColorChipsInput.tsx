@@ -127,14 +127,14 @@ export function AdminColorChipsInput({
                 <View key={preset} style={[styles.presetRow, { gap: theme.spacing.xxs }]}>
                   {swatchHex ? (
                     <View
-                      style={[
-                        styles.swatchDot,
-                        {
-                          backgroundColor: swatchHex,
-                          borderColor: theme.colors.borderStrong,
-                          borderRadius: theme.radius.pill,
-                        },
-                      ]}
+                      style={{
+                        width: theme.spacing.sm + theme.spacing.xxs,
+                        height: theme.spacing.sm + theme.spacing.xxs,
+                        borderWidth: theme.sizing.borderWidth,
+                        backgroundColor: swatchHex,
+                        borderColor: theme.colors.borderStrong,
+                        borderRadius: theme.radius.pill,
+                      }}
                     />
                   ) : null}
                   <FilterChip
@@ -174,10 +174,5 @@ const styles = StyleSheet.create({
   presetRow: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  swatchDot: {
-    width: 10,
-    height: 10,
-    borderWidth: 1,
   },
 });

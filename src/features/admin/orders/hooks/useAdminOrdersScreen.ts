@@ -1,13 +1,15 @@
+import type { FlashListRef } from '@shopify/flash-list';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useState } from 'react';
+import { type RefObject, useCallback, useMemo, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 
+import { DEFAULT_PAGE_NUMBER } from '@/constants/pagination';
 import { mapAdminError } from '@/features/admin/shared';
 import { formatOrderNumber, getOrderStatus } from '@/features/orders';
 import { useDirection } from '@/hooks/useDirection';
 import { adminOrderDetailRoute } from '@/navigation/routes';
-import { flattenPaginatedPages, resetInfiniteQueryToFirstPage } from '@/services/query/pagination';
+import { queryKeys } from '@/services/query/query-keys';
 
 import {
   ADMIN_ORDERS_DEFAULTS,
@@ -21,20 +23,26 @@ import type {
   AdminOrderStatusFilter,
   OrderDto,
 } from '../types';
-import { buildAdminOrdersQueryKey, useAdminOrdersInfiniteQuery } from './useAdminOrdersQueries';
+import { useAdminOrdersListQuery } from './useAdminOrdersQueries';
 
 export interface UseAdminOrdersScreenResult {
+  listRef: RefObject<FlashListRef<AdminOrderRowViewModel> | null>;
   statusFilter: AdminOrderStatusFilter;
   paymentFilter: AdminOrderPaymentFilter;
   activeSheetFilterCount: number;
   hasActiveFilters: boolean;
   isFilterSheetOpen: boolean;
   items: AdminOrderRowViewModel[];
+  page: number;
+  pageSize: number;
+  totalPages: number | undefined;
+  totalItems: number | undefined;
   totalCount: number | undefined;
+  hasNextPage: boolean;
+  hasPreviousPage: boolean;
+  isFetchingPage: boolean;
   isInitialLoading: boolean;
   isRefreshing: boolean;
-  isFetchingNextPage: boolean;
-  hasNextPage: boolean;
   isErrorState: boolean;
   errorMessage: string | undefined;
   handlers: {
@@ -45,7 +53,7 @@ export interface UseAdminOrdersScreenResult {
     onResetPaymentFilter: () => void;
     onClearAllFilters: () => void;
     onRefresh: () => void;
-    onLoadMore: () => void;
+    onPageChange: (nextPage: number) => void;
     onRetry: () => void;
     onOpenOrderDetail: (orderId: string) => void;
   };
@@ -82,11 +90,15 @@ export function useAdminOrdersScreen(): UseAdminOrdersScreenResult {
   const queryClient = useQueryClient();
   const { t } = useTranslation();
   const { language } = useDirection();
+  const listRef = useRef<FlashListRef<AdminOrderRowViewModel> | null>(null);
 
   const [statusFilter, setStatusFilter] = useState<AdminOrderStatusFilter>('all');
   const [paymentFilter, setPaymentFilter] = useState<AdminOrderPaymentFilter>('all');
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const filterKey = `${statusFilter}:${paymentFilter}`;
+  const [pagination, setPagination] = useState({ key: filterKey, page: DEFAULT_PAGE_NUMBER });
+  const page = pagination.key === filterKey ? pagination.page : DEFAULT_PAGE_NUMBER;
 
   const filterParams = useMemo(
     () => buildAdminOrdersFilterParams(statusFilter, paymentFilter),
@@ -95,19 +107,16 @@ export function useAdminOrdersScreen(): UseAdminOrdersScreenResult {
 
   const queryParams = useMemo(
     () => ({
+      page,
       limit: ADMIN_ORDERS_DEFAULTS.PAGE_LIMIT,
       ...filterParams,
     }),
-    [filterParams],
+    [filterParams, page],
   );
 
-  const ordersQuery = useAdminOrdersInfiniteQuery(queryParams);
-  const queryKey = useMemo(() => buildAdminOrdersQueryKey(queryParams), [queryParams]);
+  const ordersQuery = useAdminOrdersListQuery(queryParams);
 
-  const rawOrders = useMemo<OrderDto[]>(
-    () => flattenPaginatedPages(ordersQuery.data?.pages, (item) => item._id),
-    [ordersQuery.data?.pages],
-  );
+  const rawOrders = useMemo(() => ordersQuery.data?.items ?? [], [ordersQuery.data?.items]);
 
   const noCustomerLabel = t('admin.orders.noCustomer');
 
@@ -116,18 +125,31 @@ export function useAdminOrdersScreen(): UseAdminOrdersScreenResult {
     [language, noCustomerLabel, rawOrders],
   );
 
-  const totalCount = ordersQuery.data?.pages[0]?.meta.totalItems;
+  const meta = ordersQuery.data?.meta;
+  const totalItems = meta?.totalItems;
+  const totalPages = meta?.totalPages;
+  const hasNextPage = meta?.hasNextPage ?? false;
+  const hasPreviousPage = meta?.hasPreviousPage ?? page > DEFAULT_PAGE_NUMBER;
+  const isFetchingPage = ordersQuery.isPlaceholderData && ordersQuery.isFetching;
   const activeSheetFilterCount = paymentFilter === 'all' ? 0 : 1;
   const hasActiveFilters = statusFilter !== 'all' || paymentFilter !== 'all';
-  const isInitialLoading = ordersQuery.isPending && items.length === 0;
-  const isErrorState = ordersQuery.isError && items.length === 0;
+  const isInitialLoading = ordersQuery.isPending && !ordersQuery.data;
+  const isErrorState = ordersQuery.isError && !ordersQuery.data;
   const errorMessage = ordersQuery.isError
     ? mapAdminError(ordersQuery.error, t).message
     : undefined;
 
-  const onSelectStatus = useCallback((status: AdminOrderStatusFilter) => {
-    setStatusFilter(status);
+  const scrollToTop = useCallback(() => {
+    listRef.current?.scrollToOffset({ offset: 0, animated: true });
   }, []);
+
+  const onSelectStatus = useCallback(
+    (status: AdminOrderStatusFilter) => {
+      setStatusFilter(status);
+      setPagination({ key: `${status}:${paymentFilter}`, page: DEFAULT_PAGE_NUMBER });
+    },
+    [paymentFilter],
+  );
 
   const onOpenFilters = useCallback(() => {
     setIsFilterSheetOpen(true);
@@ -137,33 +159,47 @@ export function useAdminOrdersScreen(): UseAdminOrdersScreenResult {
     setIsFilterSheetOpen(false);
   }, []);
 
-  const onApplyPaymentFilter = useCallback((payment: AdminOrderPaymentFilter) => {
-    setPaymentFilter(payment);
-    setIsFilterSheetOpen(false);
-  }, []);
+  const onApplyPaymentFilter = useCallback(
+    (payment: AdminOrderPaymentFilter) => {
+      setPaymentFilter(payment);
+      setPagination({ key: `${statusFilter}:${payment}`, page: DEFAULT_PAGE_NUMBER });
+      setIsFilterSheetOpen(false);
+    },
+    [statusFilter],
+  );
 
   const onResetPaymentFilter = useCallback(() => {
     setPaymentFilter('all');
+    setPagination({ key: `${statusFilter}:all`, page: DEFAULT_PAGE_NUMBER });
     setIsFilterSheetOpen(false);
-  }, []);
+  }, [statusFilter]);
 
   const onClearAllFilters = useCallback(() => {
     setStatusFilter('all');
     setPaymentFilter('all');
+    setPagination({ key: 'all:all', page: DEFAULT_PAGE_NUMBER });
   }, []);
 
   const onRefresh = useCallback(() => {
     setIsRefreshing(true);
-    void resetInfiniteQueryToFirstPage(queryClient, queryKey).finally(() => {
+    const task =
+      page !== DEFAULT_PAGE_NUMBER
+        ? (setPagination({ key: filterKey, page: DEFAULT_PAGE_NUMBER }),
+          scrollToTop(),
+          queryClient.invalidateQueries({ queryKey: queryKeys.orders.adminLists() }))
+        : ordersQuery.refetch();
+    void task.finally(() => {
       setIsRefreshing(false);
     });
-  }, [queryClient, queryKey]);
+  }, [filterKey, ordersQuery, page, queryClient, scrollToTop]);
 
-  const onLoadMore = useCallback(() => {
-    if (ordersQuery.hasNextPage && !ordersQuery.isFetchingNextPage) {
-      void ordersQuery.fetchNextPage();
-    }
-  }, [ordersQuery]);
+  const onPageChange = useCallback(
+    (nextPage: number) => {
+      setPagination({ key: filterKey, page: nextPage });
+      scrollToTop();
+    },
+    [filterKey, scrollToTop],
+  );
 
   const onRetry = useCallback(() => {
     void ordersQuery.refetch();
@@ -177,17 +213,23 @@ export function useAdminOrdersScreen(): UseAdminOrdersScreenResult {
   );
 
   return {
+    listRef,
     statusFilter,
     paymentFilter,
     activeSheetFilterCount,
     hasActiveFilters,
     isFilterSheetOpen,
     items,
-    totalCount,
+    page,
+    pageSize: ADMIN_ORDERS_DEFAULTS.PAGE_LIMIT,
+    totalPages,
+    totalItems,
+    totalCount: totalItems,
+    hasNextPage,
+    hasPreviousPage,
+    isFetchingPage,
     isInitialLoading,
     isRefreshing,
-    isFetchingNextPage: ordersQuery.isFetchingNextPage,
-    hasNextPage: Boolean(ordersQuery.hasNextPage),
     isErrorState,
     errorMessage,
     handlers: {
@@ -198,7 +240,7 @@ export function useAdminOrdersScreen(): UseAdminOrdersScreenResult {
       onResetPaymentFilter,
       onClearAllFilters,
       onRefresh,
-      onLoadMore,
+      onPageChange,
       onRetry,
       onOpenOrderDetail,
     },
